@@ -88,6 +88,7 @@ Advanced Usage (Extensibility):
 | [`mma_score_to_wav`](#accompy.mma_score_to_wav)(score, output_path, \*[, ...])    | Render a Score to WAV using MMA (Musical MIDI Accompaniment).                                                                          |
 | [`make_converter_engine`](#accompy.make_converter_engine)(\*[, resolver, ...])         | Create a [`ScoreToWav`](#accompy.ScoreToWav) engine from accompy's converter pipeline.                         |
 | [`generate_variations`](#accompy.generate_variations)(score, output_dir, \*[, ...])  | Batch-generate WAV files for many key / tempo / groove combinations.                                                                   |
+| [`chord_beats`](#accompy.chord_beats)(chords, \*[, bpm, ...])                | The beats of one pass of `chords`: what [`render_chords()`](#accompy.render_chords) loops.                        |
 | [`render_chords`](#accompy.render_chords)(chords, \*[, ...])                   | Render chords to a high-quality audio file, optionally AI-enhanced.                                                                    |
 | [`render_chords_batch`](#accompy.render_chords_batch)(configs, \*\*shared_kwargs)    | Run [`render_chords()`](#accompy.render_chords) for each config dict.                                             |
 | [`get_patterns`](#accompy.get_patterns)(style)                                | Get all patterns for a given style.                                                                                                    |
@@ -934,6 +935,29 @@ Check which dependencies are available.
 True
 ```
 
+### accompy.chord_beats(chords, , bpm=100, time_signature=None, rhythmic_skeleton=None)
+
+The beats of one pass of `chords`: what [`render_chords()`](#accompy.render_chords) loops.
+
+Takes the same `chords`, `time_signature` and `rhythmic_skeleton` as
+[`render_chords()`](#accompy.render_chords), so a caller can estimate the rendered length (beats times
+`60 / bpm` times the loops) without rendering. `bpm` does not change the beats; it
+is accepted so the same keyword arguments can be passed to both functions.
+
+```pycon
+>>> chord_beats("| C | G | Am | F |")
+16.0
+>>> chord_beats("| C | G | Am | F |", time_signature=(3, 4))
+12.0
+>>> chord_beats("| C | G | Am | F |", rhythmic_skeleton="waltz_whole")
+12.0
+>>> chord_beats([("C", 2), ("G", 2)])
+4.0
+```
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
 ### accompy.chord_events(chord_notes, , style='swing', start_beat=0, duration=4, beats_per_bar=4, instruments=None, volumes=None, pattern_source=None)
 
 The drum, bass and piano events `style` plays over one chord.
@@ -1676,7 +1700,7 @@ Register a custom style with the global registry.
 >>> register_style('my_funk', [my_drum_pattern], [my_bass_pattern], [])
 ```
 
-### accompy.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 
@@ -1686,6 +1710,13 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
     or list of `(chord, beats)` tuples.
   * **rhythmic_skeleton** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]) – Restrike pattern within each measure.
   * **bpm** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in beats per minute.
+  * **time_signature** ([`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)] | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Bar length of the chart, `(3, 4)` or `"3/4"`. Default: the
+    skeleton’s measure length (`waltz_*` make 3-beat bars) for a chart that has
+    no signature of its own; a Score or iReal URL keeps its own, and a
+    ChordSequence or a list of `(chord, beats)` pairs its durations. See
+    [`chord_beats()`](#accompy.chord_beats). A signature whose bar differs from the skeleton’s measure
+    (`(3, 4)` with `whole_note`) warns: the skeleton regroups the chords by its
+    own measure.
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitones to transpose (positive=up, negative=down).
   * **n_loops** ([`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Explicit number of loops. Mutually exclusive with *max_seconds*.
   * **max_seconds** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Target maximum duration; computes loop count automatically.

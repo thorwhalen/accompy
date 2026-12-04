@@ -1,4 +1,4 @@
-> built 2026-12-04 21:55 UTC from 710c30f (main) · accompy 0.3.24. Details: build_info.json
+> built 2026-12-04 21:57 UTC from 62a0cde (main) · accompy 0.3.25. Details: build_info.json
 
 # index.html.md
 
@@ -2144,6 +2144,7 @@ Advanced Usage (Extensibility):
 | [`mma_score_to_wav`](_autosummary/accompy.html.md#accompy.mma_score_to_wav)(score, output_path, \*[, ...])    | Render a Score to WAV using MMA (Musical MIDI Accompaniment).                                                                          |
 | [`make_converter_engine`](_autosummary/accompy.html.md#accompy.make_converter_engine)(\*[, resolver, ...])         | Create a [`ScoreToWav`](_autosummary/accompy.html.md#accompy.ScoreToWav) engine from accompy's converter pipeline.                         |
 | [`generate_variations`](_autosummary/accompy.html.md#accompy.generate_variations)(score, output_dir, \*[, ...])  | Batch-generate WAV files for many key / tempo / groove combinations.                                                                   |
+| [`chord_beats`](_autosummary/accompy.html.md#accompy.chord_beats)(chords, \*[, bpm, ...])                | The beats of one pass of `chords`: what [`render_chords()`](_autosummary/accompy.html.md#accompy.render_chords) loops.                        |
 | [`render_chords`](_autosummary/accompy.html.md#accompy.render_chords)(chords, \*[, ...])                   | Render chords to a high-quality audio file, optionally AI-enhanced.                                                                    |
 | [`render_chords_batch`](_autosummary/accompy.html.md#accompy.render_chords_batch)(configs, \*\*shared_kwargs)    | Run [`render_chords()`](_autosummary/accompy.html.md#accompy.render_chords) for each config dict.                                             |
 | [`get_patterns`](_autosummary/accompy.html.md#accompy.get_patterns)(style)                                | Get all patterns for a given style.                                                                                                    |
@@ -2990,6 +2991,29 @@ Check which dependencies are available.
 True
 ```
 
+### accompy.chord_beats(chords, , bpm=100, time_signature=None, rhythmic_skeleton=None)
+
+The beats of one pass of `chords`: what [`render_chords()`](_autosummary/accompy.html.md#accompy.render_chords) loops.
+
+Takes the same `chords`, `time_signature` and `rhythmic_skeleton` as
+[`render_chords()`](_autosummary/accompy.html.md#accompy.render_chords), so a caller can estimate the rendered length (beats times
+`60 / bpm` times the loops) without rendering. `bpm` does not change the beats; it
+is accepted so the same keyword arguments can be passed to both functions.
+
+```pycon
+>>> chord_beats("| C | G | Am | F |")
+16.0
+>>> chord_beats("| C | G | Am | F |", time_signature=(3, 4))
+12.0
+>>> chord_beats("| C | G | Am | F |", rhythmic_skeleton="waltz_whole")
+12.0
+>>> chord_beats([("C", 2), ("G", 2)])
+4.0
+```
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
 ### accompy.chord_events(chord_notes, , style='swing', start_beat=0, duration=4, beats_per_bar=4, instruments=None, volumes=None, pattern_source=None)
 
 The drum, bass and piano events `style` plays over one chord.
@@ -3732,7 +3756,7 @@ Register a custom style with the global registry.
 >>> register_style('my_funk', [my_drum_pattern], [my_bass_pattern], [])
 ```
 
-### accompy.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 
@@ -3742,6 +3766,13 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
     or list of `(chord, beats)` tuples.
   * **rhythmic_skeleton** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]) – Restrike pattern within each measure.
   * **bpm** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in beats per minute.
+  * **time_signature** ([`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)] | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Bar length of the chart, `(3, 4)` or `"3/4"`. Default: the
+    skeleton’s measure length (`waltz_*` make 3-beat bars) for a chart that has
+    no signature of its own; a Score or iReal URL keeps its own, and a
+    ChordSequence or a list of `(chord, beats)` pairs its durations. See
+    [`chord_beats()`](_autosummary/accompy.html.md#accompy.chord_beats). A signature whose bar differs from the skeleton’s measure
+    (`(3, 4)` with `whole_note`) warns: the skeleton regroups the chords by its
+    own measure.
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitones to transpose (positive=up, negative=down).
   * **n_loops** ([`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Explicit number of loops. Mutually exclusive with *max_seconds*.
   * **max_seconds** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Target maximum duration; computes loop count automatically.
@@ -5961,11 +5992,35 @@ Batch rendering:
 
 ### Functions
 
-| [`render_chords`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords)(chords, \*[, ...])                | Render chords to a high-quality audio file, optionally AI-enhanced.                        |
-|--------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
-| [`render_chords_batch`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords_batch)(configs, \*\*shared_kwargs) | Run [`render_chords()`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords) for each config dict. |
+| [`chord_beats`](_autosummary/accompy.rendering.html.md#accompy.rendering.chord_beats)(chords, \*[, bpm, ...])             | The beats of one pass of `chords`: what [`render_chords()`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords) loops.   |
+|--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| [`render_chords`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords)(chords, \*[, ...])                | Render chords to a high-quality audio file, optionally AI-enhanced.                                               |
+| [`render_chords_batch`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords_batch)(configs, \*\*shared_kwargs) | Run [`render_chords()`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords) for each config dict.                        |
 
-### accompy.rendering.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.rendering.chord_beats(chords, , bpm=100, time_signature=None, rhythmic_skeleton=None)
+
+The beats of one pass of `chords`: what [`render_chords()`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords) loops.
+
+Takes the same `chords`, `time_signature` and `rhythmic_skeleton` as
+[`render_chords()`](_autosummary/accompy.rendering.html.md#accompy.rendering.render_chords), so a caller can estimate the rendered length (beats times
+`60 / bpm` times the loops) without rendering. `bpm` does not change the beats; it
+is accepted so the same keyword arguments can be passed to both functions.
+
+```pycon
+>>> chord_beats("| C | G | Am | F |")
+16.0
+>>> chord_beats("| C | G | Am | F |", time_signature=(3, 4))
+12.0
+>>> chord_beats("| C | G | Am | F |", rhythmic_skeleton="waltz_whole")
+12.0
+>>> chord_beats([("C", 2), ("G", 2)])
+4.0
+```
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
+### accompy.rendering.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 
@@ -5975,6 +6030,13 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
     or list of `(chord, beats)` tuples.
   * **rhythmic_skeleton** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]) – Restrike pattern within each measure.
   * **bpm** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in beats per minute.
+  * **time_signature** ([`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)] | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Bar length of the chart, `(3, 4)` or `"3/4"`. Default: the
+    skeleton’s measure length (`waltz_*` make 3-beat bars) for a chart that has
+    no signature of its own; a Score or iReal URL keeps its own, and a
+    ChordSequence or a list of `(chord, beats)` pairs its durations. See
+    [`chord_beats()`](_autosummary/accompy.rendering.html.md#accompy.rendering.chord_beats). A signature whose bar differs from the skeleton’s measure
+    (`(3, 4)` with `whole_note`) warns: the skeleton regroups the chords by its
+    own measure.
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitones to transpose (positive=up, negative=down).
   * **n_loops** ([`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Explicit number of loops. Mutually exclusive with *max_seconds*.
   * **max_seconds** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Target maximum duration; computes loop count automatically.
@@ -6975,18 +7037,18 @@ Backward-compat shim. Use `accompy.converters` instead.
 
 # About this build
 
-This documentation was built on **2026-12-04 21:55 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/710c30f9e83fb3a4458b1b134757b5bb60db0c72"><code>710c30f</code></a> on branch <code>main</code>, for **accompy 0.3.24** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:57 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/62a0cdec108c05772e384cf269f2e18593f2e8f6"><code>62a0cde</code></a> on branch <code>main</code>, for **accompy 0.3.25** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.24) is behind the latest release on PyPI (0.3.25): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.25) is behind the latest release on PyPI (0.3.26): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/710c30f9e83fb3a4458b1b134757b5bb60db0c72"><code>710c30f9e83fb3a4458b1b134757b5bb60db0c72</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/62a0cdec108c05772e384cf269f2e18593f2e8f6"><code>62a0cdec108c05772e384cf269f2e18593f2e8f6</code></a> |
 | Branch              | <code>main</code>                                                                                                                                         |
 | Tags at this commit | none                                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                     |
@@ -6997,9 +7059,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/accompy</code>                                                            |
-| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/47432980380">47432980380</a>   |
+| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/47433290272">47433290272</a>   |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>710c30f9e83fb3a4458b1b134757b5bb60db0c72</code> (in the history of the built commit) |
+| Event commit | <code>62a0cdec108c05772e384cf269f2e18593f2e8f6</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -7024,13 +7086,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.25/">0.3.25</a>, newer than the documented version (0.3.24).
+Latest release: <a href="https://pypi.org/project/accompy/0.3.26/">0.3.26</a>, newer than the documented version (0.3.25).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 710c30f9e83fb3a4458b1b134757b5bb60db0c72
+git checkout 62a0cdec108c05772e384cf269f2e18593f2e8f6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

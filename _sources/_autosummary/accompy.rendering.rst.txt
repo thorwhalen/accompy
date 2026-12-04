@@ -8,6 +8,7 @@ accompy.rendering
 
    .. autosummary::
    
+      chord_beats
       render_chords
       render_chords_batch
    

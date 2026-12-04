@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ce57cc6f"></script>
+    <script src="../../_static/documentation_options.js?v=6a2f4876"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.24" />
+  <meta name="docsearch:version" content="0.3.25" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -746,7 +746,9 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MutableMapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Union</span>
@@ -869,8 +871,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">genre</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="n">instruments</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".wav"</span><span class="p">,</span>
+    <span class="n">time_signature</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate a deterministic, human-readable artifact key.</span>
+
+<span class="sd">    A ``time_signature`` other than 4/4 (or ``None``) is part of the key, so a chart</span>
+<span class="sd">    counted in 3/4 never reuses a 4/4 render; 4/4 keys are unchanged.</span>
 
 <span class="sd">    &gt;&gt;&gt; k = _make_artifact_key("Dm7|G7|C^7", bpm=100, transpose=0, skeleton="whole_note", n_loops=5)</span>
 <span class="sd">    &gt;&gt;&gt; k.endswith(".wav")</span>
@@ -881,6 +887,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">chords_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">chords_repr</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">8</span><span class="p">]</span>
     <span class="n">skel_name</span> <span class="o">=</span> <span class="n">skeleton</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">skeleton</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"custom"</span>
     <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">chords_hash</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">bpm</span><span class="si">}</span><span class="s2">bpm"</span><span class="p">,</span> <span class="n">skel_name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_loops</span><span class="si">}</span><span class="s2">x"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">time_signature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+        <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"ts</span><span class="si">{}</span><span class="s2">-</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">time_signature</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">transpose</span><span class="p">:</span>
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"t</span><span class="si">{</span><span class="n">transpose</span><span class="si">:</span><span class="s2">+d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">genre</span><span class="p">:</span>
@@ -892,7 +900,9 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="s2">"_"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="n">suffix</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_ensure_chord_sequence</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">bpm</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_ensure_chord_sequence</span><span class="p">(</span>
+    <span class="n">chords</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">bpm</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">time_signature</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Coerce any supported chord input to a ChordSequence with the given bpm.</span>
 
 <span class="sd">    Accepts:</span>
@@ -900,7 +910,16 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    - ``ChordSequence``: returned with bpm overridden</span>
 <span class="sd">    - ``Score``: converted via ``to_chord_sequence``</span>
 <span class="sd">    - ``list[tuple[str, float]]``: chord-duration pairs</span>
+
+<span class="sd">    ``time_signature`` sets the bar length of a chart that has none of its own (a string,</span>
+<span class="sd">    a list); a Score, an iReal URL or a ChordSequence keeps its own unless one is given,</span>
+<span class="sd">    and a ChordSequence keeps its durations, since they are already in beats.</span>
+
+<span class="sd">    &gt;&gt;&gt; _ensure_chord_sequence("| C | G Am |", time_signature=(3, 4)).chords</span>
+<span class="sd">    [('C', 3.0), ('G', 1.5), ('Am', 1.5)]</span>
 <span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+
     <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Score</span><span class="p">,</span> <span class="n">ensure_score</span>
 
@@ -910,21 +929,153 @@ window.runMermaid = runMermaid;</script>
             <span class="n">title</span><span class="o">=</span><span class="n">chords</span><span class="o">.</span><span class="n">title</span><span class="p">,</span>
             <span class="n">key</span><span class="o">=</span><span class="n">chords</span><span class="o">.</span><span class="n">key</span><span class="p">,</span>
             <span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">,</span>
-            <span class="n">time_signature</span><span class="o">=</span><span class="n">chords</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
+            <span class="n">time_signature</span><span class="o">=</span><span class="n">time_signature</span> <span class="ow">or</span> <span class="n">chords</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
         <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">chords</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span>
+        <span class="p">(</span><span class="s2">"irealbook://"</span><span class="p">,</span> <span class="s2">"irealb://"</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="n">chords</span> <span class="o">=</span> <span class="n">Score</span><span class="o">.</span><span class="n">from_ireal_url</span><span class="p">(</span><span class="n">chords</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">Score</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">time_signature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">chords</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">time_signature</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">chords</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">(</span><span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">):</span>  <span class="c1"># beats are already beats: no regrouping into bars</span>
+        <span class="n">time_signature</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">time_signature</span> <span class="o">=</span> <span class="n">time_signature</span> <span class="ow">or</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="n">s</span> <span class="o">=</span> <span class="n">chords</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"irealbook://"</span><span class="p">,</span> <span class="s2">"irealb://"</span><span class="p">)):</span>
-            <span class="n">score</span> <span class="o">=</span> <span class="n">Score</span><span class="o">.</span><span class="n">from_ireal_url</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">score</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">(</span><span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">)</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">chords_to_sequence</span>
 
-        <span class="k">return</span> <span class="n">chords_to_sequence</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">chords_to_sequence</span><span class="p">(</span>
+            <span class="n">chords</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">time_signature</span>
+        <span class="p">)</span>
     <span class="c1"># Try as anything ensure_score can handle (tuples, lists, etc.)</span>
-    <span class="n">score</span> <span class="o">=</span> <span class="n">ensure_score</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">ensure_score</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">time_signature</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">score</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">(</span><span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">)</span>
+
+
+<span class="n">_SIGNATURE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"([0-9]+)/([0-9]+)"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"``; ValueError for anything else.</span>
+
+<span class="sd">    &gt;&gt;&gt; _check_signature("3/4"), _check_signature([6, 8])</span>
+<span class="sd">    ((3, 4), (6, 8))</span>
+<span class="sd">    &gt;&gt;&gt; _check_signature((0, 4))</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">    ...</span>
+<span class="sd">    ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">_SIGNATURE_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">time_signature</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">())</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">list</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">parts</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">and</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">parts</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s1">'time_signature must be (beats, unit) of positive ints or "beats/unit", '</span>
+            <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="n">time_signature</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">parts</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``chords`` is a list of ``(chord, beats)`` pairs (durations are already beats)."""</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span>
+        <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span>
+            <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+            <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">str</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chords</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_bar_signature</span><span class="p">(</span>
+    <span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="p">,</span> <span class="n">rhythmic_skeleton</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The time signature to count ``chords`` in; ``None`` keeps whatever the input says.</span>
+
+<span class="sd">    Explicit ``time_signature`` wins (a ``"3/4"`` string or a tuple; anything else is a</span>
+<span class="sd">    ValueError). Otherwise a chart without a signature of its own (a string that is not an</span>
+<span class="sd">    iReal URL, a list of chords or bars) takes the skeleton's measure length (its pattern sums to the beats ``apply_skeleton``</span>
+<span class="sd">    groups bars by), so a waltz skeleton makes 3-beat bars. A Score, an iReal URL, a</span>
+<span class="sd">    ChordSequence and a list of ``(chord, beats)`` pairs keep what they have.</span>
+
+<span class="sd">    &gt;&gt;&gt; _bar_signature("| C |", None, "waltz_whole"), _bar_signature("| C |", "6/8", "waltz_whole")</span>
+<span class="sd">    ((3, 4), (6, 8))</span>
+<span class="sd">    &gt;&gt;&gt; _bar_signature("| C |", None, "whole_note"), _bar_signature("| C |", None, None)</span>
+<span class="sd">    ((4, 4), None)</span>
+<span class="sd">    &gt;&gt;&gt; _bar_signature([("C", 4)], None, "waltz_whole") is None  # beats are already beats</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Score</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.rhythmic_skeletons</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_skeleton</span>
+
+    <span class="k">if</span> <span class="n">time_signature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span>
+    <span class="n">own</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="p">(</span><span class="n">Score</span><span class="p">,</span> <span class="n">ChordSequence</span><span class="p">))</span> <span class="ow">or</span> <span class="n">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">chords</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"irealbook://"</span><span class="p">,</span> <span class="s2">"irealb://"</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">own</span> <span class="ow">or</span> <span class="n">rhythmic_skeleton</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">beats</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">resolve_skeleton</span><span class="p">(</span><span class="n">rhythmic_skeleton</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">beats</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span> <span class="k">if</span> <span class="n">beats</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">beats</span><span class="p">)</span> <span class="ow">and</span> <span class="n">beats</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_if_measures_differ</span><span class="p">(</span><span class="n">signature</span><span class="p">,</span> <span class="n">rhythmic_skeleton</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Warn when the skeleton's measure is not the chart's bar: it regroups chords by its own."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.rhythmic_skeletons</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_skeleton</span>
+
+    <span class="n">measure</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">resolve_skeleton</span><span class="p">(</span><span class="n">rhythmic_skeleton</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">measure</span> <span class="o">!=</span> <span class="n">signature</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"time signature </span><span class="si">{</span><span class="n">signature</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">signature</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> but the rhythmic skeleton "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rhythmic_skeleton</span><span class="si">!r}</span><span class="s2"> has </span><span class="si">{</span><span class="n">measure</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">-beat measures: its strikes regroup the "</span>
+            <span class="s2">"chords by its own measure. Pick a skeleton of the same length."</span><span class="p">,</span>
+            <span class="ne">UserWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="p">)</span>
+
+
+<div class="viewcode-block" id="chord_beats">
+<a class="viewcode-back" href="../../_autosummary/accompy.rendering.html#accompy.chord_beats">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">chord_beats</span><span class="p">(</span>
+    <span class="n">chords</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">bpm</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="n">time_signature</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">rhythmic_skeleton</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The beats of one pass of ``chords``: what :func:`render_chords` loops.</span>
+
+<span class="sd">    Takes the same ``chords``, ``time_signature`` and ``rhythmic_skeleton`` as</span>
+<span class="sd">    :func:`render_chords`, so a caller can estimate the rendered length (beats times</span>
+<span class="sd">    ``60 / bpm`` times the loops) without rendering. ``bpm`` does not change the beats; it</span>
+<span class="sd">    is accepted so the same keyword arguments can be passed to both functions.</span>
+
+<span class="sd">    &gt;&gt;&gt; chord_beats("| C | G | Am | F |")</span>
+<span class="sd">    16.0</span>
+<span class="sd">    &gt;&gt;&gt; chord_beats("| C | G | Am | F |", time_signature=(3, 4))</span>
+<span class="sd">    12.0</span>
+<span class="sd">    &gt;&gt;&gt; chord_beats("| C | G | Am | F |", rhythmic_skeleton="waltz_whole")</span>
+<span class="sd">    12.0</span>
+<span class="sd">    &gt;&gt;&gt; chord_beats([("C", 2), ("G", 2)])</span>
+<span class="sd">    4.0</span>
+<span class="sd">    """</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="n">_bar_signature</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="p">,</span> <span class="n">rhythmic_skeleton</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span>
+        <span class="n">_ensure_chord_sequence</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">bpm</span><span class="o">=</span><span class="n">bpm</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">signature</span><span class="p">)</span><span class="o">.</span><span class="n">total_beats</span>
+    <span class="p">)</span></div>
+
 
 
 <span class="c1"># ---------------------------------------------------------------------------</span>
@@ -1006,6 +1157,7 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># Rhythm and tempo</span>
     <span class="n">rhythmic_skeleton</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"whole_note"</span><span class="p">,</span>
     <span class="n">bpm</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="n">time_signature</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">transpose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="c1"># Duration control</span>
     <span class="n">n_loops</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1047,6 +1199,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            or list of ``(chord, beats)`` tuples.</span>
 <span class="sd">        rhythmic_skeleton: Restrike pattern within each measure.</span>
 <span class="sd">        bpm: Tempo in beats per minute.</span>
+<span class="sd">        time_signature: Bar length of the chart, ``(3, 4)`` or ``"3/4"``. Default: the</span>
+<span class="sd">            skeleton's measure length (``waltz_*`` make 3-beat bars) for a chart that has</span>
+<span class="sd">            no signature of its own; a Score or iReal URL keeps its own, and a</span>
+<span class="sd">            ChordSequence or a list of ``(chord, beats)`` pairs its durations. See</span>
+<span class="sd">            :func:`chord_beats`. A signature whose bar differs from the skeleton's measure</span>
+<span class="sd">            (``(3, 4)`` with ``whole_note``) warns: the skeleton regroups the chords by its</span>
+<span class="sd">            own measure.</span>
 <span class="sd">        transpose: Semitones to transpose (positive=up, negative=down).</span>
 <span class="sd">        n_loops: Explicit number of loops. Mutually exclusive with *max_seconds*.</span>
 <span class="sd">        max_seconds: Target maximum duration; computes loop count automatically.</span>
@@ -1097,7 +1256,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">instruments</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"piano"</span><span class="p">,</span> <span class="s2">"bass"</span><span class="p">,</span> <span class="s2">"drums"</span><span class="p">]</span>
 
     <span class="c1"># --- 1. Coerce input to ChordSequence ---</span>
-    <span class="n">cs</span> <span class="o">=</span> <span class="n">_ensure_chord_sequence</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">bpm</span><span class="o">=</span><span class="n">bpm</span><span class="p">)</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="n">_bar_signature</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="p">,</span> <span class="n">rhythmic_skeleton</span><span class="p">)</span>
+    <span class="n">cs</span> <span class="o">=</span> <span class="n">_ensure_chord_sequence</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">bpm</span><span class="o">=</span><span class="n">bpm</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">signature</span><span class="p">)</span>
+    <span class="n">_warn_if_measures_differ</span><span class="p">(</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">rhythmic_skeleton</span><span class="p">)</span>
 
     <span class="c1"># --- 2. Transpose ---</span>
     <span class="k">if</span> <span class="n">transpose</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
@@ -1124,6 +1285,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">transpose</span><span class="o">=</span><span class="n">transpose</span><span class="p">,</span>
         <span class="n">skeleton</span><span class="o">=</span><span class="n">rhythmic_skeleton</span><span class="p">,</span>
         <span class="n">n_loops</span><span class="o">=</span><span class="n">effective_n_loops</span><span class="p">,</span>
+        <span class="n">time_signature</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">midi_audio_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">midi_audio_store</span><span class="p">:</span>
@@ -1178,6 +1340,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">genre</span><span class="o">=</span><span class="n">genre</span><span class="p">,</span>
         <span class="n">instruments</span><span class="o">=</span><span class="n">instruments</span><span class="p">,</span>
         <span class="n">suffix</span><span class="o">=</span><span class="s2">".mp3"</span><span class="p">,</span>
+        <span class="n">time_signature</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">enhanced_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">enhanced_audio_store</span><span class="p">:</span>

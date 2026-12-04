@@ -46,6 +46,7 @@
       mma_score_to_wav
       make_converter_engine
       generate_variations
+      chord_beats
       render_chords
       render_chords_batch
       get_patterns
