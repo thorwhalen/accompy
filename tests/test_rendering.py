@@ -207,7 +207,6 @@ class TestTimeSignature:
 
     def test_explicit_time_signature(self):
         assert chord_beats(self.chart, time_signature=(3, 4)) == 12.0
-        assert chord_beats(self.chart, time_signature="6/8") == 24.0
 
     def test_waltz_skeleton_makes_three_beat_bars(self):
         assert chord_beats(self.chart, rhythmic_skeleton="waltz_whole") == 12.0
@@ -229,9 +228,45 @@ class TestTimeSignature:
         assert chord_beats(cs, time_signature=(3, 4)) == 8.0
         assert _ensure_chord_sequence(cs, time_signature=(3, 4)).time_signature == (3, 4)
 
-    def test_pairs_are_grouped_into_bars_of_the_signature(self):
-        assert chord_beats([("C", 2), ("G", 2)]) == 4.0
-        assert chord_beats([("C", 3), ("G", 3)], time_signature=(3, 4)) == 6.0
+    def test_pairs_keep_their_durations(self):
+        pairs = [("C", 4), ("G", 4)]
+        assert chord_beats(pairs) == 8.0
+        assert chord_beats(pairs, rhythmic_skeleton="waltz_whole") == 8.0
+        assert chord_beats(pairs, time_signature=(3, 4)) == 8.0
+        cs = _ensure_chord_sequence(pairs, time_signature=(3, 4))
+        assert [d for _, d in cs.chords] == [4.0, 4.0]
+
+    @pytest.mark.parametrize(
+        "bad", [(0, 4), (3,), "3-4", "", [3, "4"], 3, (3.0, 4), (True, 4)]
+    )
+    def test_bad_time_signature_raises(self, bad):
+        with pytest.raises(ValueError, match="time_signature"):
+            chord_beats(self.chart, time_signature=bad)
+
+    def test_list_signature_is_read(self):
+        assert chord_beats(self.chart, time_signature=[3, 4]) == 12.0
+
+    def test_fractional_tuple_skeleton_keeps_four_beat_bars(self):
+        assert _bar_signature("| C |", None, (1.5, 1.5)) == (3, 4)
+        assert _bar_signature("| C |", None, (2, 1.5)) is None
+
+    def test_six_eight_counts_six_beats_a_bar(self):
+        # the first number is the beats of a bar, as Score.to_chord_sequence reads it
+        assert chord_beats(self.chart, time_signature="6/8") == 24.0
+
+    def test_signature_that_differs_from_the_skeleton_warns(self):
+        with tempfile.TemporaryDirectory() as d:
+            from dol import Files
+
+            with pytest.warns(UserWarning, match="regroup"):
+                render_chords(
+                    self.chart,
+                    ai_enhance=False,
+                    time_signature=(3, 4),
+                    n_loops=1,
+                    midi_audio_store=Files(d),
+                    chords_to_midi_audio=_fake_chords_to_midi_audio,
+                )
 
     def test_bar_signature_unknown_skeleton_raises(self):
         with pytest.raises(KeyError):

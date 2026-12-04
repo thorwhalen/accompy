@@ -32,7 +32,9 @@ Batch rendering::
 from __future__ import annotations
 
 import hashlib
+import re
 import tempfile
+import warnings
 from collections.abc import MutableMapping
 from pathlib import Path
 from typing import Callable, Iterable, Union
@@ -223,6 +225,8 @@ def _ensure_chord_sequence(
         if time_signature is not None:
             chords = replace(chords, time_signature=time_signature)
         return chords.to_chord_sequence(tempo=bpm)
+    if _is_beat_pairs(chords):  # beats are already beats: no regrouping into bars
+        time_signature = None
     time_signature = time_signature or (4, 4)
     if isinstance(chords, str):
         from .pipeline import chords_to_sequence
@@ -235,35 +239,97 @@ def _ensure_chord_sequence(
     return score.to_chord_sequence(tempo=bpm)
 
 
+_SIGNATURE_RE = re.compile(r"([0-9]+)/([0-9]+)")
+
+
+def _check_signature(time_signature) -> tuple[int, int]:
+    """``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"``; ValueError for anything else.
+
+    >>> _check_signature("3/4"), _check_signature([6, 8])
+    ((3, 4), (6, 8))
+    >>> _check_signature((0, 4))
+    Traceback (most recent call last):
+    ...
+    ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)
+    """
+    if isinstance(time_signature, str):
+        match = _SIGNATURE_RE.fullmatch(time_signature.strip())
+        parts = tuple(int(g) for g in match.groups()) if match else None
+    elif isinstance(time_signature, (tuple, list)) and len(time_signature) == 2:
+        parts = tuple(time_signature)
+    else:
+        parts = None
+    if parts is None or not all(
+        isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in parts
+    ):
+        raise ValueError(
+            'time_signature must be (beats, unit) of positive ints or "beats/unit", '
+            f"not {time_signature!r}"
+        )
+    return parts
+
+
+def _is_beat_pairs(chords) -> bool:
+    """Whether ``chords`` is a list of ``(chord, beats)`` pairs (durations are already beats)."""
+    return (
+        isinstance(chords, (list, tuple))
+        and len(chords) > 0
+        and all(
+            isinstance(c, (list, tuple))
+            and len(c) == 2
+            and isinstance(c[0], str)
+            and isinstance(c[1], (int, float))
+            for c in chords
+        )
+    )
+
+
 def _bar_signature(
     chords, time_signature, rhythmic_skeleton
 ) -> tuple[int, int] | None:
     """The time signature to count ``chords`` in; ``None`` keeps whatever the input says.
 
-    Explicit ``time_signature`` wins (a ``"3/4"`` string or a tuple). Otherwise a chart
-    without a signature of its own (a string that is not an iReal URL, a list) takes the
-    skeleton's measure length (its pattern sums to the beats ``apply_skeleton`` groups
-    bars by), so a waltz skeleton makes 3-beat bars.
+    Explicit ``time_signature`` wins (a ``"3/4"`` string or a tuple; anything else is a
+    ValueError). Otherwise a chart without a signature of its own (a string that is not an
+    iReal URL, a list of chords or bars) takes the skeleton's measure length (its pattern sums to the beats ``apply_skeleton``
+    groups bars by), so a waltz skeleton makes 3-beat bars. A Score, an iReal URL, a
+    ChordSequence and a list of ``(chord, beats)`` pairs keep what they have.
 
     >>> _bar_signature("| C |", None, "waltz_whole"), _bar_signature("| C |", "6/8", "waltz_whole")
     ((3, 4), (6, 8))
     >>> _bar_signature("| C |", None, "whole_note"), _bar_signature("| C |", None, None)
     ((4, 4), None)
+    >>> _bar_signature([("C", 4)], None, "waltz_whole") is None  # beats are already beats
+    True
     """
     from .base import Score
     from .converters import ChordSequence
     from .rhythmic_skeletons import resolve_skeleton
-    from .util import parse_time_sig
 
     if time_signature is not None:
-        return tuple(parse_time_sig(time_signature))
-    own = isinstance(chords, (Score, ChordSequence)) or (
+        return _check_signature(time_signature)
+    own = isinstance(chords, (Score, ChordSequence)) or _is_beat_pairs(chords) or (
         isinstance(chords, str) and chords.strip().startswith(("irealbook://", "irealb://"))
     )
     if own or rhythmic_skeleton is None:
         return None
     beats = sum(resolve_skeleton(rhythmic_skeleton))
     return (int(beats), 4) if beats == int(beats) and beats > 0 else None
+
+
+def _warn_if_measures_differ(signature, rhythmic_skeleton) -> None:
+    """Warn when the skeleton's measure is not the chart's bar: it regroups chords by its own."""
+    from .rhythmic_skeletons import resolve_skeleton
+
+    measure = sum(resolve_skeleton(rhythmic_skeleton))
+    if measure != signature[0]:
+        warnings.warn(
+            f"time signature {signature[0]}/{signature[1]} but the rhythmic skeleton "
+            f"{rhythmic_skeleton!r} has {measure:g}-beat measures: its strikes regroup the "
+            "chords by its own measure. Pick a skeleton of the same length.",
+            UserWarning,
+            stacklevel=3,
+        )
 
 
 def chord_beats(
@@ -417,7 +483,10 @@ def render_chords(
         time_signature: Bar length of the chart, ``(3, 4)`` or ``"3/4"``. Default: the
             skeleton's measure length (``waltz_*`` make 3-beat bars) for a chart that has
             no signature of its own; a Score or iReal URL keeps its own, and a
-            ChordSequence its durations. See :func:`chord_beats`.
+            ChordSequence or a list of ``(chord, beats)`` pairs its durations. See
+            :func:`chord_beats`. A signature whose bar differs from the skeleton's measure
+            (``(3, 4)`` with ``whole_note``) warns: the skeleton regroups the chords by its
+            own measure.
         transpose: Semitones to transpose (positive=up, negative=down).
         n_loops: Explicit number of loops. Mutually exclusive with *max_seconds*.
         max_seconds: Target maximum duration; computes loop count automatically.
@@ -470,6 +539,7 @@ def render_chords(
     # --- 1. Coerce input to ChordSequence ---
     signature = _bar_signature(chords, time_signature, rhythmic_skeleton)
     cs = _ensure_chord_sequence(chords, bpm=bpm, time_signature=signature)
+    _warn_if_measures_differ(cs.time_signature, rhythmic_skeleton)
 
     # --- 2. Transpose ---
     if transpose != 0:
