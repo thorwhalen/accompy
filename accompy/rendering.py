@@ -284,9 +284,7 @@ def _is_beat_pairs(chords) -> bool:
     )
 
 
-def _bar_signature(
-    chords, time_signature, rhythmic_skeleton
-) -> tuple[int, int] | None:
+def _bar_signature(chords, time_signature, rhythmic_skeleton) -> tuple[int, int] | None:
     """The time signature to count ``chords`` in; ``None`` keeps whatever the input says.
 
     Explicit ``time_signature`` wins (a ``"3/4"`` string or a tuple; anything else is a
@@ -308,8 +306,13 @@ def _bar_signature(
 
     if time_signature is not None:
         return _check_signature(time_signature)
-    own = isinstance(chords, (Score, ChordSequence)) or _is_beat_pairs(chords) or (
-        isinstance(chords, str) and chords.strip().startswith(("irealbook://", "irealb://"))
+    own = (
+        isinstance(chords, (Score, ChordSequence))
+        or _is_beat_pairs(chords)
+        or (
+            isinstance(chords, str)
+            and chords.strip().startswith(("irealbook://", "irealb://"))
+        )
     )
     if own or rhythmic_skeleton is None:
         return None
