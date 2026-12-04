@@ -1,4 +1,4 @@
-> built 2026-11-23 07:59 UTC from 5d5840a (main) · accompy 0.3.23. Details: build_info.json
+> built 2026-12-04 21:55 UTC from 710c30f (main) · accompy 0.3.24. Details: build_info.json
 
 # index.html.md
 
@@ -6975,16 +6975,18 @@ Backward-compat shim. Use `accompy.converters` instead.
 
 # About this build
 
-This documentation was built on **2026-11-23 07:59 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/5d5840aaa46f5f983685e70d9e8bcba05f5d1288"><code>5d5840a</code></a> on branch <code>main</code>, for **accompy 0.3.23** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:55 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/710c30f9e83fb3a4458b1b134757b5bb60db0c72"><code>710c30f</code></a> on branch <code>main</code>, for **accompy 0.3.24** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.3.24) is behind the latest release on PyPI (0.3.25): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/5d5840aaa46f5f983685e70d9e8bcba05f5d1288"><code>5d5840aaa46f5f983685e70d9e8bcba05f5d1288</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/710c30f9e83fb3a4458b1b134757b5bb60db0c72"><code>710c30f9e83fb3a4458b1b134757b5bb60db0c72</code></a> |
 | Branch              | <code>main</code>                                                                                                                                         |
 | Tags at this commit | none                                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                     |
@@ -6995,15 +6997,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/accompy</code>                                                            |
-| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/45134824739">45134824739</a>   |
+| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/47432980380">47432980380</a>   |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>5d5840aaa46f5f983685e70d9e8bcba05f5d1288</code> (in the history of the built commit) |
+| Event commit | <code>710c30f9e83fb3a4458b1b134757b5bb60db0c72</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.24  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -7022,14 +7024,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.23/">0.3.23</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/accompy/0.3.25/">0.3.25</a>, newer than the documented version (0.3.24).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 5d5840aaa46f5f983685e70d9e8bcba05f5d1288
-pip install "epythet==0.2.24"
+git checkout 710c30f9e83fb3a4458b1b134757b5bb60db0c72
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

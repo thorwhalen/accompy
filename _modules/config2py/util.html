@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=05de5ca2"></script>
+    <script src="../../_static/documentation_options.js?v=ce57cc6f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.23" />
+  <meta name="docsearch:version" content="0.3.24" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -776,7 +776,43 @@ window.runMermaid = runMermaid;</script>
 <span class="n">no_default</span> <span class="o">=</span> <span class="n">mk_sentinel</span><span class="p">(</span><span class="s2">"no_default"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">owner_only_opener</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">follow_symlinks</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dir_fd</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="n">_warned_followed_symlinks</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>  <span class="c1"># each symlink is warned about once</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve_follow_symlinks</span><span class="p">(</span>
+    <span class="n">follow_symlinks</span><span class="p">:</span> <span class="s2">"bool | None"</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="s2">"str | os.PathLike"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stacklevel</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The boolean to act on for a ``follow_symlinks`` argument that defaults to ``None``.</span>
+
+<span class="sd">    ``True`` and ``False`` are returned as they are. ``None`` (the default, i.e. "not</span>
+<span class="sd">    chosen") means *follow*, as always, but warns with ``SymlinkFollowedWarning`` (once</span>
+<span class="sd">    per link) when ``path`` actually is a symlink: the default will change to refuse</span>
+<span class="sd">    symlinks in a future minor release, and passing ``follow_symlinks=True`` keeps the</span>
+<span class="sd">    current behavior silently (see https://github.com/i2mint/config2py/issues/54).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">follow_symlinks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">follow_symlinks</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_warned_followed_symlinks</span><span class="p">:</span>
+            <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+            <span class="kn">from</span><span class="w"> </span><span class="nn">config2py.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">SymlinkFollowedWarning</span>
+
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2"> is a symlink and was followed. In a future minor release "</span>
+                <span class="s2">"config2py will refuse to write through symlinks by default; pass "</span>
+                <span class="s2">"follow_symlinks=True to keep following them (or False to refuse now)."</span><span class="p">,</span>
+                <span class="n">SymlinkFollowedWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="n">stacklevel</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">_warned_followed_symlinks</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+                <span class="n">key</span>
+            <span class="p">)</span>  <span class="c1"># after the warn: under -W error it can repeat</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">owner_only_opener</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">follow_symlinks</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dir_fd</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""An ``opener`` for ``open`` that creates (or re-tightens) ``path`` as ``0o600``.</span>
 
 <span class="sd">    With ``follow_symlinks=False`` a symlink at ``path`` is refused (``OSError``,</span>
@@ -796,6 +832,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">      created), so an explicit ``os.fchmod`` re-tightens it -- on the open file</span>
 <span class="sd">      descriptor, not the path, so it's not subject to a TOCTOU swap either.</span>
 <span class="sd">    """</span>
+    <span class="n">follow_symlinks</span> <span class="o">=</span> <span class="n">resolve_follow_symlinks</span><span class="p">(</span><span class="n">follow_symlinks</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
     <span class="n">truncate</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">follow_symlinks</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_NOFOLLOW"</span><span class="p">):</span>
@@ -831,7 +868,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">path</span><span class="p">:</span> <span class="s2">"str | os.PathLike"</span><span class="p">,</span>
     <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"w"</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">follow_symlinks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">follow_symlinks</span><span class="p">:</span> <span class="s2">"bool | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">beneath</span><span class="p">:</span> <span class="s2">"str | os.PathLike | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">open_kwargs</span><span class="p">,</span>
 <span class="p">):</span>
@@ -865,10 +902,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    '0o600'</span>
 <span class="sd">    &gt;&gt;&gt; os.remove(path)</span>
 <span class="sd">    """</span>
+    <span class="n">follow_symlinks</span> <span class="o">=</span> <span class="n">resolve_follow_symlinks</span><span class="p">(</span><span class="n">follow_symlinks</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">follow_symlinks</span> <span class="ow">or</span> <span class="n">beneath</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">opener</span> <span class="o">=</span> <span class="n">owner_only_opener</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">follow_symlinks</span><span class="p">:</span>
-            <span class="n">opener</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">owner_only_opener</span><span class="p">,</span> <span class="n">follow_symlinks</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">opener</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">owner_only_opener</span><span class="p">,</span> <span class="n">follow_symlinks</span><span class="o">=</span><span class="n">follow_symlinks</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">opener</span><span class="o">=</span><span class="n">opener</span><span class="p">,</span> <span class="o">**</span><span class="n">open_kwargs</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">_open_beneath</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">beneath</span><span class="p">,</span> <span class="n">open_kwargs</span><span class="p">)</span>
 
@@ -898,20 +934,29 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_NOFOLLOW"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">supports_dir_fd</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">check_then_open</span><span class="p">()</span>
-    <span class="c1"># O_PATH (Linux): walking a folder needs only search permission, not read</span>
-    <span class="n">dir_flags</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_PATH"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDONLY</span><span class="p">)</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_NOFOLLOW</span>
+    <span class="c1"># O_PATH (Linux) or O_SEARCH (macOS 13+, BSDs): walking a folder needs only search</span>
+    <span class="c1"># permission, not read, so a search-only (e.g. 0o300) folder is walked by fd too.</span>
+    <span class="n">search_flag</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_PATH"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_SEARCH"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">dir_flags</span> <span class="o">=</span> <span class="p">(</span><span class="n">search_flag</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDONLY</span><span class="p">)</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_NOFOLLOW</span>
     <span class="n">dir_flags</span> <span class="o">|=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_DIRECTORY"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-    <span class="n">dir_fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">beneath</span><span class="p">),</span> <span class="n">dir_flags</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">os</span><span class="o">.</span><span class="n">O_NOFOLLOW</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">open_folder</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">PermissionError</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">search_flag</span><span class="p">:</span>
+                <span class="k">raise</span>
+            <span class="c1"># No O_PATH nor O_SEARCH: opening a folder needs read permission, which a</span>
+            <span class="c1"># search-only folder lacks. Fall back to the path check (#72, #86).</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="n">dir_fd</span> <span class="o">=</span> <span class="n">open_folder</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">beneath</span><span class="p">),</span> <span class="n">dir_flags</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">os</span><span class="o">.</span><span class="n">O_NOFOLLOW</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dir_fd</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">check_then_open</span><span class="p">()</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">folders</span><span class="p">:</span>  <span class="c1"># ``part`` is a symlink =&gt; OSError (ELOOP / ENOTDIR)</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">next_fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">dir_flags</span><span class="p">,</span> <span class="n">dir_fd</span><span class="o">=</span><span class="n">dir_fd</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">PermissionError</span><span class="p">:</span>
-                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_PATH"</span><span class="p">):</span>
-                    <span class="k">raise</span>
-                <span class="c1"># No O_PATH (macOS): opening a folder needs read permission, which a</span>
-                <span class="c1"># search-only (e.g. 0o300) folder lacks. Fall back to the path check</span>
-                <span class="c1"># (https://github.com/i2mint/config2py/issues/72).</span>
+            <span class="n">next_fd</span> <span class="o">=</span> <span class="n">open_folder</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">dir_flags</span><span class="p">,</span> <span class="n">dir_fd</span><span class="o">=</span><span class="n">dir_fd</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">next_fd</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">check_then_open</span><span class="p">()</span>
             <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dir_fd</span><span class="p">)</span>
             <span class="n">dir_fd</span> <span class="o">=</span> <span class="n">next_fd</span>
@@ -946,7 +991,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">path</span><span class="p">:</span> <span class="s2">"str | os.PathLike"</span><span class="p">,</span>
     <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">follow_symlinks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">follow_symlinks</span><span class="p">:</span> <span class="s2">"bool | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">beneath</span><span class="p">:</span> <span class="s2">"str | os.PathLike | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write ``data`` to ``path`` (``0o600``) so a crash never leaves it empty or partial.</span>
@@ -974,6 +1019,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ['secret']</span>
 <span class="sd">    """</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">follow_symlinks</span> <span class="o">=</span> <span class="n">resolve_follow_symlinks</span><span class="p">(</span><span class="n">follow_symlinks</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">follow_symlinks</span><span class="p">:</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
