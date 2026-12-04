@@ -101,6 +101,7 @@ from .tools import (
 )
 
 from .rendering import (
+    chord_beats,
     render_chords,
     render_chords_batch,
 )
@@ -248,6 +249,7 @@ __all__ = [
     "generate_variations",
     "ScoreToWav",
     # Rendering pipeline
+    "chord_beats",
     "render_chords",
     "render_chords_batch",
     # Pattern types and registry
