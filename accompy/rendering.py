@@ -155,8 +155,12 @@ def _make_artifact_key(
     genre: str = "",
     instruments: list[str] | None = None,
     suffix: str = ".wav",
+    time_signature: tuple[int, int] | None = None,
 ) -> str:
     """Generate a deterministic, human-readable artifact key.
+
+    A ``time_signature`` other than 4/4 (or ``None``) is part of the key, so a chart
+    counted in 3/4 never reuses a 4/4 render; 4/4 keys are unchanged.
 
     >>> k = _make_artifact_key("Dm7|G7|C^7", bpm=100, transpose=0, skeleton="whole_note", n_loops=5)
     >>> k.endswith(".wav")
@@ -167,6 +171,8 @@ def _make_artifact_key(
     chords_hash = hashlib.sha256(chords_repr.encode()).hexdigest()[:8]
     skel_name = skeleton if isinstance(skeleton, str) else "custom"
     parts = [chords_hash, f"{bpm}bpm", skel_name, f"{n_loops}x"]
+    if time_signature is not None and tuple(time_signature) != (4, 4):
+        parts.append("ts{}-{}".format(*time_signature))
     if transpose:
         parts.append(f"t{transpose:+d}")
     if genre:
@@ -178,7 +184,9 @@ def _make_artifact_key(
     return "_".join(parts) + suffix
 
 
-def _ensure_chord_sequence(chords, *, bpm: int = 100):
+def _ensure_chord_sequence(
+    chords, *, bpm: int = 100, time_signature: tuple[int, int] | None = None
+):
     """Coerce any supported chord input to a ChordSequence with the given bpm.
 
     Accepts:
@@ -186,7 +194,16 @@ def _ensure_chord_sequence(chords, *, bpm: int = 100):
     - ``ChordSequence``: returned with bpm overridden
     - ``Score``: converted via ``to_chord_sequence``
     - ``list[tuple[str, float]]``: chord-duration pairs
+
+    ``time_signature`` sets the bar length of a chart that has none of its own (a string,
+    a list); a Score, an iReal URL or a ChordSequence keeps its own unless one is given,
+    and a ChordSequence keeps its durations, since they are already in beats.
+
+    >>> _ensure_chord_sequence("| C | G Am |", time_signature=(3, 4)).chords
+    [('C', 3.0), ('G', 1.5), ('Am', 1.5)]
     """
+    from dataclasses import replace
+
     from .converters import ChordSequence
     from .base import Score, ensure_score
 
@@ -196,21 +213,86 @@ def _ensure_chord_sequence(chords, *, bpm: int = 100):
             title=chords.title,
             key=chords.key,
             tempo=bpm,
-            time_signature=chords.time_signature,
+            time_signature=time_signature or chords.time_signature,
         )
+    if isinstance(chords, str) and chords.strip().startswith(
+        ("irealbook://", "irealb://")
+    ):
+        chords = Score.from_ireal_url(chords.strip())
     if isinstance(chords, Score):
+        if time_signature is not None:
+            chords = replace(chords, time_signature=time_signature)
         return chords.to_chord_sequence(tempo=bpm)
+    time_signature = time_signature or (4, 4)
     if isinstance(chords, str):
-        s = chords.strip()
-        if s.startswith(("irealbook://", "irealb://")):
-            score = Score.from_ireal_url(s)
-            return score.to_chord_sequence(tempo=bpm)
         from .pipeline import chords_to_sequence
 
-        return chords_to_sequence(s, tempo=bpm)
+        return chords_to_sequence(
+            chords.strip(), tempo=bpm, time_signature=time_signature
+        )
     # Try as anything ensure_score can handle (tuples, lists, etc.)
-    score = ensure_score(chords)
+    score = ensure_score(chords, time_signature=time_signature)
     return score.to_chord_sequence(tempo=bpm)
+
+
+def _bar_signature(
+    chords, time_signature, rhythmic_skeleton
+) -> tuple[int, int] | None:
+    """The time signature to count ``chords`` in; ``None`` keeps whatever the input says.
+
+    Explicit ``time_signature`` wins (a ``"3/4"`` string or a tuple). Otherwise a chart
+    without a signature of its own (a string that is not an iReal URL, a list) takes the
+    skeleton's measure length (its pattern sums to the beats ``apply_skeleton`` groups
+    bars by), so a waltz skeleton makes 3-beat bars.
+
+    >>> _bar_signature("| C |", None, "waltz_whole"), _bar_signature("| C |", "6/8", "waltz_whole")
+    ((3, 4), (6, 8))
+    >>> _bar_signature("| C |", None, "whole_note"), _bar_signature("| C |", None, None)
+    ((4, 4), None)
+    """
+    from .base import Score
+    from .converters import ChordSequence
+    from .rhythmic_skeletons import resolve_skeleton
+    from .util import parse_time_sig
+
+    if time_signature is not None:
+        return tuple(parse_time_sig(time_signature))
+    own = isinstance(chords, (Score, ChordSequence)) or (
+        isinstance(chords, str) and chords.strip().startswith(("irealbook://", "irealb://"))
+    )
+    if own or rhythmic_skeleton is None:
+        return None
+    beats = sum(resolve_skeleton(rhythmic_skeleton))
+    return (int(beats), 4) if beats == int(beats) and beats > 0 else None
+
+
+def chord_beats(
+    chords,
+    *,
+    bpm: int = 100,
+    time_signature: tuple[int, int] | str | None = None,
+    rhythmic_skeleton: str | tuple[float, ...] | None = None,
+) -> float:
+    """The beats of one pass of ``chords``: what :func:`render_chords` loops.
+
+    Takes the same ``chords``, ``time_signature`` and ``rhythmic_skeleton`` as
+    :func:`render_chords`, so a caller can estimate the rendered length (beats times
+    ``60 / bpm`` times the loops) without rendering. ``bpm`` does not change the beats; it
+    is accepted so the same keyword arguments can be passed to both functions.
+
+    >>> chord_beats("| C | G | Am | F |")
+    16.0
+    >>> chord_beats("| C | G | Am | F |", time_signature=(3, 4))
+    12.0
+    >>> chord_beats("| C | G | Am | F |", rhythmic_skeleton="waltz_whole")
+    12.0
+    >>> chord_beats([("C", 2), ("G", 2)])
+    4.0
+    """
+    signature = _bar_signature(chords, time_signature, rhythmic_skeleton)
+    return float(
+        _ensure_chord_sequence(chords, bpm=bpm, time_signature=signature).total_beats
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -290,6 +372,7 @@ def render_chords(
     # Rhythm and tempo
     rhythmic_skeleton: str | tuple[float, ...] = "whole_note",
     bpm: int = 100,
+    time_signature: tuple[int, int] | str | None = None,
     transpose: int = 0,
     # Duration control
     n_loops: int | None = None,
@@ -331,6 +414,10 @@ def render_chords(
             or list of ``(chord, beats)`` tuples.
         rhythmic_skeleton: Restrike pattern within each measure.
         bpm: Tempo in beats per minute.
+        time_signature: Bar length of the chart, ``(3, 4)`` or ``"3/4"``. Default: the
+            skeleton's measure length (``waltz_*`` make 3-beat bars) for a chart that has
+            no signature of its own; a Score or iReal URL keeps its own, and a
+            ChordSequence its durations. See :func:`chord_beats`.
         transpose: Semitones to transpose (positive=up, negative=down).
         n_loops: Explicit number of loops. Mutually exclusive with *max_seconds*.
         max_seconds: Target maximum duration; computes loop count automatically.
@@ -381,7 +468,8 @@ def render_chords(
         instruments = ["piano", "bass", "drums"]
 
     # --- 1. Coerce input to ChordSequence ---
-    cs = _ensure_chord_sequence(chords, bpm=bpm)
+    signature = _bar_signature(chords, time_signature, rhythmic_skeleton)
+    cs = _ensure_chord_sequence(chords, bpm=bpm, time_signature=signature)
 
     # --- 2. Transpose ---
     if transpose != 0:
@@ -408,6 +496,7 @@ def render_chords(
         transpose=transpose,
         skeleton=rhythmic_skeleton,
         n_loops=effective_n_loops,
+        time_signature=cs.time_signature,
     )
 
     if midi_audio_key not in midi_audio_store:
@@ -462,6 +551,7 @@ def render_chords(
         genre=genre,
         instruments=instruments,
         suffix=".mp3",
+        time_signature=cs.time_signature,
     )
 
     if enhanced_key not in enhanced_audio_store:

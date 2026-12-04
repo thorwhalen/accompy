@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from accompy.rendering import (
+    _bar_signature,
     _build_prompt,
     _compute_n_loops,
     _ensure_chord_sequence,
@@ -14,6 +15,7 @@ from accompy.rendering import (
     _make_artifact_key,
     _get_audio_path,
     _default_store,
+    chord_beats,
     render_chords,
     render_chords_batch,
 )
@@ -194,6 +196,73 @@ class TestEnsureChordSequence:
             [("C", 4.0), ("Am", 4.0), ("F", 4.0)], bpm=100
         )
         assert isinstance(cs, ChordSequence)
+
+
+class TestTimeSignature:
+    chart = "| C | G | Am | F |"
+
+    def test_default_is_four_four(self):
+        assert chord_beats(self.chart) == 16.0
+        assert chord_beats(self.chart, rhythmic_skeleton="whole_note") == 16.0
+
+    def test_explicit_time_signature(self):
+        assert chord_beats(self.chart, time_signature=(3, 4)) == 12.0
+        assert chord_beats(self.chart, time_signature="6/8") == 24.0
+
+    def test_waltz_skeleton_makes_three_beat_bars(self):
+        assert chord_beats(self.chart, rhythmic_skeleton="waltz_whole") == 12.0
+        assert (
+            chord_beats(self.chart, rhythmic_skeleton="waltz_whole", time_signature=(4, 4))
+            == 16.0
+        )
+
+    def test_bpm_does_not_change_beats(self):
+        assert chord_beats(self.chart, bpm=60) == chord_beats(self.chart, bpm=200)
+
+    def test_inputs_with_their_own_signature_keep_it(self):
+        from accompy.base import Score
+
+        score = Score.from_string(self.chart, time_signature=(3, 4))
+        assert chord_beats(score, rhythmic_skeleton="whole_note") == 12.0
+        assert chord_beats(score, time_signature=(4, 4)) == 16.0
+        cs = ChordSequence([("C", 4.0), ("G", 4.0)])
+        assert chord_beats(cs, time_signature=(3, 4)) == 8.0
+        assert _ensure_chord_sequence(cs, time_signature=(3, 4)).time_signature == (3, 4)
+
+    def test_pairs_are_grouped_into_bars_of_the_signature(self):
+        assert chord_beats([("C", 2), ("G", 2)]) == 4.0
+        assert chord_beats([("C", 3), ("G", 3)], time_signature=(3, 4)) == 6.0
+
+    def test_bar_signature_unknown_skeleton_raises(self):
+        with pytest.raises(KeyError):
+            _bar_signature("| C |", None, "no_such_skeleton")
+
+    def test_artifact_key_tells_signatures_apart(self):
+        kw = dict(bpm=100, transpose=0, skeleton="whole_note", n_loops=1)
+        four = _make_artifact_key("C", time_signature=(4, 4), **kw)
+        assert four == _make_artifact_key("C", **kw)  # 4/4 keys are unchanged
+        three = _make_artifact_key("C", time_signature=(3, 4), **kw)
+        assert three != four and "ts3-4" in three
+
+    def test_render_uses_the_signature(self):
+        seen = {}
+
+        def fake(cs, *, bpm):
+            seen["beats"] = cs.total_beats
+            return _fake_chords_to_midi_audio(cs, bpm=bpm)
+
+        with tempfile.TemporaryDirectory() as d:
+            from dol import Files
+
+            render_chords(
+                self.chart,
+                ai_enhance=False,
+                rhythmic_skeleton="waltz_whole",
+                n_loops=1,
+                midi_audio_store=Files(d),
+                chords_to_midi_audio=fake,
+            )
+        assert seen["beats"] == 12.0
 
 
 # ---------------------------------------------------------------------------
