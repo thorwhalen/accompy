@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=6a2f4876"></script>
+    <script src="../../_static/documentation_options.js?v=5dd7c21c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.25" />
+  <meta name="docsearch:version" content="0.3.26" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -998,9 +998,7 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_bar_signature</span><span class="p">(</span>
-    <span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="p">,</span> <span class="n">rhythmic_skeleton</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_bar_signature</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="p">,</span> <span class="n">rhythmic_skeleton</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The time signature to count ``chords`` in; ``None`` keeps whatever the input says.</span>
 
 <span class="sd">    Explicit ``time_signature`` wins (a ``"3/4"`` string or a tuple; anything else is a</span>
@@ -1022,8 +1020,13 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">if</span> <span class="n">time_signature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span>
-    <span class="n">own</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="p">(</span><span class="n">Score</span><span class="p">,</span> <span class="n">ChordSequence</span><span class="p">))</span> <span class="ow">or</span> <span class="n">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
-        <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">chords</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"irealbook://"</span><span class="p">,</span> <span class="s2">"irealb://"</span><span class="p">))</span>
+    <span class="n">own</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="p">(</span><span class="n">Score</span><span class="p">,</span> <span class="n">ChordSequence</span><span class="p">))</span>
+        <span class="ow">or</span> <span class="n">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">chords</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"irealbook://"</span><span class="p">,</span> <span class="s2">"irealb://"</span><span class="p">))</span>
+        <span class="p">)</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">own</span> <span class="ow">or</span> <span class="n">rhythmic_skeleton</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
