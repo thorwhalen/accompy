@@ -28,6 +28,7 @@ export {
   type Score,
 } from "./chart.js";
 export { parseIrealUrl } from "./ireal.js";
+export { chordBeats, type ChordBeatsOptions } from "./rendering.js";
 export { tonalResolver, type ChordResolver } from "./resolve.js";
 export {
   getPatternRegistry,

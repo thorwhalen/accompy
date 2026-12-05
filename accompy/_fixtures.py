@@ -50,6 +50,7 @@ from accompy.renderers.midi import (
     pitch_classes,
     resolve_pitch_offset,
 )
+from accompy.rendering import chord_beats
 from accompy.rhythmic_skeletons import list_skeletons, resolve_skeleton
 from accompy.util import (
     normalize_chord_symbol,
@@ -111,6 +112,7 @@ TWIN_FUNCTIONS = {
         resolve_skeleton,
         apply_skeleton,
         list_skeletons,
+        chord_beats,
     )
 }
 
@@ -128,7 +130,9 @@ def _decode(value):
 
 
 def _decode_kwarg(name: str, value):
-    return tuple(value) if name == "time_signature" else _decode(value)
+    if name == "time_signature" and isinstance(value, list):
+        return tuple(value)
+    return _decode(value)
 
 
 def to_json(value):

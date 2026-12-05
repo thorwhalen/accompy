@@ -50,6 +50,18 @@ generateEvents("| C | G |", { style: "waltz", timeSignature: [3, 4] });
 
 `%` and `x` repeat the previous chord; `N.C.` is silent. Symbols are rewritten to iReal spellings (`Cm7` becomes `C-7`, `Cmaj7` becomes `C^7`), and resolved to notes with the tables of the Python `tonal` package.
 
+## How long is a chart
+
+`chordBeats` is the twin of Python's `chord_beats`: the beats of one pass, what a renderer loops (multiply by `60 / bpm` for seconds). It reads the forms above; of the string charts, pipe charts only (Python's string path also reads plain-text, ChordPro and musicgen charts, which this twin does not, so write those as pipe charts).
+
+```ts
+import { chordBeats } from "accompy";
+
+chordBeats("| C | G | Am | F |");                                 // 16
+chordBeats("| C | G | Am | F |", { timeSignature: "3/4" });       // 12
+chordBeats("| C | G | Am | F |", { rhythmicSkeleton: "waltz_whole" }); // 12: a 3-beat skeleton makes 3-beat bars
+```
+
 ## One chord at a time
 
 ```ts

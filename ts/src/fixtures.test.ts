@@ -43,6 +43,7 @@ const FUNCTIONS: Record<string, AnyFn> = {
   resolve_skeleton: accompy.resolveSkeleton,
   apply_skeleton: accompy.applySkeleton,
   list_skeletons: accompy.listSkeletons,
+  chord_beats: accompy.chordBeats,
 };
 
 const scoreToJson = (s: Score) => ({
