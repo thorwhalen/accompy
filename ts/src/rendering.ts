@@ -4,7 +4,8 @@
  * The contract: pipe charts (`| C | G |`, as `parseChordString` reads them), Scores, iReal
  * URLs, `[chord, beats]` pairs, measures and one-symbol-per-bar lists. Python's string path
  * also reads plain-text, ChordPro and musicgen charts through its converter pipeline; this
- * twin does not, so a chart in one of those spellings should be written as a pipe chart.
+ * twin does not: ChordPro and `chord:beats` strings throw a ValueError rather than give a
+ * different count, so write them as pipe charts.
  */
 import { ensureScore, scoreToChordSequence, type ChordSpec } from "./chart.js";
 import { pyStrip, pySum, ValueError } from "./py.js";
@@ -13,9 +14,12 @@ import { resolveSkeleton } from "./skeletons.js";
 /** Options of `chordBeats` (Python's keyword-only arguments; `bpm` is accepted and unused). */
 export interface ChordBeatsOptions {
   bpm?: number;
-  timeSignature?: [number, number] | string | null;
+  timeSignature?: readonly [number, number] | string | null;
   rhythmicSkeleton?: string | readonly number[] | null;
 }
+
+/** The forms `chordBeats` reads; anything else is rejected by the chart reader. */
+export type ChordBeatsInput = string | readonly unknown[] | { measures: unknown };
 
 const SIGNATURE = /^([0-9]+)\/([0-9]+)$/u;
 
@@ -26,7 +30,7 @@ function checkSignature(timeSignature: unknown): [number, number] {
     const m = SIGNATURE.exec(pyStrip(timeSignature));
     parts = m ? [Number(m[1]), Number(m[2])] : null;
   } else if (Array.isArray(timeSignature) && timeSignature.length === 2) {
-    parts = timeSignature;
+    parts = [...timeSignature];
   }
   if (parts === null || !parts.every((n) => typeof n === "number" && Number.isInteger(n) && n > 0)) {
     throw new ValueError(
@@ -35,6 +39,9 @@ function checkSignature(timeSignature: unknown): [number, number] {
   }
   return parts as [number, number];
 }
+
+/** ChordPro (`{title: x}`, `[C]word`) and `chord:beats` strings: read by Python, not by this twin. */
+const UNSUPPORTED_TEXT = /\{[a-z_]+\s*:|\[[A-G][^\]\s]*\]|(?:^|\s)[A-G][#b♯♭]?[^\s:|]*:\d|^[ \t]*[A-Za-z]{2,}[ \t]*:/mu;
 
 const isIreal = (chords: unknown): boolean =>
   typeof chords === "string" && /^(?:irealbook|irealb):\/\//u.test(pyStrip(chords));
@@ -77,7 +84,10 @@ function barSignature(
  * chordBeats("| C | G | Am | F |", { timeSignature: "3/4" }); // 12
  * chordBeats("| C | G | Am | F |", { rhythmicSkeleton: "waltz_whole" }); // 12
  */
-export function chordBeats(chords: unknown, opts: ChordBeatsOptions = {}): number {
+export function chordBeats(chords: ChordBeatsInput, opts: ChordBeatsOptions = {}): number {
+  if (typeof chords === "string" && !isIreal(chords) && UNSUPPORTED_TEXT.test(chords)) {
+    throw new ValueError("chordBeats reads pipe charts, not ChordPro or chord:beats text; write it as a pipe chart");
+  }
   const signature = barSignature(chords, opts.timeSignature, opts.rhythmicSkeleton);
   const bars = isBeatPairs(chords) ? null : signature;
   let score = ensureScore(typeof chords === "string" ? pyStrip(chords) : chords, bars ? { timeSignature: bars } : {});

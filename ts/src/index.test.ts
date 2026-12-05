@@ -5,6 +5,7 @@ import {
   applySkeleton,
   beatsToSeconds,
   CHANNELS,
+  chordBeats,
   chordEvents,
   generateEvents,
   listSkeletons,
@@ -142,5 +143,18 @@ describe("beatsToSeconds", () => {
   it("converts at any tempo; the events never depend on one", () => {
     expect(beatsToSeconds(4, 120)).toBe(2);
     expect(beatsToSeconds(1.5, 90)).toBe(1);
+  });
+});
+
+describe("chordBeats: text Python reads differently", () => {
+  it.each(["{title: x}\n[C]a [G]b [Am]c", "C:2 G:2", "Verse: C G\nChorus: F"])("refuses %j", (text) => {
+    expect(() => chordBeats(text)).toThrow(/pipe chart/);
+  });
+  it("still reads a simple plain-text chart", () => {
+    expect(chordBeats("C G Am F")).toBe(16);
+  });
+  it("accepts a readonly signature", () => {
+    const sig = [3, 4] as const;
+    expect(chordBeats("| C | G |", { timeSignature: sig })).toBe(6);
   });
 });

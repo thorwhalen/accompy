@@ -52,7 +52,7 @@ generateEvents("| C | G |", { style: "waltz", timeSignature: [3, 4] });
 
 ## How long is a chart
 
-`chordBeats` is the twin of Python's `chord_beats`: the beats of one pass, what a renderer loops (multiply by `60 / bpm` for seconds). It reads the forms above; of the string charts, pipe charts only (Python's string path also reads plain-text, ChordPro and musicgen charts, which this twin does not, so write those as pipe charts).
+`chordBeats` is the twin of Python's `chord_beats`: the beats of one pass, what a renderer loops (multiply by `60 / bpm` for seconds). It reads the forms above; of the string charts, pipe charts only (Python's string path also reads ChordPro and `chord:beats` charts, which this twin refuses with a ValueError, so write those as pipe charts; simple plain-text charts like `C G Am F` agree with Python).
 
 ```ts
 import { chordBeats } from "accompy";
