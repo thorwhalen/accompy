@@ -4,7 +4,7 @@
 // contract documented in ./oscillator.js. The package itself produces events and leaves sound to the host.
 import { beatsToSeconds, CHANNELS, generateEvents, STYLES } from "../dist/index.js";
 import * as oscillator from "./oscillator.js";
-import { prepareRenderer } from "./renderer_choice.js";
+import { creditsText, prepareRenderer } from "./renderer_choice.js";
 import { injectedRendererUrl } from "./renderer_url.js";
 
 const $ = (id) => document.getElementById(id);
@@ -14,6 +14,7 @@ const tempo = $("tempo");
 const repeats = $("repeats");
 const play = $("play");
 const status = $("status");
+const credits = $("credits");
 
 for (const name of STYLES) style.add(new Option(name, name, name === "swing", name === "swing"));
 
@@ -74,6 +75,7 @@ async function start() {
   const { renderer: r, notice: why } = await prepared;
   if (run !== runId) return; // stopped (or restarted) while loading
   notice ||= why;
+  credits.textContent = creditsText(r); // the renderer that plays, not the one that was asked for
   const bpm = Math.min(300, Math.max(40, Number(tempo.value) || 120));
   const t0 = ctx.currentTime + 0.1;
   let end = 0;

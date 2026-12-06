@@ -39,3 +39,16 @@ export async function closeRenderer(renderer) {
     /* nothing more to release */
   }
 }
+
+/**
+ * The attribution lines a renderer asks to be shown, as one text ("" when it has none).
+ * A sampled renderer exposes ``credits`` (a list of strings, set once its status is ready; an
+ * attribution-licensed bank such as Salamander, CC BY 3.0, must be credited where it plays).
+ * A renderer without the field, or with anything but a list of strings in it, has none.
+ * @param {{ credits?: unknown } | null | undefined} renderer
+ * @returns {string}
+ */
+export function creditsText(renderer) {
+  const credits = Array.isArray(renderer?.credits) ? renderer.credits : [];
+  return credits.filter((line) => typeof line === "string" && line.trim()).map((line) => line.trim()).join(" · ");
+}
