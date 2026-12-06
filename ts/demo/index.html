@@ -94,6 +94,14 @@
       #status.error {
         color: #d23c3c;
       }
+      #credits {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+      }
+      #credits:empty {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -121,6 +129,7 @@
 
       <button id="play" type="button" data-playing="false">Play</button>
       <div id="status" role="status" aria-live="polite"></div>
+      <div id="credits"></div>
     </main>
     <script type="module" src="./demo.js"></script>
   </body>

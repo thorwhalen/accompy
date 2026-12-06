@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closeRenderer, prepareRenderer } from "./renderer_choice.js";
+import { closeRenderer, creditsText, prepareRenderer } from "./renderer_choice.js";
 
 const context = /** @type {BaseAudioContext} */ ({});
 const oscillator = { createRenderer: () => ({ name: "oscillator", play() {}, allOff() {} }) };
@@ -54,5 +54,27 @@ describe("closeRenderer", () => {
     await closeRenderer({});
     await closeRenderer(null);
     expect(calls).toBe(1);
+  });
+});
+
+describe("creditsText", () => {
+  const SALAMANDER = "Salamander Grand Piano by Alexander Holm (CC BY 3.0, https://example.org/salamander)";
+  it("joins the credits of a renderer that has them", () => {
+    expect(creditsText({ credits: [SALAMANDER, "Drums: public domain"] })).toBe(`${SALAMANDER} · Drums: public domain`);
+  });
+  it("is empty for a renderer without the field, or with nothing usable in it", () => {
+    for (const renderer of [{}, null, undefined, { credits: [] }, { credits: "Salamander" }, { credits: [3, null, "  "] }]) {
+      expect(creditsText(renderer)).toBe("");
+    }
+  });
+  it("keeps the strings of a mixed list", () => {
+    expect(creditsText({ credits: [" a ", 7, "b"] })).toBe("a · b");
+  });
+  it("credits the renderer that plays: the fallback after a failed load has none", async () => {
+    const asked = named("sampled", { credits: [SALAMANDER], load: async () => false });
+    const { renderer } = await prepareRenderer(Promise.resolve(asked), oscillator, context);
+    expect(creditsText(renderer)).toBe("");
+    const kept = named("sampled", { credits: [SALAMANDER], load: async () => true });
+    expect(creditsText((await prepareRenderer(Promise.resolve(kept), oscillator, context)).renderer)).toBe(SALAMANDER);
   });
 });
