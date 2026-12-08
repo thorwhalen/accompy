@@ -17,6 +17,7 @@ Each parser is registered in the global converter registry so you can do::
 
 from __future__ import annotations
 
+import numbers
 import re
 
 from .converters import ChordSequence, ChordSheet, converter
@@ -42,14 +43,15 @@ def check_time_signature(time_signature) -> tuple[int, int]:
         parts = tuple(time_signature)
     else:
         parts = None
-    if parts is None or not all(
-        isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in parts
-    ):
+    def whole(n) -> bool:  # an int of any kind (numpy's too), never a bool or a float
+        return isinstance(n, numbers.Integral) and not isinstance(n, bool)
+
+    if parts is None or not all(whole(n) and n > 0 for n in parts):
         raise ValueError(
             'time_signature must be (beats, unit) of positive ints or "beats/unit", '
             f"not {time_signature!r}"
         )
-    return parts
+    return tuple(int(n) for n in parts)
 
 
 # ---------------------------------------------------------------------------
@@ -91,7 +93,9 @@ def parse_plain_text(
     4
     """
     sheet = str(sheet).strip()
-    beats_per_bar = time_signature[0] if time_signature else beats_per_bar
+    if time_signature:
+        time_signature = check_time_signature(time_signature)  # "3/4" too
+        beats_per_bar = time_signature[0]
     chords: list[tuple[str, float]] = []
 
     if "|" in sheet:
@@ -498,7 +502,9 @@ def parse_roman_numeral(
     ['Gm7', 'C7', 'Fmaj7']
     """
     sheet = str(sheet).strip()
-    beats_per_bar = time_signature[0] if time_signature else beats_per_bar
+    if time_signature:
+        time_signature = check_time_signature(time_signature)  # "3/4" too
+        beats_per_bar = time_signature[0]
 
     # Check for flat keys to use flat note names
     use_flats = "b" in key[1:] or key[0] in "F"
@@ -616,7 +622,9 @@ def parse_nashville(
     ['Cm7', 'F7', 'Bbmaj7']
     """
     sheet = str(sheet).strip()
-    beats_per_bar = time_signature[0] if time_signature else beats_per_bar
+    if time_signature:
+        time_signature = check_time_signature(time_signature)  # "3/4" too
+        beats_per_bar = time_signature[0]
     use_flats = "b" in key[1:] or key[0] in "F"
     chords: list[tuple[str, float]] = []
 

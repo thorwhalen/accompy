@@ -32,7 +32,6 @@ Batch rendering::
 from __future__ import annotations
 
 import hashlib
-import re
 import tempfile
 import warnings
 from collections.abc import MutableMapping
