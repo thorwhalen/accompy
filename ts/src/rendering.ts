@@ -88,8 +88,15 @@ export function chordBeats(chords: ChordBeatsInput, opts: ChordBeatsOptions = {}
   if (typeof chords === "string" && !isIreal(chords) && UNSUPPORTED_TEXT.test(chords)) {
     throw new ValueError("chordBeats reads pipe charts, not ChordPro or chord:beats text; write it as a pipe chart");
   }
-  const signature = barSignature(chords, opts.timeSignature, opts.rhythmicSkeleton);
-  const bars = isBeatPairs(chords) ? null : signature;
+  const signature = barSignature(chords, opts.timeSignature, opts.rhythmicSkeleton); // checks a given signature, pairs included
+  if (isBeatPairs(chords)) {
+    const pairs = chords as [string, number | boolean][];
+    for (const [sym, beats] of pairs) {
+      if (typeof beats === "boolean" || beats < 0) throw new ValueError(`a chord lasts 0 beats or more, not ${String(beats)} ('${sym}')`);
+    }
+    return pySum(pairs.map(([, beats]) => Number(beats))); // beats as given, never regrouped into bars
+  }
+  const bars = signature;
   let score = ensureScore(typeof chords === "string" ? pyStrip(chords) : chords, bars ? { timeSignature: bars } : {});
   if ((isScoreLike(chords) || isIreal(chords)) && signature !== null) score = { ...score, timeSignature: signature };
   const sequence: ChordSpec[] = scoreToChordSequence(score);

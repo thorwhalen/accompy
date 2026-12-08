@@ -226,7 +226,14 @@ def _ensure_chord_sequence(
             chords = replace(chords, time_signature=time_signature)
         return chords.to_chord_sequence(tempo=bpm)
     if _is_beat_pairs(chords):  # beats are already beats: no regrouping into bars
-        time_signature = None
+        for sym, beats in chords:
+            if isinstance(beats, bool) or beats < 0:
+                raise ValueError(f"a chord lasts 0 beats or more, not {beats!r} ({sym!r})")
+        return ChordSequence(
+            chords=[(sym, float(beats)) for sym, beats in chords],
+            tempo=bpm,
+            time_signature=_check_signature(time_signature) if time_signature else (4, 4),
+        )
     time_signature = time_signature or (4, 4)
     if isinstance(chords, str):
         from .pipeline import chords_to_sequence
@@ -239,34 +246,11 @@ def _ensure_chord_sequence(
     return score.to_chord_sequence(tempo=bpm)
 
 
-_SIGNATURE_RE = re.compile(r"([0-9]+)/([0-9]+)")
-
-
 def _check_signature(time_signature) -> tuple[int, int]:
-    """``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"``; ValueError for anything else.
+    """``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"`` (see :func:`accompy.chord_parsers.check_time_signature`)."""
+    from .chord_parsers import check_time_signature  # lazily, like this module's other imports
 
-    >>> _check_signature("3/4"), _check_signature([6, 8])
-    ((3, 4), (6, 8))
-    >>> _check_signature((0, 4))
-    Traceback (most recent call last):
-    ...
-    ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)
-    """
-    if isinstance(time_signature, str):
-        match = _SIGNATURE_RE.fullmatch(time_signature.strip())
-        parts = tuple(int(g) for g in match.groups()) if match else None
-    elif isinstance(time_signature, (tuple, list)) and len(time_signature) == 2:
-        parts = tuple(time_signature)
-    else:
-        parts = None
-    if parts is None or not all(
-        isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in parts
-    ):
-        raise ValueError(
-            'time_signature must be (beats, unit) of positive ints or "beats/unit", '
-            f"not {time_signature!r}"
-        )
-    return parts
+    return check_time_signature(time_signature)
 
 
 def _is_beat_pairs(chords) -> bool:
@@ -554,7 +538,11 @@ def render_chords(
     )
 
     # --- 4. Build chords representation for keying ---
-    chords_repr = "|".join(sym for sym, _ in cs.chords)
+    # a chord that is not one whole bar carries its exact length, so (C 3, G 3) and (C 2, G 2)
+    # differ; after a separator no chord symbol holds (MusicGen symbols hold ":"). A chart of
+    # whole bars keeps the key it always had.
+    bar = float(cs.time_signature[0]) if cs.time_signature else 4.0
+    chords_repr = "|".join(sym if dur == bar else f"{sym}\x1f{float(dur)!r}" for sym, dur in cs.chords)
 
     # --- 5. Initialize stores ---
     if midi_audio_store is None:
