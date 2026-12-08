@@ -43,6 +43,7 @@ def check_time_signature(time_signature) -> tuple[int, int]:
         parts = tuple(time_signature)
     else:
         parts = None
+
     def whole(n) -> bool:  # an int of any kind (numpy's too), never a bool or a float
         return isinstance(n, numbers.Integral) and not isinstance(n, bool)
 
