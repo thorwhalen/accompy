@@ -22,6 +22,37 @@ import re
 from .converters import ChordSequence, ChordSheet, converter
 
 
+
+_SIGNATURE_RE = re.compile(r"([0-9]+)/([0-9]+)")
+
+
+def check_time_signature(time_signature) -> tuple[int, int]:
+    """``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"``; ValueError for anything else.
+
+    >>> check_time_signature("3/4"), check_time_signature([6, 8])
+    ((3, 4), (6, 8))
+    >>> check_time_signature((0, 4))
+    Traceback (most recent call last):
+    ...
+    ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)
+    """
+    if isinstance(time_signature, str):
+        match = _SIGNATURE_RE.fullmatch(time_signature.strip())
+        parts = tuple(int(g) for g in match.groups()) if match else None
+    elif isinstance(time_signature, (tuple, list)) and len(time_signature) == 2:
+        parts = tuple(time_signature)
+    else:
+        parts = None
+    if parts is None or not all(
+        isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in parts
+    ):
+        raise ValueError(
+            'time_signature must be (beats, unit) of positive ints or "beats/unit", '
+            f"not {time_signature!r}"
+        )
+    return parts
+
+
 # ---------------------------------------------------------------------------
 # Plain-text chord sheet parser
 # ---------------------------------------------------------------------------
@@ -243,6 +274,7 @@ def parse_chordpro(
     ([3.0, 3.0], (3, 4))
     """
     if time_signature:
+        time_signature = check_time_signature(time_signature)  # "3/4" too
         beats_per_bar = time_signature[0]
     else:
         time_signature = (beats_per_bar, 4)  # the bar it was read in, not a 4/4 label
@@ -275,7 +307,7 @@ def parse_chordpro(
         key=key,
         tempo=tempo,
         sections=ranges,
-        **({"time_signature": tuple(time_signature)} if time_signature else {}),
+        time_signature=time_signature,
     )
 
 
@@ -310,6 +342,7 @@ def parse_musicgen_chord_format(
     3
     """
     if time_signature:
+        time_signature = check_time_signature(time_signature)  # "3/4" too
         beats_per_bar = time_signature[0]
     else:
         time_signature = (beats_per_bar, 4)  # the bar it was read in, not a 4/4 label
@@ -329,7 +362,7 @@ def parse_musicgen_chord_format(
     return ChordSequence(
         chords=chords,
         tempo=tempo,
-        **({"time_signature": tuple(time_signature)} if time_signature else {}),
+        time_signature=time_signature,
     )
 
 
@@ -665,7 +698,7 @@ def parse_chord_sheet(
             sheet, beats_per_bar=beats_per_bar
         )  # None: the tune's meter
     beats_per_bar = _DEFAULT_BEATS_PER_BAR if beats_per_bar is None else beats_per_bar
-    time_signature = tuple(time_signature) if time_signature else (beats_per_bar, 4)
+    time_signature = check_time_signature(time_signature) if time_signature else (beats_per_bar, 4)
 
     if re.search(r"\[[A-G]", sheet) and re.search(r"\][^|[\]]+\[", sheet):
         return parse_chordpro(

@@ -246,34 +246,11 @@ def _ensure_chord_sequence(
     return score.to_chord_sequence(tempo=bpm)
 
 
-_SIGNATURE_RE = re.compile(r"([0-9]+)/([0-9]+)")
-
-
 def _check_signature(time_signature) -> tuple[int, int]:
-    """``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"``; ValueError for anything else.
+    """``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"`` (see :func:`accompy.chord_parsers.check_time_signature`)."""
+    from .chord_parsers import check_time_signature  # lazily, like this module's other imports
 
-    >>> _check_signature("3/4"), _check_signature([6, 8])
-    ((3, 4), (6, 8))
-    >>> _check_signature((0, 4))
-    Traceback (most recent call last):
-    ...
-    ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)
-    """
-    if isinstance(time_signature, str):
-        match = _SIGNATURE_RE.fullmatch(time_signature.strip())
-        parts = tuple(int(g) for g in match.groups()) if match else None
-    elif isinstance(time_signature, (tuple, list)) and len(time_signature) == 2:
-        parts = tuple(time_signature)
-    else:
-        parts = None
-    if parts is None or not all(
-        isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in parts
-    ):
-        raise ValueError(
-            'time_signature must be (beats, unit) of positive ints or "beats/unit", '
-            f"not {time_signature!r}"
-        )
-    return parts
+    return check_time_signature(time_signature)
 
 
 def _is_beat_pairs(chords) -> bool:

@@ -612,3 +612,8 @@ def test_the_parsers_label_the_bar_they_read_in():
 
     assert parse_chordpro("[C]la [G]la", beats_per_bar=3).time_signature == (3, 4)
     assert parse_chord_sheet("| C | G |", beats_per_bar=3).durations == [3.0, 3.0]
+    for sheet in ("C:maj,G:maj D", "[C]la [G]la"):  # a signature as "3/4", as render_chords takes it
+        assert parse_chord_sheet(sheet, time_signature="3/4").time_signature == (3, 4)
+    assert parse_chordpro("[C]la [G]la", time_signature="3/4").durations == [3.0, 3.0]
+    with pytest.raises(ValueError):
+        parse_chordpro("[C]la", time_signature="3-4")
