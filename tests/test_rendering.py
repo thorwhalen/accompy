@@ -236,6 +236,21 @@ class TestTimeSignature:
         cs = _ensure_chord_sequence(pairs, time_signature=(3, 4))
         assert [d for _, d in cs.chords] == [4.0, 4.0]
 
+    def test_pairs_of_any_length_are_kept_and_so_is_the_signature(self):
+        # review of #31: pairs were regrouped into 4-beat bars, and a given signature dropped
+        pairs = [("C", 3), ("G", 3), ("Am", 1.5), ("F", 1.5)]
+        assert chord_beats(pairs) == 9.0
+        cs = _ensure_chord_sequence(pairs, time_signature=(3, 4))
+        assert cs.chords == [("C", 3.0), ("G", 3.0), ("Am", 1.5), ("F", 1.5)]
+        assert cs.time_signature == (3, 4)
+
+    def test_a_chordpro_or_musicgen_string_follows_the_given_signature(self):
+        sheet = "[C]la la [G]la la\n[Am]la la [F]la la"
+        assert chord_beats(sheet, time_signature=(3, 4), rhythmic_skeleton="waltz_whole") == 12.0
+        assert _ensure_chord_sequence(sheet, time_signature=(3, 4)).time_signature == (3, 4)
+        assert chord_beats("C D:min G:7 C", time_signature=(3, 4)) == 12.0
+        assert chord_beats(sheet) == 16.0  # 4/4 unchanged
+
     @pytest.mark.parametrize(
         "bad", [(0, 4), (3,), "3-4", "", [3, "4"], 3, (3.0, 4), (True, 4)]
     )

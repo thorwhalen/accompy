@@ -217,6 +217,7 @@ def parse_chordpro(
     *,
     beats_per_bar: int = 4,
     tempo: int = 120,
+    time_signature: tuple[int, int] | None = None,
 ) -> ChordSequence:
     """Parse ChordPro format into a ChordSequence, keeping the section structure.
 
@@ -234,7 +235,15 @@ def parse_chordpro(
     >>> cs = parse_chordpro("{sov}\\n[Am]la [G]la\\n{eov}\\n[Chorus]\\n[C]sing [F]out")
     >>> cs.sections
     [('Verse', 0, 2), ('Chorus', 2, 4)]
+
+    A ``time_signature`` sets the bar (as in :func:`parse_plain_text`) and is kept:
+
+    >>> cs = parse_chordpro("[C]la [G]la", time_signature=(3, 4))
+    >>> cs.durations, cs.time_signature
+    ([3.0, 3.0], (3, 4))
     """
+    if time_signature:
+        beats_per_bar = time_signature[0]
     sheet = str(sheet)
     sections = _chordpro_sections(sheet)
     symbols = [sym for _, chords in sections for sym in chords]
@@ -264,6 +273,7 @@ def parse_chordpro(
         key=key,
         tempo=tempo,
         sections=ranges,
+        **({"time_signature": tuple(time_signature)} if time_signature else {}),
     )
 
 
@@ -277,6 +287,7 @@ def parse_musicgen_chord_format(
     *,
     beats_per_bar: int = 4,
     tempo: int = 120,
+    time_signature: tuple[int, int] | None = None,
 ) -> ChordSequence:
     """Parse MusicGen-Chord text format into ChordSequence.
 
@@ -296,6 +307,8 @@ def parse_musicgen_chord_format(
     >>> len(cs)
     3
     """
+    if time_signature:
+        beats_per_bar = time_signature[0]
     sheet = str(sheet).strip()
     bars = sheet.split()
     chords: list[tuple[str, float]] = []
@@ -309,7 +322,11 @@ def parse_musicgen_chord_format(
         else:
             chords.append((bar, float(beats_per_bar)))
 
-    return ChordSequence(chords=chords, tempo=tempo)
+    return ChordSequence(
+        chords=chords,
+        tempo=tempo,
+        **({"time_signature": tuple(time_signature)} if time_signature else {}),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -644,11 +661,16 @@ def parse_chord_sheet(
     beats_per_bar = _DEFAULT_BEATS_PER_BAR if beats_per_bar is None else beats_per_bar
 
     if re.search(r"\[[A-G]", sheet) and re.search(r"\][^|[\]]+\[", sheet):
-        return parse_chordpro(sheet, beats_per_bar=beats_per_bar, tempo=tempo)
+        return parse_chordpro(
+            sheet, beats_per_bar=beats_per_bar, tempo=tempo, time_signature=time_signature
+        )
 
     if ":" in sheet and not "|" in sheet:
         return parse_musicgen_chord_format(
-            sheet, beats_per_bar=beats_per_bar, tempo=tempo
+            sheet,
+            beats_per_bar=beats_per_bar,
+            tempo=tempo,
+            time_signature=time_signature,
         )
 
     return parse_plain_text(

@@ -226,7 +226,11 @@ def _ensure_chord_sequence(
             chords = replace(chords, time_signature=time_signature)
         return chords.to_chord_sequence(tempo=bpm)
     if _is_beat_pairs(chords):  # beats are already beats: no regrouping into bars
-        time_signature = None
+        return ChordSequence(
+            chords=[(sym, float(beats)) for sym, beats in chords],
+            tempo=bpm,
+            time_signature=tuple(time_signature or (4, 4)),
+        )
     time_signature = time_signature or (4, 4)
     if isinstance(chords, str):
         from .pipeline import chords_to_sequence
