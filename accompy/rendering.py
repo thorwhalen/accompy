@@ -228,11 +228,15 @@ def _ensure_chord_sequence(
     if _is_beat_pairs(chords):  # beats are already beats: no regrouping into bars
         for sym, beats in chords:
             if isinstance(beats, bool) or beats < 0:
-                raise ValueError(f"a chord lasts 0 beats or more, not {beats!r} ({sym!r})")
+                raise ValueError(
+                    f"a chord lasts 0 beats or more, not {beats!r} ({sym!r})"
+                )
         return ChordSequence(
             chords=[(sym, float(beats)) for sym, beats in chords],
             tempo=bpm,
-            time_signature=_check_signature(time_signature) if time_signature else (4, 4),
+            time_signature=_check_signature(time_signature)
+            if time_signature
+            else (4, 4),
         )
     time_signature = time_signature or (4, 4)
     if isinstance(chords, str):
@@ -248,7 +252,9 @@ def _ensure_chord_sequence(
 
 def _check_signature(time_signature) -> tuple[int, int]:
     """``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"`` (see :func:`accompy.chord_parsers.check_time_signature`)."""
-    from .chord_parsers import check_time_signature  # lazily, like this module's other imports
+    from .chord_parsers import (
+        check_time_signature,
+    )  # lazily, like this module's other imports
 
     return check_time_signature(time_signature)
 
@@ -542,7 +548,9 @@ def render_chords(
     # differ; after a separator no chord symbol holds (MusicGen symbols hold ":"). A chart of
     # whole bars keeps the key it always had.
     bar = float(cs.time_signature[0]) if cs.time_signature else 4.0
-    chords_repr = "|".join(sym if dur == bar else f"{sym}\x1f{float(dur)!r}" for sym, dur in cs.chords)
+    chords_repr = "|".join(
+        sym if dur == bar else f"{sym}\x1f{float(dur)!r}" for sym, dur in cs.chords
+    )
 
     # --- 5. Initialize stores ---
     if midi_audio_store is None:

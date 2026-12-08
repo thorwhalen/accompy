@@ -22,7 +22,6 @@ import re
 from .converters import ChordSequence, ChordSheet, converter
 
 
-
 _SIGNATURE_RE = re.compile(r"([0-9]+)/([0-9]+)")
 
 
@@ -698,11 +697,16 @@ def parse_chord_sheet(
             sheet, beats_per_bar=beats_per_bar
         )  # None: the tune's meter
     beats_per_bar = _DEFAULT_BEATS_PER_BAR if beats_per_bar is None else beats_per_bar
-    time_signature = check_time_signature(time_signature) if time_signature else (beats_per_bar, 4)
+    time_signature = (
+        check_time_signature(time_signature) if time_signature else (beats_per_bar, 4)
+    )
 
     if re.search(r"\[[A-G]", sheet) and re.search(r"\][^|[\]]+\[", sheet):
         return parse_chordpro(
-            sheet, beats_per_bar=beats_per_bar, tempo=tempo, time_signature=time_signature
+            sheet,
+            beats_per_bar=beats_per_bar,
+            tempo=tempo,
+            time_signature=time_signature,
         )
 
     if ":" in sheet and not "|" in sheet:
