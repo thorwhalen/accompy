@@ -561,9 +561,11 @@ def render_chords(
     )
 
     # --- 4. Build chords representation for keying ---
-    # a chord that is not one whole bar carries its length, so (C 3, G 3) and (C 2, G 2) differ
+    # a chord that is not one whole bar carries its exact length, so (C 3, G 3) and (C 2, G 2)
+    # differ; after a separator no chord symbol holds (MusicGen symbols hold ":"). A chart of
+    # whole bars keeps the key it always had.
     bar = float(cs.time_signature[0]) if cs.time_signature else 4.0
-    chords_repr = "|".join(sym if dur == bar else f"{sym}:{dur:g}" for sym, dur in cs.chords)
+    chords_repr = "|".join(sym if dur == bar else f"{sym}\x1f{float(dur)!r}" for sym, dur in cs.chords)
 
     # --- 5. Initialize stores ---
     if midi_audio_store is None:

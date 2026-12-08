@@ -244,6 +244,8 @@ def parse_chordpro(
     """
     if time_signature:
         beats_per_bar = time_signature[0]
+    else:
+        time_signature = (beats_per_bar, 4)  # the bar it was read in, not a 4/4 label
     sheet = str(sheet)
     sections = _chordpro_sections(sheet)
     symbols = [sym for _, chords in sections for sym in chords]
@@ -309,6 +311,8 @@ def parse_musicgen_chord_format(
     """
     if time_signature:
         beats_per_bar = time_signature[0]
+    else:
+        time_signature = (beats_per_bar, 4)  # the bar it was read in, not a 4/4 label
     sheet = str(sheet).strip()
     bars = sheet.split()
     chords: list[tuple[str, float]] = []
@@ -634,8 +638,9 @@ def parse_chord_sheet(
     """Auto-detect format and parse a chord sheet into ChordSequence.
 
     ``beats_per_bar`` defaults to the tune's time signature for an iReal URL, and to 4
-    for the other formats. A ``time_signature`` sets the bar too (its numerator), and wins
-    over ``beats_per_bar``; without one, a ``beats_per_bar`` of ``n`` reads as ``n/4``.
+    for the other formats. For the other formats, a ``time_signature`` sets the bar too (its
+    numerator) and wins over ``beats_per_bar``; without one, a ``beats_per_bar`` of ``n`` reads
+    as ``n/4``. An iReal URL keeps the tune's own signature.
 
     Detects:
     - iReal Pro URLs (starts with 'irealb://' or 'irealbook://')

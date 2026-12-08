@@ -581,3 +581,34 @@ class TestRenderChordsBatch:
     def test_missing_chords_raises(self):
         with pytest.raises(ValueError, match="missing.*chords"):
             render_chords_batch([dict(bpm=100)], ai_enhance=False)
+
+
+def test_cache_keys_tell_chord_lengths_apart_and_whole_bar_charts_keep_theirs():
+    """The MIDI-audio key names the chords and, for a chord that is not one whole bar, its length."""
+    import hashlib
+
+    from accompy.rendering import render_chords
+
+    class _Audio:
+        def to_wav_bytes(self):
+            return b"x"
+
+    def key(chords, **kw):
+        store = {}
+        render_chords(chords, n_loops=1, ai_enhance=False, midi_audio_store=store, enhanced_audio_store={},
+                      chords_to_midi_audio=lambda cs, **k: _Audio(), rhythmic_skeleton="whole_note", **kw)
+        (k,) = store
+        return k
+
+    assert key([("C", 3), ("G", 3)]) != key([("C", 2), ("G", 2)])
+    assert key("| C G | Am F |") != key("| C | G | Am F |")
+    assert key("C G:7") != key([("C", 4), ("G", 7)])  # a MusicGen symbol holds ":"
+    assert key([("C", 1 / 3)]) != key([("C", 0.333333)])
+    assert key("| C | G |").startswith(hashlib.sha256(b"C|G").hexdigest()[:8])  # as before this change
+
+
+def test_the_parsers_label_the_bar_they_read_in():
+    from accompy.chord_parsers import parse_chord_sheet, parse_chordpro
+
+    assert parse_chordpro("[C]la [G]la", beats_per_bar=3).time_signature == (3, 4)
+    assert parse_chord_sheet("| C | G |", beats_per_bar=3).durations == [3.0, 3.0]
