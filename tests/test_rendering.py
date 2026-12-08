@@ -617,3 +617,21 @@ def test_the_parsers_label_the_bar_they_read_in():
     assert parse_chordpro("[C]la [G]la", time_signature="3/4").durations == [3.0, 3.0]
     with pytest.raises(ValueError):
         parse_chordpro("[C]la", time_signature="3-4")
+
+
+def test_every_parser_checks_a_time_signature_and_takes_any_whole_number():
+    """A signature is checked the same way everywhere: "3/4" and numpy ints are taken, floats are not."""
+    from accompy.chord_parsers import (
+        check_time_signature,
+        parse_chord_sheet,
+        parse_plain_text,
+    )
+
+    np = pytest.importorskip("numpy")
+    assert check_time_signature((np.int64(3), np.int64(4))) == (3, 4)
+    assert all(type(n) is int for n in check_time_signature((np.int64(3), np.int32(4))))
+    assert parse_chord_sheet("| C | G |", time_signature=(np.int64(3), np.int64(4))).durations == [3.0, 3.0]
+    assert parse_plain_text("| C | G |", time_signature="3/4").durations == [3.0, 3.0]
+    for bad in ((-3, 4), (3, 4, 1), (3.5, 4), (True, 4)):
+        with pytest.raises(ValueError):
+            parse_plain_text("| C | G |", time_signature=bad)

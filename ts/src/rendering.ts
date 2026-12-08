@@ -23,7 +23,7 @@ export type ChordBeatsInput = string | readonly unknown[] | { measures: unknown 
 
 const SIGNATURE = /^([0-9]+)\/([0-9]+)$/u;
 
-/** `[beats, unit]` from `[3, 4]` or `"3/4"`; a ValueError for anything else (Python `_check_signature`). */
+/** `[beats, unit]` from `[3, 4]` or `"3/4"`; a ValueError for anything else (Python `chord_parsers.check_time_signature`). */
 function checkSignature(timeSignature: unknown): [number, number] {
   let parts: unknown[] | null = null;
   if (typeof timeSignature === "string") {
