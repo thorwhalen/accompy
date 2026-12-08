@@ -226,10 +226,13 @@ def _ensure_chord_sequence(
             chords = replace(chords, time_signature=time_signature)
         return chords.to_chord_sequence(tempo=bpm)
     if _is_beat_pairs(chords):  # beats are already beats: no regrouping into bars
+        for sym, beats in chords:
+            if isinstance(beats, bool) or beats < 0:
+                raise ValueError(f"a chord lasts 0 beats or more, not {beats!r} ({sym!r})")
         return ChordSequence(
             chords=[(sym, float(beats)) for sym, beats in chords],
             tempo=bpm,
-            time_signature=tuple(time_signature or (4, 4)),
+            time_signature=_check_signature(time_signature) if time_signature else (4, 4),
         )
     time_signature = time_signature or (4, 4)
     if isinstance(chords, str):
@@ -558,7 +561,9 @@ def render_chords(
     )
 
     # --- 4. Build chords representation for keying ---
-    chords_repr = "|".join(sym for sym, _ in cs.chords)
+    # a chord that is not one whole bar carries its length, so (C 3, G 3) and (C 2, G 2) differ
+    bar = float(cs.time_signature[0]) if cs.time_signature else 4.0
+    chords_repr = "|".join(sym if dur == bar else f"{sym}:{dur:g}" for sym, dur in cs.chords)
 
     # --- 5. Initialize stores ---
     if midi_audio_store is None:

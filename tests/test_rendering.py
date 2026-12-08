@@ -251,6 +251,17 @@ class TestTimeSignature:
         assert chord_beats("C D:min G:7 C", time_signature=(3, 4)) == 12.0
         assert chord_beats(sheet) == 16.0  # 4/4 unchanged
 
+    def test_an_explicit_beats_per_bar_still_holds_and_bad_pairs_are_refused(self):
+        from accompy.chord_parsers import parse_chord_sheet
+
+        assert parse_chord_sheet("[C]la [G]la", beats_per_bar=3).durations == [3.0, 3.0]
+        assert parse_chord_sheet("C D:min", beats_per_bar=3).durations == [3.0, 3.0]
+        for bad in ([("C", -2), ("G", 4)], [("C", True)]):
+            with pytest.raises(ValueError):
+                chord_beats(bad)
+        with pytest.raises(ValueError):
+            _ensure_chord_sequence([("C", 2)], time_signature="bad")
+
     @pytest.mark.parametrize(
         "bad", [(0, 4), (3,), "3-4", "", [3, "4"], 3, (3.0, 4), (True, 4)]
     )

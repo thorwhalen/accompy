@@ -629,12 +629,13 @@ def parse_chord_sheet(
     tempo: int = 120,
     title: str = "",
     key: str = "C",
-    time_signature: tuple[int, int] = (4, 4),
+    time_signature: tuple[int, int] | None = None,
 ) -> ChordSequence:
     """Auto-detect format and parse a chord sheet into ChordSequence.
 
     ``beats_per_bar`` defaults to the tune's time signature for an iReal URL, and to 4
-    for the other formats.
+    for the other formats. A ``time_signature`` sets the bar too (its numerator), and wins
+    over ``beats_per_bar``; without one, a ``beats_per_bar`` of ``n`` reads as ``n/4``.
 
     Detects:
     - iReal Pro URLs (starts with 'irealb://' or 'irealbook://')
@@ -659,6 +660,7 @@ def parse_chord_sheet(
             sheet, beats_per_bar=beats_per_bar
         )  # None: the tune's meter
     beats_per_bar = _DEFAULT_BEATS_PER_BAR if beats_per_bar is None else beats_per_bar
+    time_signature = tuple(time_signature) if time_signature else (beats_per_bar, 4)
 
     if re.search(r"\[[A-G]", sheet) and re.search(r"\][^|[\]]+\[", sheet):
         return parse_chordpro(

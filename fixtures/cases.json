@@ -1101,6 +1101,8 @@
   {"fn": "chord_beats", "args": [[["C", 1]]], "expected": 1.0},
   {"fn": "chord_beats", "args": [[["C", 8], ["G", 4]]], "kwargs": {"rhythmic_skeleton": "waltz_whole"}, "expected": 12.0},
   {"fn": "chord_beats", "args": [[["C", 0], ["G", 4]]], "expected": 4.0},
+  {"fn": "chord_beats", "args": [[["C", 2]]], "kwargs": {"time_signature": [0, 4]}, "expected": {"$raises": "ValueError"}},
+  {"fn": "chord_beats", "args": [[["C", -2], ["G", 4]]], "expected": {"$raises": "ValueError"}},
   {"fn": "chord_beats", "args": [["C", "G", "Am"]], "expected": 12.0},
   {"fn": "chord_beats", "args": [["C", "G", "Am"]], "kwargs": {"time_signature": "3/4"}, "expected": 9.0},
   {"fn": "chord_beats", "args": [[["C", "Am"], ["F"]]], "expected": 8.0},
