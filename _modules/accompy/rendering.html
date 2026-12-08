@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=f9af4605"></script>
+    <script src="../../_static/documentation_options.js?v=11b5e5c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.27" />
+  <meta name="docsearch:version" content="0.3.28" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -746,7 +746,6 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MutableMapping</span>
@@ -942,11 +941,15 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">):</span>  <span class="c1"># beats are already beats: no regrouping into bars</span>
         <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">:</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">beats</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">beats</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a chord lasts 0 beats or more, not </span><span class="si">{</span><span class="n">beats</span><span class="si">!r}</span><span class="s2"> (</span><span class="si">{</span><span class="n">sym</span><span class="si">!r}</span><span class="s2">)"</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"a chord lasts 0 beats or more, not </span><span class="si">{</span><span class="n">beats</span><span class="si">!r}</span><span class="s2"> (</span><span class="si">{</span><span class="n">sym</span><span class="si">!r}</span><span class="s2">)"</span>
+                <span class="p">)</span>
         <span class="k">return</span> <span class="n">ChordSequence</span><span class="p">(</span>
             <span class="n">chords</span><span class="o">=</span><span class="p">[(</span><span class="n">sym</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats</span><span class="p">))</span> <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">],</span>
             <span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">,</span>
-            <span class="n">time_signature</span><span class="o">=</span><span class="n">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="k">if</span> <span class="n">time_signature</span> <span class="k">else</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+            <span class="n">time_signature</span><span class="o">=</span><span class="n">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">time_signature</span>
+            <span class="k">else</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
         <span class="p">)</span>
     <span class="n">time_signature</span> <span class="o">=</span> <span class="n">time_signature</span> <span class="ow">or</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
@@ -962,7 +965,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"`` (see :func:`accompy.chord_parsers.check_time_signature`)."""</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_time_signature</span>  <span class="c1"># lazily, like this module's other imports</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">check_time_signature</span><span class="p">,</span>
+    <span class="p">)</span>  <span class="c1"># lazily, like this module's other imports</span>
 
     <span class="k">return</span> <span class="n">check_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span>
 
@@ -1261,7 +1266,9 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># differ; after a separator no chord symbol holds (MusicGen symbols hold ":"). A chart of</span>
     <span class="c1"># whole bars keeps the key it always had.</span>
     <span class="n">bar</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span> <span class="k">else</span> <span class="mf">4.0</span>
-    <span class="n">chords_repr</span> <span class="o">=</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">sym</span> <span class="k">if</span> <span class="n">dur</span> <span class="o">==</span> <span class="n">bar</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sym</span><span class="si">}</span><span class="se">\x1f</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">dur</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">dur</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span><span class="p">)</span>
+    <span class="n">chords_repr</span> <span class="o">=</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="n">sym</span> <span class="k">if</span> <span class="n">dur</span> <span class="o">==</span> <span class="n">bar</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sym</span><span class="si">}</span><span class="se">\x1f</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">dur</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">dur</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span>
+    <span class="p">)</span>
 
     <span class="c1"># --- 5. Initialize stores ---</span>
     <span class="k">if</span> <span class="n">midi_audio_store</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

@@ -1,4 +1,4 @@
-> built 2026-12-08 14:23 UTC from 643b65e (main) · accompy 0.3.27. Details: build_info.json
+> built 2026-12-08 14:44 UTC from 27da99a (main) · accompy 0.3.28. Details: build_info.json
 
 # index.html.md
 
@@ -7064,18 +7064,18 @@ Backward-compat shim. Use `accompy.converters` instead.
 
 # About this build
 
-This documentation was built on **2026-12-08 14:23 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/643b65e13ccbf0de0c3c70a4c010781e19c2f7f1"><code>643b65e</code></a> on branch <code>main</code>, for **accompy 0.3.27** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 14:44 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/27da99a9eda0093f843ebe3c160cfcf49a248e4f"><code>27da99a</code></a> on branch <code>main</code>, for **accompy 0.3.28** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.27) is behind the latest release on PyPI (0.3.28): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.28) is behind the latest release on PyPI (0.3.29): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/643b65e13ccbf0de0c3c70a4c010781e19c2f7f1"><code>643b65e13ccbf0de0c3c70a4c010781e19c2f7f1</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/27da99a9eda0093f843ebe3c160cfcf49a248e4f"><code>27da99a9eda0093f843ebe3c160cfcf49a248e4f</code></a> |
 | Branch              | <code>main</code>                                                                                                                                         |
 | Tags at this commit | none                                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                     |
@@ -7086,9 +7086,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/accompy</code>                                                            |
-| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/48080386257">48080386257</a>   |
+| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/48084560142">48084560142</a>   |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>643b65e13ccbf0de0c3c70a4c010781e19c2f7f1</code> (in the history of the built commit) |
+| Event commit | <code>27da99a9eda0093f843ebe3c160cfcf49a248e4f</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -7113,13 +7113,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.28/">0.3.28</a>, newer than the documented version (0.3.27).
+Latest release: <a href="https://pypi.org/project/accompy/0.3.29/">0.3.29</a>, newer than the documented version (0.3.28).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 643b65e13ccbf0de0c3c70a4c010781e19c2f7f1
+git checkout 27da99a9eda0093f843ebe3c160cfcf49a248e4f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
