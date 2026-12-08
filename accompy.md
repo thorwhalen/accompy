@@ -1,4 +1,4 @@
-> built 2026-12-05 22:22 UTC from d42c532 (main) · accompy 0.3.26. Details: build_info.json
+> built 2026-12-08 14:23 UTC from 643b65e (main) · accompy 0.3.27. Details: build_info.json
 
 # index.html.md
 
@@ -1275,21 +1275,40 @@ cs = convert(ChordSheet("| Dm7 | G7 | Cmaj7 |"), ChordSequence)
 
 ### Functions
 
-| [`parse_chord_sheet`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_chord_sheet)(sheet, \*[, beats_per_bar, ...])   | Auto-detect format and parse a chord sheet into ChordSequence.               |
-|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`parse_chordpro`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_chordpro)(sheet, \*[, beats_per_bar, tempo])    | Parse ChordPro format into a ChordSequence, keeping the section structure.   |
-| [`parse_ireal_url`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_ireal_url)(url, \*[, beats_per_bar])            | Parse an iReal Pro URL into a ChordSequence; a bar's chords share it evenly. |
-| [`parse_musicgen_chord_format`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_musicgen_chord_format)(sheet, \*[, ...])        | Parse MusicGen-Chord text format into ChordSequence.                         |
-| [`parse_nashville`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_nashville)(sheet, \*[, key, ...])               | Parse Nashville number system notation into a ChordSequence.                 |
-| [`parse_plain_text`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_plain_text)(sheet, \*[, beats_per_bar, ...])    | Parse a plain-text chord sheet into a ChordSequence.                         |
-| [`parse_roman_numeral`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_roman_numeral)(sheet, \*[, key, ...])           | Parse Roman numeral notation into a ChordSequence.                           |
+| [`check_time_signature`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.check_time_signature)(time_signature)               | `(beats, unit)` from `(3, 4)`, `[3, 4]` or `"3/4"`; ValueError for anything else.   |
+|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`parse_chord_sheet`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_chord_sheet)(sheet, \*[, beats_per_bar, ...]) | Auto-detect format and parse a chord sheet into ChordSequence.                      |
+| [`parse_chordpro`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_chordpro)(sheet, \*[, beats_per_bar, ...])    | Parse ChordPro format into a ChordSequence, keeping the section structure.          |
+| [`parse_ireal_url`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_ireal_url)(url, \*[, beats_per_bar])          | Parse an iReal Pro URL into a ChordSequence; a bar's chords share it evenly.        |
+| [`parse_musicgen_chord_format`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_musicgen_chord_format)(sheet, \*[, ...])      | Parse MusicGen-Chord text format into ChordSequence.                                |
+| [`parse_nashville`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_nashville)(sheet, \*[, key, ...])             | Parse Nashville number system notation into a ChordSequence.                        |
+| [`parse_plain_text`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_plain_text)(sheet, \*[, beats_per_bar, ...])  | Parse a plain-text chord sheet into a ChordSequence.                                |
+| [`parse_roman_numeral`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_roman_numeral)(sheet, \*[, key, ...])         | Parse Roman numeral notation into a ChordSequence.                                  |
 
-### accompy.chord_parsers.parse_chord_sheet(sheet, , beats_per_bar=None, tempo=120, title='', key='C', time_signature=(4, 4))
+### accompy.chord_parsers.check_time_signature(time_signature)
+
+`(beats, unit)` from `(3, 4)`, `[3, 4]` or `"3/4"`; ValueError for anything else.
+
+```pycon
+>>> check_time_signature("3/4"), check_time_signature([6, 8])
+((3, 4), (6, 8))
+>>> check_time_signature((0, 4))
+Traceback (most recent call last):
+...
+ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
+
+### accompy.chord_parsers.parse_chord_sheet(sheet, , beats_per_bar=None, tempo=120, title='', key='C', time_signature=None)
 
 Auto-detect format and parse a chord sheet into ChordSequence.
 
 `beats_per_bar` defaults to the tune’s time signature for an iReal URL, and to 4
-for the other formats.
+for the other formats. For the other formats, a `time_signature` sets the bar too (its
+numerator) and wins over `beats_per_bar`; without one, a `beats_per_bar` of `n` reads
+as `n/4`. An iReal URL keeps the tune’s own signature.
 
 Detects:
 
@@ -1315,7 +1334,7 @@ Detects:
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120)
+### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
 
 Parse ChordPro format into a ChordSequence, keeping the section structure.
 
@@ -1334,6 +1353,14 @@ Extracts the chord symbols, one per bar by default. Sections come from the
 >>> cs = parse_chordpro("{sov}\n[Am]la [G]la\n{eov}\n[Chorus]\n[C]sing [F]out")
 >>> cs.sections
 [('Verse', 0, 2), ('Chorus', 2, 4)]
+```
+
+A `time_signature` sets the bar (as in [`parse_plain_text()`](_autosummary/accompy.chord_parsers.html.md#accompy.chord_parsers.parse_plain_text)) and is kept:
+
+```pycon
+>>> cs = parse_chordpro("[C]la [G]la", time_signature=(3, 4))
+>>> cs.durations, cs.time_signature
+([3.0, 3.0], (3, 4))
 ```
 
 * **Return type:**
@@ -1356,7 +1383,7 @@ numerator. Raises `ValueError` when no tune has chords.
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120)
+### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
 
 Parse MusicGen-Chord text format into ChordSequence.
 
@@ -7037,16 +7064,18 @@ Backward-compat shim. Use `accompy.converters` instead.
 
 # About this build
 
-This documentation was built on **2026-12-05 22:22 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/d42c532318efbfe57c54641017169c4b643516b7"><code>d42c532</code></a> on branch <code>main</code>, for **accompy 0.3.26** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 14:23 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/643b65e13ccbf0de0c3c70a4c010781e19c2f7f1"><code>643b65e</code></a> on branch <code>main</code>, for **accompy 0.3.27** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.3.27) is behind the latest release on PyPI (0.3.28): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/d42c532318efbfe57c54641017169c4b643516b7"><code>d42c532318efbfe57c54641017169c4b643516b7</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/643b65e13ccbf0de0c3c70a4c010781e19c2f7f1"><code>643b65e13ccbf0de0c3c70a4c010781e19c2f7f1</code></a> |
 | Branch              | <code>main</code>                                                                                                                                         |
 | Tags at this commit | none                                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                     |
@@ -7057,9 +7086,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/accompy</code>                                                            |
-| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/47576294139">47576294139</a>   |
+| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/48080386257">48080386257</a>   |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>d42c532318efbfe57c54641017169c4b643516b7</code> (in the history of the built commit) |
+| Event commit | <code>643b65e13ccbf0de0c3c70a4c010781e19c2f7f1</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -7084,13 +7113,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.26/">0.3.26</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/accompy/0.3.28/">0.3.28</a>, newer than the documented version (0.3.27).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout d42c532318efbfe57c54641017169c4b643516b7
+git checkout 643b65e13ccbf0de0c3c70a4c010781e19c2f7f1
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

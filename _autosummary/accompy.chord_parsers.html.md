@@ -26,21 +26,40 @@ cs = convert(ChordSheet("| Dm7 | G7 | Cmaj7 |"), ChordSequence)
 
 ### Functions
 
-| [`parse_chord_sheet`](#accompy.chord_parsers.parse_chord_sheet)(sheet, \*[, beats_per_bar, ...])   | Auto-detect format and parse a chord sheet into ChordSequence.               |
-|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`parse_chordpro`](#accompy.chord_parsers.parse_chordpro)(sheet, \*[, beats_per_bar, tempo])    | Parse ChordPro format into a ChordSequence, keeping the section structure.   |
-| [`parse_ireal_url`](#accompy.chord_parsers.parse_ireal_url)(url, \*[, beats_per_bar])            | Parse an iReal Pro URL into a ChordSequence; a bar's chords share it evenly. |
-| [`parse_musicgen_chord_format`](#accompy.chord_parsers.parse_musicgen_chord_format)(sheet, \*[, ...])        | Parse MusicGen-Chord text format into ChordSequence.                         |
-| [`parse_nashville`](#accompy.chord_parsers.parse_nashville)(sheet, \*[, key, ...])               | Parse Nashville number system notation into a ChordSequence.                 |
-| [`parse_plain_text`](#accompy.chord_parsers.parse_plain_text)(sheet, \*[, beats_per_bar, ...])    | Parse a plain-text chord sheet into a ChordSequence.                         |
-| [`parse_roman_numeral`](#accompy.chord_parsers.parse_roman_numeral)(sheet, \*[, key, ...])           | Parse Roman numeral notation into a ChordSequence.                           |
+| [`check_time_signature`](#accompy.chord_parsers.check_time_signature)(time_signature)               | `(beats, unit)` from `(3, 4)`, `[3, 4]` or `"3/4"`; ValueError for anything else.   |
+|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`parse_chord_sheet`](#accompy.chord_parsers.parse_chord_sheet)(sheet, \*[, beats_per_bar, ...]) | Auto-detect format and parse a chord sheet into ChordSequence.                      |
+| [`parse_chordpro`](#accompy.chord_parsers.parse_chordpro)(sheet, \*[, beats_per_bar, ...])    | Parse ChordPro format into a ChordSequence, keeping the section structure.          |
+| [`parse_ireal_url`](#accompy.chord_parsers.parse_ireal_url)(url, \*[, beats_per_bar])          | Parse an iReal Pro URL into a ChordSequence; a bar's chords share it evenly.        |
+| [`parse_musicgen_chord_format`](#accompy.chord_parsers.parse_musicgen_chord_format)(sheet, \*[, ...])      | Parse MusicGen-Chord text format into ChordSequence.                                |
+| [`parse_nashville`](#accompy.chord_parsers.parse_nashville)(sheet, \*[, key, ...])             | Parse Nashville number system notation into a ChordSequence.                        |
+| [`parse_plain_text`](#accompy.chord_parsers.parse_plain_text)(sheet, \*[, beats_per_bar, ...])  | Parse a plain-text chord sheet into a ChordSequence.                                |
+| [`parse_roman_numeral`](#accompy.chord_parsers.parse_roman_numeral)(sheet, \*[, key, ...])         | Parse Roman numeral notation into a ChordSequence.                                  |
 
-### accompy.chord_parsers.parse_chord_sheet(sheet, , beats_per_bar=None, tempo=120, title='', key='C', time_signature=(4, 4))
+### accompy.chord_parsers.check_time_signature(time_signature)
+
+`(beats, unit)` from `(3, 4)`, `[3, 4]` or `"3/4"`; ValueError for anything else.
+
+```pycon
+>>> check_time_signature("3/4"), check_time_signature([6, 8])
+((3, 4), (6, 8))
+>>> check_time_signature((0, 4))
+Traceback (most recent call last):
+...
+ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
+
+### accompy.chord_parsers.parse_chord_sheet(sheet, , beats_per_bar=None, tempo=120, title='', key='C', time_signature=None)
 
 Auto-detect format and parse a chord sheet into ChordSequence.
 
 `beats_per_bar` defaults to the tune’s time signature for an iReal URL, and to 4
-for the other formats.
+for the other formats. For the other formats, a `time_signature` sets the bar too (its
+numerator) and wins over `beats_per_bar`; without one, a `beats_per_bar` of `n` reads
+as `n/4`. An iReal URL keeps the tune’s own signature.
 
 Detects:
 
@@ -66,7 +85,7 @@ Detects:
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120)
+### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
 
 Parse ChordPro format into a ChordSequence, keeping the section structure.
 
@@ -85,6 +104,14 @@ Extracts the chord symbols, one per bar by default. Sections come from the
 >>> cs = parse_chordpro("{sov}\n[Am]la [G]la\n{eov}\n[Chorus]\n[C]sing [F]out")
 >>> cs.sections
 [('Verse', 0, 2), ('Chorus', 2, 4)]
+```
+
+A `time_signature` sets the bar (as in [`parse_plain_text()`](#accompy.chord_parsers.parse_plain_text)) and is kept:
+
+```pycon
+>>> cs = parse_chordpro("[C]la [G]la", time_signature=(3, 4))
+>>> cs.durations, cs.time_signature
+([3.0, 3.0], (3, 4))
 ```
 
 * **Return type:**
@@ -107,7 +134,7 @@ numerator. Raises `ValueError` when no tune has chords.
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120)
+### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
 
 Parse MusicGen-Chord text format into ChordSequence.
 

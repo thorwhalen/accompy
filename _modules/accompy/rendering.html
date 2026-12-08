@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=fbe2051b" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=5dd7c21c"></script>
+    <script src="../../_static/documentation_options.js?v=f9af4605"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.26" />
+  <meta name="docsearch:version" content="0.3.27" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -940,7 +940,14 @@ window.runMermaid = runMermaid;</script>
             <span class="n">chords</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">time_signature</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">chords</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">(</span><span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">):</span>  <span class="c1"># beats are already beats: no regrouping into bars</span>
-        <span class="n">time_signature</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">beats</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">beats</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a chord lasts 0 beats or more, not </span><span class="si">{</span><span class="n">beats</span><span class="si">!r}</span><span class="s2"> (</span><span class="si">{</span><span class="n">sym</span><span class="si">!r}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ChordSequence</span><span class="p">(</span>
+            <span class="n">chords</span><span class="o">=</span><span class="p">[(</span><span class="n">sym</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats</span><span class="p">))</span> <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">],</span>
+            <span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">,</span>
+            <span class="n">time_signature</span><span class="o">=</span><span class="n">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="k">if</span> <span class="n">time_signature</span> <span class="k">else</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="p">)</span>
     <span class="n">time_signature</span> <span class="o">=</span> <span class="n">time_signature</span> <span class="ow">or</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">chords_to_sequence</span>
@@ -953,34 +960,11 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">score</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">(</span><span class="n">tempo</span><span class="o">=</span><span class="n">bpm</span><span class="p">)</span>
 
 
-<span class="n">_SIGNATURE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"([0-9]+)/([0-9]+)"</span><span class="p">)</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_check_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"``; ValueError for anything else.</span>
+<span class="w">    </span><span class="sd">"""``(beats, unit)`` from ``(3, 4)``, ``[3, 4]`` or ``"3/4"`` (see :func:`accompy.chord_parsers.check_time_signature`)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_time_signature</span>  <span class="c1"># lazily, like this module's other imports</span>
 
-<span class="sd">    &gt;&gt;&gt; _check_signature("3/4"), _check_signature([6, 8])</span>
-<span class="sd">    ((3, 4), (6, 8))</span>
-<span class="sd">    &gt;&gt;&gt; _check_signature((0, 4))</span>
-<span class="sd">    Traceback (most recent call last):</span>
-<span class="sd">    ...</span>
-<span class="sd">    ValueError: time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">_SIGNATURE_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">time_signature</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
-        <span class="n">parts</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">())</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">list</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="n">parts</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">parts</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">parts</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
-        <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">and</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">parts</span>
-    <span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s1">'time_signature must be (beats, unit) of positive ints or "beats/unit", '</span>
-            <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="n">time_signature</span><span class="si">!r}</span><span class="s2">"</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">parts</span>
+    <span class="k">return</span> <span class="n">check_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_beat_pairs</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -1273,7 +1257,11 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span>
 
     <span class="c1"># --- 4. Build chords representation for keying ---</span>
-    <span class="n">chords_repr</span> <span class="o">=</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">sym</span> <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span><span class="p">)</span>
+    <span class="c1"># a chord that is not one whole bar carries its exact length, so (C 3, G 3) and (C 2, G 2)</span>
+    <span class="c1"># differ; after a separator no chord symbol holds (MusicGen symbols hold ":"). A chart of</span>
+    <span class="c1"># whole bars keeps the key it always had.</span>
+    <span class="n">bar</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span> <span class="k">else</span> <span class="mf">4.0</span>
+    <span class="n">chords_repr</span> <span class="o">=</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">sym</span> <span class="k">if</span> <span class="n">dur</span> <span class="o">==</span> <span class="n">bar</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sym</span><span class="si">}</span><span class="se">\x1f</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">dur</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">sym</span><span class="p">,</span> <span class="n">dur</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span><span class="p">)</span>
 
     <span class="c1"># --- 5. Initialize stores ---</span>
     <span class="k">if</span> <span class="n">midi_audio_store</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1455,8 +1443,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1468,7 +1456,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

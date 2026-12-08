@@ -30,8 +30,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -39,12 +39,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=fbe2051b" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=5dd7c21c"></script>
+    <script src="../_static/documentation_options.js?v=f9af4605"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.26" />
+  <meta name="docsearch:version" content="0.3.27" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -445,36 +445,60 @@
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_chord_sheet" title="accompy.chord_parsers.parse_chord_sheet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chord_sheet</span></code></a>(sheet, *[, beats_per_bar, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.check_time_signature" title="accompy.chord_parsers.check_time_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_time_signature</span></code></a>(time_signature)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(beats,</span> <span class="pre">unit)</span></code> from <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">4)</span></code>, <code class="docutils literal notranslate"><span class="pre">[3,</span> <span class="pre">4]</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3/4&quot;</span></code>; ValueError for anything else.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_chord_sheet" title="accompy.chord_parsers.parse_chord_sheet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chord_sheet</span></code></a>(sheet, *[, beats_per_bar, ...])</p></td>
 <td><p>Auto-detect format and parse a chord sheet into ChordSequence.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_chordpro" title="accompy.chord_parsers.parse_chordpro"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chordpro</span></code></a>(sheet, *[, beats_per_bar, tempo])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_chordpro" title="accompy.chord_parsers.parse_chordpro"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chordpro</span></code></a>(sheet, *[, beats_per_bar, ...])</p></td>
 <td><p>Parse ChordPro format into a ChordSequence, keeping the section structure.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_ireal_url" title="accompy.chord_parsers.parse_ireal_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_ireal_url</span></code></a>(url, *[, beats_per_bar])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_ireal_url" title="accompy.chord_parsers.parse_ireal_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_ireal_url</span></code></a>(url, *[, beats_per_bar])</p></td>
 <td><p>Parse an iReal Pro URL into a ChordSequence; a bar's chords share it evenly.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_musicgen_chord_format" title="accompy.chord_parsers.parse_musicgen_chord_format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_musicgen_chord_format</span></code></a>(sheet, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_musicgen_chord_format" title="accompy.chord_parsers.parse_musicgen_chord_format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_musicgen_chord_format</span></code></a>(sheet, *[, ...])</p></td>
 <td><p>Parse MusicGen-Chord text format into ChordSequence.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_nashville" title="accompy.chord_parsers.parse_nashville"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_nashville</span></code></a>(sheet, *[, key, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_nashville" title="accompy.chord_parsers.parse_nashville"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_nashville</span></code></a>(sheet, *[, key, ...])</p></td>
 <td><p>Parse Nashville number system notation into a ChordSequence.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_plain_text" title="accompy.chord_parsers.parse_plain_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_plain_text</span></code></a>(sheet, *[, beats_per_bar, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_plain_text" title="accompy.chord_parsers.parse_plain_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_plain_text</span></code></a>(sheet, *[, beats_per_bar, ...])</p></td>
 <td><p>Parse a plain-text chord sheet into a ChordSequence.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_roman_numeral" title="accompy.chord_parsers.parse_roman_numeral"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_roman_numeral</span></code></a>(sheet, *[, key, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_parsers.parse_roman_numeral" title="accompy.chord_parsers.parse_roman_numeral"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_roman_numeral</span></code></a>(sheet, *[, key, ...])</p></td>
 <td><p>Parse Roman numeral notation into a ChordSequence.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <dl class="py function">
+<dt class="sig sig-object py" id="accompy.chord_parsers.check_time_signature">
+<span class="sig-prename descclassname"><span class="pre">accompy.chord_parsers.</span></span><span class="sig-name descname"><span class="pre">check_time_signature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time_signature</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_parsers.html#check_time_signature"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_parsers.check_time_signature" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(beats,</span> <span class="pre">unit)</span></code> from <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">4)</span></code>, <code class="docutils literal notranslate"><span class="pre">[3,</span> <span class="pre">4]</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3/4&quot;</span></code>; ValueError for anything else.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">check_time_signature</span><span class="p">(</span><span class="s2">"3/4"</span><span class="p">),</span> <span class="n">check_time_signature</span><span class="p">([</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>
+<span class="go">((3, 4), (6, 8))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_time_signature</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">ValueError</span>: <span class="n">time_signature must be (beats, unit) of positive ints or "beats/unit", not (0, 4)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="accompy.chord_parsers.parse_chord_sheet">
-<span class="sig-prename descclassname"><span class="pre">accompy.chord_parsers.</span></span><span class="sig-name descname"><span class="pre">parse_chord_sheet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheet</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">beats_per_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(4,</span> <span class="pre">4)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_parsers.html#parse_chord_sheet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_parsers.parse_chord_sheet" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">accompy.chord_parsers.</span></span><span class="sig-name descname"><span class="pre">parse_chord_sheet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheet</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">beats_per_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_parsers.html#parse_chord_sheet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_parsers.parse_chord_sheet" title="Link to this definition">#</a></dt>
 <dd><p>Auto-detect format and parse a chord sheet into ChordSequence.</p>
 <p><code class="docutils literal notranslate"><span class="pre">beats_per_bar</span></code> defaults to the tune’s time signature for an iReal URL, and to 4
-for the other formats.</p>
+for the other formats. For the other formats, a <code class="docutils literal notranslate"><span class="pre">time_signature</span></code> sets the bar too (its
+numerator) and wins over <code class="docutils literal notranslate"><span class="pre">beats_per_bar</span></code>; without one, a <code class="docutils literal notranslate"><span class="pre">beats_per_bar</span></code> of <code class="docutils literal notranslate"><span class="pre">n</span></code> reads
+as <code class="docutils literal notranslate"><span class="pre">n/4</span></code>. An iReal URL keeps the tune’s own signature.</p>
 <p>Detects:</p>
 <ul class="simple">
 <li><p>iReal Pro URLs (starts with ‘irealb://’ or ‘irealbook://’)</p></li>
@@ -503,7 +527,7 @@ for the other formats.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="accompy.chord_parsers.parse_chordpro">
-<span class="sig-prename descclassname"><span class="pre">accompy.chord_parsers.</span></span><span class="sig-name descname"><span class="pre">parse_chordpro</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheet</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">beats_per_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_parsers.html#parse_chordpro"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_parsers.parse_chordpro" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">accompy.chord_parsers.</span></span><span class="sig-name descname"><span class="pre">parse_chordpro</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheet</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">beats_per_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_parsers.html#parse_chordpro"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_parsers.parse_chordpro" title="Link to this definition">#</a></dt>
 <dd><p>Parse ChordPro format into a ChordSequence, keeping the section structure.</p>
 <p>ChordPro embeds chords in brackets within lyrics:
 “[Am]Hello [G]world [C]”</p>
@@ -517,6 +541,12 @@ for the other formats.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span> <span class="o">=</span> <span class="n">parse_chordpro</span><span class="p">(</span><span class="s2">"</span><span class="si">{sov}</span><span class="se">\n</span><span class="s2">[Am]la [G]la</span><span class="se">\n</span><span class="si">{eov}</span><span class="se">\n</span><span class="s2">[Chorus]</span><span class="se">\n</span><span class="s2">[C]sing [F]out"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span><span class="o">.</span><span class="n">sections</span>
 <span class="go">[('Verse', 0, 2), ('Chorus', 2, 4)]</span>
+</pre></div>
+</div>
+<p>A <code class="docutils literal notranslate"><span class="pre">time_signature</span></code> sets the bar (as in <a class="reference internal" href="#accompy.chord_parsers.parse_plain_text" title="accompy.chord_parsers.parse_plain_text"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_plain_text()</span></code></a>) and is kept:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span> <span class="o">=</span> <span class="n">parse_chordpro</span><span class="p">(</span><span class="s2">"[C]la [G]la"</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span><span class="o">.</span><span class="n">durations</span><span class="p">,</span> <span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span>
+<span class="go">([3.0, 3.0], (3, 4))</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -547,7 +577,7 @@ numerator. Raises <code class="docutils literal notranslate"><span class="pre">V
 
 <dl class="py function">
 <dt class="sig sig-object py" id="accompy.chord_parsers.parse_musicgen_chord_format">
-<span class="sig-prename descclassname"><span class="pre">accompy.chord_parsers.</span></span><span class="sig-name descname"><span class="pre">parse_musicgen_chord_format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheet</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">beats_per_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_parsers.html#parse_musicgen_chord_format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_parsers.parse_musicgen_chord_format" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">accompy.chord_parsers.</span></span><span class="sig-name descname"><span class="pre">parse_musicgen_chord_format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheet</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">beats_per_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_parsers.html#parse_musicgen_chord_format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_parsers.parse_musicgen_chord_format" title="Link to this definition">#</a></dt>
 <dd><p>Parse MusicGen-Chord text format into ChordSequence.</p>
 <p>MusicGen-Chord uses space-separated bars with colon for quality:
 “C D:min G:7 C” means C | Dm | G7 | C</p>
@@ -726,6 +756,7 @@ numerator. Raises <code class="docutils literal notranslate"><span class="pre">V
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_parsers.check_time_signature"><code class="docutils literal notranslate"><span class="pre">check_time_signature()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_parsers.parse_chord_sheet"><code class="docutils literal notranslate"><span class="pre">parse_chord_sheet()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_parsers.parse_chordpro"><code class="docutils literal notranslate"><span class="pre">parse_chordpro()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_parsers.parse_ireal_url"><code class="docutils literal notranslate"><span class="pre">parse_ireal_url()</span></code></a></li>
@@ -758,8 +789,8 @@ numerator. Raises <code class="docutils literal notranslate"><span class="pre">V
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -771,7 +802,7 @@ numerator. Raises <code class="docutils literal notranslate"><span class="pre">V
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

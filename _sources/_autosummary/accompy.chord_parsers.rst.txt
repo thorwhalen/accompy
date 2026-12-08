@@ -8,6 +8,7 @@ accompy.chord\_parsers
 
    .. autosummary::
    
+      check_time_signature
       parse_chord_sheet
       parse_chordpro
       parse_ireal_url

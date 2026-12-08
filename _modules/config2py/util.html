@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=fbe2051b" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=5dd7c21c"></script>
+    <script src="../../_static/documentation_options.js?v=f9af4605"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.26" />
+  <meta name="docsearch:version" content="0.3.27" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1860,7 +1860,229 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="n">get_app_config_folder</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">get_app_folder</span><span class="p">,</span> <span class="n">folder_kind</span><span class="o">=</span><span class="s2">"config"</span><span class="p">)</span>
-<span class="n">get_app_data_folder</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">get_app_folder</span><span class="p">,</span> <span class="n">folder_kind</span><span class="o">=</span><span class="s2">"data"</span><span class="p">)</span>
+
+<span class="c1">#: Environment variable that turns the legacy-data fallback of :func:`get_app_data_folder`</span>
+<span class="c1">#: off (``0``, ``false``, ``no`` or ``off``); the ``legacy_fallback`` argument overrides it.</span>
+<span class="n">LEGACY_DATA_FALLBACK_ENV_VAR</span> <span class="o">=</span> <span class="s2">"CONFIG2PY_LEGACY_DATA_FALLBACK"</span>
+<span class="n">_FALSE_WORDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"0"</span><span class="p">,</span> <span class="s2">"false"</span><span class="p">,</span> <span class="s2">"no"</span><span class="p">,</span> <span class="s2">"off"</span><span class="p">})</span>
+<span class="n">_warned_legacy_folders</span><span class="p">:</span> <span class="nb">set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="c1">#: The folder a process settled on per ``(app_name, data folder)`` once the fallback</span>
+<span class="c1">#: chose the old one, so the path an app has used does not change under it mid-process.</span>
+<span class="n">_legacy_choice</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_managed_names</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">frozenset</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Entries config2py itself keeps in an app's config folder: its marker, and the</span>
+<span class="sd">    ``configs`` folder of :func:`get_configs_folder_for_app`. They are configuration,</span>
+<span class="sd">    not legacy data, and must not make the fallback fire."""</span>
+    <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">".config2py"</span><span class="p">,</span> <span class="n">DFLT_CONFIGS_NAME</span><span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_holds_data</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``folder`` is a directory with something in it besides what config2py</span>
+<span class="sd">    manages itself (:func:`_managed_names`)."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_managed_names</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">folder</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_default_legacy_rule</span><span class="p">(</span><span class="n">new</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">old</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The built-in rule of :func:`get_app_data_folder`: the old folder when the new one</span>
+<span class="sd">    holds no data and the old one does, else ``None`` (use the new one).</span>
+
+<span class="sd">    &gt;&gt;&gt; _default_legacy_rule("/no/such/new", "/no/such/old") is None</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">old</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">_holds_data</span><span class="p">(</span><span class="n">new</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_holds_data</span><span class="p">(</span><span class="n">old</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="c1">#: What ``legacy_fallback`` of :func:`get_app_data_folder` takes: a switch, or a rule</span>
+<span class="c1">#: ``(new folder, old folder) -&gt; the folder to use, or None for "use the new one"``.</span>
+<span class="n">LegacyFallback</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]]]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_legacy_rule</span><span class="p">(</span>
+    <span class="n">legacy_fallback</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">LegacyFallback</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]]]:</span>
+<span class="w">    </span><span class="sd">"""The rule to apply, or ``None`` when the fallback is off. An explicit argument</span>
+<span class="sd">    (``True``, ``False`` or a callable) overrides the environment variable."""</span>
+    <span class="k">if</span> <span class="n">legacy_fallback</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">off</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">LEGACY_DATA_FALLBACK_ENV_VAR</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">_FALSE_WORDS</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">off</span> <span class="k">else</span> <span class="n">_default_legacy_rule</span>
+    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">legacy_fallback</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">legacy_fallback</span>
+    <span class="k">return</span> <span class="n">_default_legacy_rule</span> <span class="k">if</span> <span class="n">legacy_fallback</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_app_data_folder</span><span class="p">(</span>
+    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_APP_NAME</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">setup_callback</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="n">_default_folder_setup</span><span class="p">,</span>
+    <span class="n">ensure_exists</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">folder_kind</span><span class="p">:</span> <span class="n">AppFolderKind</span> <span class="o">=</span> <span class="s2">"data"</span><span class="p">,</span>
+    <span class="n">legacy_fallback</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">LegacyFallback</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The app's **data** folder (``~/.local/share/&lt;app&gt;`` under XDG), with a read-side</span>
+<span class="sd">    fallback to where it used to live.</span>
+
+<span class="sd">    Before config2py 0.1.41 this function returned the app's *config* folder</span>
+<span class="sd">    (``~/.config/&lt;app&gt;``), so an app that stored data through it left that data there.</span>
+<span class="sd">    Now that it returns the data folder, such data would silently vanish. So: when the</span>
+<span class="sd">    data folder is missing or empty and the config folder of the same name holds</span>
+<span class="sd">    something, **that old folder is returned instead**, with one warning per app and</span>
+<span class="sd">    process that names :func:`migrate_app_data_folder`. Nothing is created, moved or</span>
+<span class="sd">    deleted by the fallback. What config2py keeps in a config folder itself (its</span>
+<span class="sd">    ``.config2py`` marker and the ``configs`` folder) is not data and does not trigger it.</span>
+<span class="sd">    Within one process the choice is sticky: an app that was given the old folder keeps</span>
+<span class="sd">    it, even if the data folder gets files meanwhile; a later process, once the data</span>
+<span class="sd">    folder holds anything, prefers it (so migrate before that, or the app will look in</span>
+<span class="sd">    the data folder and not find what it wrote to the old one).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        app_name: The app's name (may be a relative subpath, as for :func:`get_app_folder`).</span>
+<span class="sd">        setup_callback: Initialises the folder when ``ensure_exists`` creates it (never</span>
+<span class="sd">            called on the legacy folder).</span>
+<span class="sd">        ensure_exists: Create (and initialise) the data folder if it is missing. Not done</span>
+<span class="sd">            when the legacy folder is returned.</span>
+<span class="sd">        folder_kind: Another kind (``"config"``, ``"cache"``...) is resolved as</span>
+<span class="sd">            :func:`get_app_folder` does, with no fallback.</span>
+<span class="sd">        legacy_fallback: ``False`` turns the fallback off (always the data folder);</span>
+<span class="sd">            ``True`` uses the built-in rule described above; ``None`` (the default)</span>
+<span class="sd">            obeys the :data:`LEGACY_DATA_FALLBACK_ENV_VAR` environment variable, and the</span>
+<span class="sd">            fallback is on unless that says otherwise. A callable</span>
+<span class="sd">            ``(new_folder, old_folder) -&gt; folder or None`` replaces the built-in rule:</span>
+<span class="sd">            it returns the folder to use, or ``None`` to use the new one. An exception</span>
+<span class="sd">            it raises propagates. Like ``True`` and ``False``, an explicit callable</span>
+<span class="sd">            overrides the environment variable. The fallback (and so the callable)</span>
+<span class="sd">            applies to ``folder_kind="data"`` only.</span>
+
+<span class="sd">    &gt;&gt;&gt; os.path.basename(get_app_data_folder("my_app", legacy_fallback=False))</span>
+<span class="sd">    'my_app'</span>
+<span class="sd">    """</span>
+    <span class="n">new</span> <span class="o">=</span> <span class="n">get_app_folder</span><span class="p">(</span>
+        <span class="n">app_name</span><span class="p">,</span>
+        <span class="n">setup_callback</span><span class="o">=</span><span class="n">setup_callback</span><span class="p">,</span>
+        <span class="n">ensure_exists</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">folder_kind</span><span class="o">=</span><span class="n">folder_kind</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rule</span> <span class="o">=</span> <span class="n">_legacy_rule</span><span class="p">(</span><span class="n">legacy_fallback</span><span class="p">)</span> <span class="k">if</span> <span class="n">folder_kind</span> <span class="o">==</span> <span class="s2">"data"</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">rule</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">old</span> <span class="o">=</span> <span class="n">get_app_folder</span><span class="p">(</span><span class="n">app_name</span><span class="p">,</span> <span class="n">ensure_exists</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">folder_kind</span><span class="o">=</span><span class="s2">"config"</span><span class="p">)</span>
+        <span class="c1"># The built-in rule's choice is sticky within a process: once a legacy folder</span>
+        <span class="c1"># was chosen, keep it. A caller's own rule is asked every time, so a choice the</span>
+        <span class="c1"># built-in rule made never overrides it.</span>
+        <span class="n">sticky</span> <span class="o">=</span> <span class="n">rule</span> <span class="ow">is</span> <span class="n">_default_legacy_rule</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="n">_legacy_choice</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">app_name</span><span class="p">,</span> <span class="n">new</span><span class="p">))</span> <span class="k">if</span> <span class="n">sticky</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">chosen</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">chosen</span> <span class="o">=</span> <span class="n">rule</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">chosen</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">chosen</span> <span class="o">!=</span> <span class="n">new</span><span class="p">:</span>
+            <span class="n">old</span> <span class="o">=</span> <span class="n">chosen</span>
+            <span class="k">if</span> <span class="n">sticky</span><span class="p">:</span>
+                <span class="n">_legacy_choice</span><span class="p">[(</span><span class="n">app_name</span><span class="p">,</span> <span class="n">new</span><span class="p">)]</span> <span class="o">=</span> <span class="n">old</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">app_name</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_warned_legacy_folders</span><span class="p">:</span>
+                <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">app_name</span><span class="si">!r}</span><span class="s2"> has no data in </span><span class="si">{</span><span class="n">new</span><span class="si">!r}</span><span class="s2">, but its config folder </span><span class="si">{</span><span class="n">old</span><span class="si">!r}</span><span class="s2"> "</span>
+                    <span class="s2">"holds files: before config2py 0.1.41 get_app_data_folder returned "</span>
+                    <span class="s2">"that config folder, so they may be this app's data. Using it for "</span>
+                    <span class="s2">"now. To copy them to the data folder, call "</span>
+                    <span class="sa">f</span><span class="s2">"config2py.migrate_app_data_folder(</span><span class="si">{</span><span class="n">app_name</span><span class="si">!r}</span><span class="s2">) (it copies, never "</span>
+                    <span class="sa">f</span><span class="s2">"moves); to stop looking, set </span><span class="si">{</span><span class="n">LEGACY_DATA_FALLBACK_ENV_VAR</span><span class="si">}</span><span class="s2">=0."</span><span class="p">,</span>
+                    <span class="ne">FutureWarning</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">_warned_legacy_folders</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">app_name</span><span class="p">,</span> <span class="n">old</span><span class="p">))</span>  <span class="c1"># only once it was issued</span>
+            <span class="k">return</span> <span class="n">old</span>
+    <span class="k">if</span> <span class="n">ensure_exists</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">get_app_folder</span><span class="p">(</span>
+            <span class="n">app_name</span><span class="p">,</span>
+            <span class="n">setup_callback</span><span class="o">=</span><span class="n">setup_callback</span><span class="p">,</span>
+            <span class="n">ensure_exists</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">folder_kind</span><span class="o">=</span><span class="n">folder_kind</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">new</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_makedirs_like</span><span class="p">(</span>
+    <span class="n">source_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">source_root</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_root</span><span class="p">:</span> <span class="nb">str</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Create ``target_dir`` (and the missing parents down from ``target_root``) with the</span>
+<span class="sd">    permission bits of the matching folders under ``source_root``, so a 0700 config</span>
+<span class="sd">    folder is not copied into a 0755 data folder."""</span>
+    <span class="n">relative</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">relpath</span><span class="p">(</span><span class="n">source_dir</span><span class="p">,</span> <span class="n">source_root</span><span class="p">)</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">relative</span> <span class="o">==</span> <span class="s2">"."</span> <span class="k">else</span> <span class="n">relative</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">sep</span><span class="p">)</span>
+    <span class="n">current_source</span><span class="p">,</span> <span class="n">current_target</span> <span class="o">=</span> <span class="n">source_root</span><span class="p">,</span> <span class="n">target_root</span>
+    <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">part</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">current_source</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">current_source</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
+            <span class="n">current_target</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">current_target</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">current_target</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">current_target</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o700</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="n">current_target</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">current_source</span><span class="p">)</span><span class="o">.</span><span class="n">st_mode</span> <span class="o">&amp;</span> <span class="mo">0o777</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>  <span class="c1"># a platform without POSIX modes</span>
+                <span class="k">pass</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">migrate_app_data_folder</span><span class="p">(</span>
+    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_APP_NAME</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Copy an app's files from its old config-kind folder to its data folder.</span>
+
+<span class="sd">    The one-line migration for the fallback in :func:`get_app_data_folder`::</span>
+
+<span class="sd">        config2py.migrate_app_data_folder("my_app")</span>
+
+<span class="sd">    It **copies** and nothing else: the old folder is left exactly as it was (no move,</span>
+<span class="sd">    no delete), a file already in the data folder is kept unless ``overwrite=True``, and</span>
+<span class="sd">    the ``.config2py`` markers and the ``configs`` folder config2py manages are not</span>
+<span class="sd">    copied. Symbolic links are skipped (neither followed nor copied). Folders created</span>
+<span class="sd">    in the data folder get the permission bits of their sources. Once the data folder</span>
+<span class="sd">    holds the files, the fallback no longer applies. Safe to run twice (a run that</span>
+<span class="sd">    stopped part way is finished by the next one).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        app_name: The app's name.</span>
+<span class="sd">        dry_run: Report what would be copied, copy nothing, create nothing.</span>
+<span class="sd">        overwrite: Replace files that already exist in the data folder.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The relative paths copied (or that would be, for ``dry_run``), sorted.</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+
+    <span class="n">old</span> <span class="o">=</span> <span class="n">get_app_folder</span><span class="p">(</span><span class="n">app_name</span><span class="p">,</span> <span class="n">ensure_exists</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">folder_kind</span><span class="o">=</span><span class="s2">"config"</span><span class="p">)</span>
+    <span class="n">new</span> <span class="o">=</span> <span class="n">get_app_folder</span><span class="p">(</span><span class="n">app_name</span><span class="p">,</span> <span class="n">ensure_exists</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">folder_kind</span><span class="o">=</span><span class="s2">"data"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">old</span><span class="p">)</span> <span class="o">==</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">new</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">old</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">managed</span> <span class="o">=</span> <span class="n">_managed_names</span><span class="p">()</span>
+    <span class="n">copied</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">dirpath</span><span class="p">,</span> <span class="n">dirnames</span><span class="p">,</span> <span class="n">filenames</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">old</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">dirpath</span> <span class="o">==</span> <span class="n">old</span><span class="p">:</span>  <span class="c1"># the config2py-managed entries are configuration, not data</span>
+            <span class="n">dirnames</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dirnames</span> <span class="k">if</span> <span class="n">d</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">managed</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">filenames</span><span class="p">:</span>
+            <span class="n">source</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+            <span class="n">relative</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">relpath</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">filename</span> <span class="o">==</span> <span class="s2">".config2py"</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
+                <span class="k">continue</span>  <span class="c1"># markers are not data; links are neither followed nor copied</span>
+            <span class="n">target</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">relative</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">lexists</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">overwrite</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">copied</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">relative</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">dry_run</span><span class="p">:</span>
+                <span class="n">_makedirs_like</span><span class="p">(</span>
+                    <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="n">old</span><span class="p">,</span> <span class="n">new</span>
+                <span class="p">)</span>
+                <span class="n">shutil</span><span class="o">.</span><span class="n">copy2</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">copied</span><span class="p">)</span>
+
 
 <span class="n">DFLT_CONFIGS_NAME</span> <span class="o">=</span> <span class="s2">"configs"</span>
 
@@ -2099,6 +2321,16 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            ``_seed_data`` directory.  Defaults to *app_name*.</span>
 <span class="sd">        seed_data_dir: Name of the seed-data sub-package inside the</span>
 <span class="sd">            Python package (default ``"_seed_data"``).</span>
+<span class="sd">        scope: Where the folders go, by deployment shape (see</span>
+<span class="sd">            :mod:`config2py.scopes`): ``"user"`` (the default, unchanged), ``"system"``</span>
+<span class="sd">            (a daemon: ``/etc``, ``/var/lib``, ``/var/log``...), or ``"project"``</span>
+<span class="sd">            (inside ``root``, as ``.&lt;app&gt;/&lt;kind&gt;``).</span>
+<span class="sd">        root: The project folder, for ``scope="project"``.</span>
+<span class="sd">        env_override: The name of an environment variable holding an absolute path</span>
+<span class="sd">            that, when set, puts every kind under it (``&lt;path&gt;/&lt;kind&gt;``), whatever</span>
+<span class="sd">            the scope (a systemd unit can set it).</span>
+<span class="sd">        native: Put the per-user folders where the platform's own conventions say</span>
+<span class="sd">            (needs the optional ``platformdirs``), instead of config2py's XDG layout.</span>
 
 <span class="sd">    Example:</span>
 
@@ -2113,16 +2345,66 @@ window.runMermaid = runMermaid;</script>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">package_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">seed_data_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"_seed_data"</span><span class="p">,</span>
+        <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"user"</span><span class="p">,</span>
+        <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">env_override</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">native</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""See the class docstring for each parameter."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">app_name</span> <span class="o">=</span> <span class="n">app_name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">package_name</span> <span class="o">=</span> <span class="n">package_name</span> <span class="ow">or</span> <span class="n">app_name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">seed_data_dir</span> <span class="o">=</span> <span class="n">seed_data_dir</span>
+        <span class="c1"># a relative root is the project folder of now, not of a later chdir</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scope</span> <span class="o">=</span> <span class="n">scope</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">env_override</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">native</span> <span class="o">=</span> <span class="n">env_override</span><span class="p">,</span> <span class="n">native</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_scoped</span> <span class="ow">or</span> <span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_validate_location</span><span class="p">()</span>
+
+    <span class="c1"># class-level defaults: an AppData made without them (a subclass that skips</span>
+    <span class="c1"># ``__init__``, one unpickled from before scopes) keeps the per-user layout</span>
+    <span class="n">scope</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">env_override</span><span class="p">,</span> <span class="n">native</span> <span class="o">=</span> <span class="s2">"user"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_location</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Refuse, at construction, a combination that could never work."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">config2py.scopes</span><span class="w"> </span><span class="kn">import</span> <span class="n">_native_user_folder</span><span class="p">,</span> <span class="n">scoped_app_folder</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">native</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">scope</span> <span class="o">!=</span> <span class="s2">"user"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'native=True is for scope="user", not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">scope</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">scope</span> <span class="o">!=</span> <span class="s2">"project"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'root= is for scope="project"'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">env_override</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">env_override</span><span class="p">)</span><span class="o">.</span><span class="n">isidentifier</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"env_override is the NAME of an environment variable, not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">env_override</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="n">scoped_app_folder</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">native</span><span class="p">:</span>
+            <span class="n">_native_user_folder</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">)</span>  <span class="c1"># platformdirs missing: now</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_scoped</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether folders are routed by ``scope`` &amp; co (else: the unchanged default)."""</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">env_override</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">native</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="s2">"user"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
 
     <span class="c1"># -- folder helpers ---------------------------------------------------</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">app_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">folder_kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"data"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the app directory for *folder_kind*, creating it if needed."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_scoped</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">config2py.scopes</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_folder</span><span class="p">,</span> <span class="n">scoped_app_folder</span>
+
+            <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
+                <span class="n">scoped_app_folder</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+                    <span class="n">folder_kind</span><span class="p">,</span>
+                    <span class="n">scope</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span>
+                    <span class="n">root</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">,</span>
+                    <span class="n">env_override</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">env_override</span><span class="p">,</span>
+                    <span class="n">native</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">native</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">ensure_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span> <span class="n">env_override</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">env_override</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">folder</span>
         <span class="k">return</span> <span class="n">Path</span><span class="p">(</span>
             <span class="n">get_app_folder</span><span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
@@ -2271,8 +2553,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -2284,7 +2566,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
