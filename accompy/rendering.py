@@ -436,7 +436,7 @@ def render_chords(
     n_loops: int | None = None,
     max_seconds: float | None = None,
     # AI enhancement
-    ai_enhance: Union[bool, Callable, None] = True,
+    ai_enhance: Union[bool, Callable, None] = False,
     suno_mode: str = "cover",
     prompt_template: str = "{genre} backing track with {instruments}",
     genre: str = "jazz",
@@ -484,7 +484,7 @@ def render_chords(
         max_seconds: Target maximum duration; computes loop count automatically.
             Defaults to 210 (3.5 min) when neither *n_loops* nor *max_seconds*
             is given.
-        ai_enhance: ``True`` for default Suno enhancement, ``False``/``None``
+        ai_enhance: ``True`` for Suno enhancement (a paid call, so never the default), ``False``/``None`` (default)
             to skip, or a callable ``(audio_path, prompt, **kw) → bytes``.
         suno_mode: ``"cover"`` (default, re-generates in style) or ``"extend"``.
         prompt_template: Template with ``{genre}`` and ``{instruments}`` placeholders.

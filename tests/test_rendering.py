@@ -515,6 +515,23 @@ class TestRenderChordsWithAI:
             assert Path(path).exists()
             assert Path(path).read_bytes() == fake_audio
 
+    def test_default_never_enhances(self):
+        """The paid AI step is opt-in: a default call must not reach the enhancer."""
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
+            from dol import Files
+
+            with patch("accompy.rendering._suno_enhance") as suno:
+                path = render_chords(
+                    "| C | Am |",
+                    bpm=120,
+                    n_loops=1,
+                    midi_audio_store=Files(d1),
+                    enhanced_audio_store=Files(d2),
+                    chords_to_midi_audio=_fake_chords_to_midi_audio,
+                )
+            suno.assert_not_called()
+            assert Path(path).exists()
+
     def test_arioso_not_installed(self):
         with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
             from dol import Files
