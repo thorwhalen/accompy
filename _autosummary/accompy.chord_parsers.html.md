@@ -85,7 +85,7 @@ Detects:
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
+### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=None)
 
 Parse ChordPro format into a ChordSequence, keeping the section structure.
 
@@ -134,7 +134,7 @@ numerator. Raises `ValueError` when no tune has chords.
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
+### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=None)
 
 Parse MusicGen-Chord text format into ChordSequence.
 
@@ -161,7 +161,7 @@ Within a bar, comma separates chords:
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_nashville(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=(4, 4))
+### accompy.chord_parsers.parse_nashville(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=None)
 
 Parse Nashville number system notation into a ChordSequence.
 
@@ -199,7 +199,7 @@ Nashville numbers use scale degree numbers instead of note names:
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_plain_text(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=(4, 4))
+### accompy.chord_parsers.parse_plain_text(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=None)
 
 Parse a plain-text chord sheet into a ChordSequence.
 
@@ -247,7 +247,7 @@ Supports:
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_roman_numeral(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=(4, 4))
+### accompy.chord_parsers.parse_roman_numeral(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=None)
 
 Parse Roman numeral notation into a ChordSequence.
 

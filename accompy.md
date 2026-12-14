@@ -1,4 +1,4 @@
-> built 2026-12-14 14:07 UTC from a6d65f3 (main) · accompy 0.3.29. Details: build_info.json
+> built 2026-12-14 15:26 UTC from a9b2601 (main) · accompy 0.3.30. Details: build_info.json
 
 # index.html.md
 
@@ -1334,7 +1334,7 @@ Detects:
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
+### accompy.chord_parsers.parse_chordpro(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=None)
 
 Parse ChordPro format into a ChordSequence, keeping the section structure.
 
@@ -1383,7 +1383,7 @@ numerator. Raises `ValueError` when no tune has chords.
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120, time_signature=None)
+### accompy.chord_parsers.parse_musicgen_chord_format(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=None)
 
 Parse MusicGen-Chord text format into ChordSequence.
 
@@ -1410,7 +1410,7 @@ Within a bar, comma separates chords:
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_nashville(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=(4, 4))
+### accompy.chord_parsers.parse_nashville(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=None)
 
 Parse Nashville number system notation into a ChordSequence.
 
@@ -1448,7 +1448,7 @@ Nashville numbers use scale degree numbers instead of note names:
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_plain_text(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=(4, 4))
+### accompy.chord_parsers.parse_plain_text(sheet, , beats_per_bar=4, tempo=120, title='', key='C', time_signature=None)
 
 Parse a plain-text chord sheet into a ChordSequence.
 
@@ -1496,7 +1496,7 @@ Supports:
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
-### accompy.chord_parsers.parse_roman_numeral(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=(4, 4))
+### accompy.chord_parsers.parse_roman_numeral(sheet, , key='C', beats_per_bar=4, tempo=120, title='', time_signature=None)
 
 Parse Roman numeral notation into a ChordSequence.
 
@@ -7067,18 +7067,16 @@ Backward-compat shim. Use `accompy.converters` instead.
 
 # About this build
 
-This documentation was built on **2026-12-14 14:07 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/a6d65f37fae706c41db4837ec079211ad22c2229"><code>a6d65f3</code></a> on branch <code>main</code>, for **accompy 0.3.29** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 15:26 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/a9b26011ad051997b021b58b502ee575ea15d726"><code>a9b2601</code></a> on branch <code>main</code>, for **accompy 0.3.30** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.3.29) is behind the latest release on PyPI (0.3.30): `pip install accompy` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/a6d65f37fae706c41db4837ec079211ad22c2229"><code>a6d65f37fae706c41db4837ec079211ad22c2229</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/a9b26011ad051997b021b58b502ee575ea15d726"><code>a9b26011ad051997b021b58b502ee575ea15d726</code></a> |
 | Branch              | <code>main</code>                                                                                                                                         |
 | Tags at this commit | none                                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                     |
@@ -7089,9 +7087,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/accompy</code>                                                            |
-| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/49304461623">49304461623</a>   |
+| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/49321298883">49321298883</a>   |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>a6d65f37fae706c41db4837ec079211ad22c2229</code> (in the history of the built commit) |
+| Event commit | <code>a9b26011ad051997b021b58b502ee575ea15d726</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -7116,13 +7114,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.30/">0.3.30</a>, newer than the documented version (0.3.29).
+Latest release: <a href="https://pypi.org/project/accompy/0.3.30/">0.3.30</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout a6d65f37fae706c41db4837ec079211ad22c2229
+git checkout a9b26011ad051997b021b58b502ee575ea15d726
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

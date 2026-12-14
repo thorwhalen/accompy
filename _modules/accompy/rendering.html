@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=b5cd61de"></script>
+    <script src="../../_static/documentation_options.js?v=56e9068c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.29" />
+  <meta name="docsearch:version" content="0.3.30" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -872,21 +872,40 @@ window.runMermaid = runMermaid;</script>
     <span class="n">instruments</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".wav"</span><span class="p">,</span>
     <span class="n">time_signature</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">settings</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate a deterministic, human-readable artifact key.</span>
 
 <span class="sd">    A ``time_signature`` other than 4/4 (or ``None``) is part of the key, so a chart</span>
-<span class="sd">    counted in 3/4 never reuses a 4/4 render; 4/4 keys are unchanged.</span>
+<span class="sd">    counted in 3/4 never reuses a 4/4 render; 4/4 keys are unchanged. A tuple</span>
+<span class="sd">    ``skeleton`` and the non-default ``settings`` (resolver, soundfont, sample rate...) are</span>
+<span class="sd">    hashed into the key too, so two different ones never share a render; with the</span>
+<span class="sd">    defaults the keys are unchanged.</span>
 
 <span class="sd">    &gt;&gt;&gt; k = _make_artifact_key("Dm7|G7|C^7", bpm=100, transpose=0, skeleton="whole_note", n_loops=5)</span>
 <span class="sd">    &gt;&gt;&gt; k.endswith(".wav")</span>
 <span class="sd">    True</span>
 <span class="sd">    &gt;&gt;&gt; "100bpm" in k</span>
 <span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; a = _make_artifact_key("C", bpm=100, transpose=0, skeleton=(1.5, 1.5, 1), n_loops=1)</span>
+<span class="sd">    &gt;&gt;&gt; b = _make_artifact_key("C", bpm=100, transpose=0, skeleton=(2, 2), n_loops=1)</span>
+<span class="sd">    &gt;&gt;&gt; a != b</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; c = _make_artifact_key("C", bpm=100, transpose=0, skeleton="x", n_loops=1, settings={"sr": 22050})</span>
+<span class="sd">    &gt;&gt;&gt; c != _make_artifact_key("C", bpm=100, transpose=0, skeleton="x", n_loops=1)</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="n">chords_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">chords_repr</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">8</span><span class="p">]</span>
     <span class="n">skel_name</span> <span class="o">=</span> <span class="n">skeleton</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">skeleton</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"custom"</span>
     <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">chords_hash</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">bpm</span><span class="si">}</span><span class="s2">bpm"</span><span class="p">,</span> <span class="n">skel_name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_loops</span><span class="si">}</span><span class="s2">x"</span><span class="p">]</span>
+    <span class="n">extras</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">settings</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">skeleton</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.rhythmic_skeletons</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_skeleton</span>
+
+        <span class="n">extras</span><span class="p">[</span><span class="s2">"skeleton"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">resolve_skeleton</span><span class="p">(</span><span class="n">skeleton</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">extras</span><span class="p">:</span>  <span class="c1"># repr of sorted items: stable for the plain values these hold</span>
+        <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">extras</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">8</span><span class="p">]</span>
+        <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"s</span><span class="si">{</span><span class="n">digest</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">time_signature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">time_signature</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"ts</span><span class="si">{}</span><span class="s2">-</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">time_signature</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">transpose</span><span class="p">:</span>
@@ -1279,6 +1298,13 @@ window.runMermaid = runMermaid;</script>
         <span class="n">enhanced_audio_store</span> <span class="o">=</span> <span class="n">_default_store</span><span class="p">(</span><span class="s2">"enhanced_audio"</span><span class="p">)</span>
 
     <span class="c1"># --- 6. MIDI audio rendering (with caching) ---</span>
+    <span class="n">render_settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">resolver</span><span class="o">=</span><span class="n">resolver</span><span class="p">,</span>
+        <span class="n">midi_gen</span><span class="o">=</span><span class="n">midi_gen</span><span class="p">,</span>
+        <span class="n">audio_renderer</span><span class="o">=</span><span class="n">audio_renderer</span><span class="p">,</span>
+        <span class="n">soundfont</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">soundfont</span><span class="p">)</span> <span class="k">if</span> <span class="n">soundfont</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sr</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">sr</span> <span class="o">==</span> <span class="mi">44100</span> <span class="k">else</span> <span class="n">sr</span><span class="p">,</span>  <span class="c1"># 44100 is the default: its keys stay as they were</span>
+    <span class="p">)</span>
     <span class="n">midi_audio_key</span> <span class="o">=</span> <span class="n">_make_artifact_key</span><span class="p">(</span>
         <span class="n">chords_repr</span><span class="p">,</span>
         <span class="n">bpm</span><span class="o">=</span><span class="n">bpm</span><span class="p">,</span>
@@ -1286,6 +1312,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">skeleton</span><span class="o">=</span><span class="n">rhythmic_skeleton</span><span class="p">,</span>
         <span class="n">n_loops</span><span class="o">=</span><span class="n">effective_n_loops</span><span class="p">,</span>
         <span class="n">time_signature</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
+        <span class="n">settings</span><span class="o">=</span><span class="n">render_settings</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">midi_audio_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">midi_audio_store</span><span class="p">:</span>
@@ -1341,6 +1368,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">instruments</span><span class="o">=</span><span class="n">instruments</span><span class="p">,</span>
         <span class="n">suffix</span><span class="o">=</span><span class="s2">".mp3"</span><span class="p">,</span>
         <span class="n">time_signature</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
+        <span class="n">settings</span><span class="o">=</span><span class="n">render_settings</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">enhanced_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">enhanced_audio_store</span><span class="p">:</span>
