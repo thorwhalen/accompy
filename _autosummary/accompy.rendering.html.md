@@ -1,6 +1,6 @@
 # accompy.rendering
 
-High-quality chord rendering pipeline — from chord charts to AI-enhanced audio.
+High-quality chord rendering pipeline — from chord charts to audio, optionally AI-enhanced.
 
 Collapses the multi-step workflow of rendering MIDI audio and enhancing it via
 AI music generation (e.g. Suno) into a single `render_chords()` call.
@@ -15,14 +15,15 @@ Quick start:
 
 ```default
 >>> from accompy.rendering import render_chords
->>> path = render_chords("| Dm7 | G7 | C^7 |", ai_enhance=False)
+>>> path = render_chords("| Dm7 | G7 | C^7 |")
 ```
 
-With AI enhancement (requires `arioso` and Suno API key):
+With AI enhancement (opt-in, a paid call; requires `arioso` and Suno API key):
 
 ```default
 >>> path = render_chords(
 ...     "| Dm7 | G7 | C^7 |",
+...     ai_enhance=True,
 ...     genre="jazz",
 ...     instruments=["piano", "upright bass", "brushes"],
 ... )
@@ -34,7 +35,7 @@ Batch rendering:
 >>> paths = render_chords_batch([
 ...     dict(chords="| Dm7 | G7 | C^7 |", genre="jazz"),
 ...     dict(chords="| Dm7 | G7 | C^7 |", genre="lofi chill hop"),
-... ], bpm=100)
+... ], bpm=100, ai_enhance=True)
 ```
 
 ### Functions
@@ -67,7 +68,7 @@ is accepted so the same keyword arguments can be passed to both functions.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### accompy.rendering.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.rendering.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=False, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 
@@ -89,8 +90,8 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
   * **max_seconds** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Target maximum duration; computes loop count automatically.
     Defaults to 210 (3.5 min) when neither *n_loops* nor *max_seconds*
     is given.
-  * **ai_enhance** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – `True` for default Suno enhancement, `False`/`None`
-    to skip, or a callable `(audio_path, prompt, **kw) → bytes`.
+  * **ai_enhance** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – `False`/`None` (default) to skip; `True` for Suno enhancement (a paid
+    call, opt-in only); or a callable `(audio_path, prompt, **kw) → bytes`.
   * **suno_mode** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"cover"` (default, re-generates in style) or `"extend"`.
   * **prompt_template** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Template with `{genre}` and `{instruments}` placeholders.
   * **genre** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Genre/style tags for the AI prompt.
@@ -106,7 +107,8 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
   * **timeout** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Max seconds to wait for AI completion.
   * **chords_to_midi_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the MIDI audio rendering step.
     Callable: `(ChordSequence, **kw) → AudioData`.
-  * **audio_to_enhanced_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the AI enhancement step.
+  * **audio_to_enhanced_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the AI enhancement step; giving one
+    counts as opting in to enhancement.
     Callable: `(audio_path, prompt, **kw) → bytes`.
   * **midi_store** ([`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Optional store for MIDI files. `None` = don’t persist MIDI.
   * **midi_audio_store** ([`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Store for rendered MIDI audio. `None` = default

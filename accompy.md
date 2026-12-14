@@ -1,4 +1,4 @@
-> built 2026-12-08 14:44 UTC from 27da99a (main) · accompy 0.3.28. Details: build_info.json
+> built 2026-12-14 14:07 UTC from a6d65f3 (main) · accompy 0.3.29. Details: build_info.json
 
 # index.html.md
 
@@ -3783,7 +3783,7 @@ Register a custom style with the global registry.
 >>> register_style('my_funk', [my_drum_pattern], [my_bass_pattern], [])
 ```
 
-### accompy.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=False, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 
@@ -3805,8 +3805,8 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
   * **max_seconds** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Target maximum duration; computes loop count automatically.
     Defaults to 210 (3.5 min) when neither *n_loops* nor *max_seconds*
     is given.
-  * **ai_enhance** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – `True` for default Suno enhancement, `False`/`None`
-    to skip, or a callable `(audio_path, prompt, **kw) → bytes`.
+  * **ai_enhance** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – `False`/`None` (default) to skip; `True` for Suno enhancement (a paid
+    call, opt-in only); or a callable `(audio_path, prompt, **kw) → bytes`.
   * **suno_mode** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"cover"` (default, re-generates in style) or `"extend"`.
   * **prompt_template** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Template with `{genre}` and `{instruments}` placeholders.
   * **genre** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Genre/style tags for the AI prompt.
@@ -3822,7 +3822,8 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
   * **timeout** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Max seconds to wait for AI completion.
   * **chords_to_midi_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the MIDI audio rendering step.
     Callable: `(ChordSequence, **kw) → AudioData`.
-  * **audio_to_enhanced_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the AI enhancement step.
+  * **audio_to_enhanced_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the AI enhancement step; giving one
+    counts as opting in to enhancement.
     Callable: `(audio_path, prompt, **kw) → bytes`.
   * **midi_store** ([`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Optional store for MIDI files. `None` = don’t persist MIDI.
   * **midi_audio_store** ([`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Store for rendered MIDI audio. `None` = default
@@ -4168,30 +4169,30 @@ Verify all dependencies and optionally auto-configure.
 
 ### Modules
 
-| [`audio_renderers`](_autosummary/accompy.audio_renderers.html.md#module-accompy.audio_renderers)       | Audio renderers — convert MidiData to AudioData.                                |
-|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| [`base`](_autosummary/accompy.base.html.md#module-accompy.base)                             | Core domain models for accompy.                                                 |
-| [`chord_parsers`](_autosummary/accompy.chord_parsers.html.md#module-accompy.chord_parsers)           | Chord sheet parsers — convert various text formats to ChordSequence.            |
-| [`chord_resolution`](_autosummary/accompy.chord_resolution.html.md#module-accompy.chord_resolution)     | Chord symbol to MIDI notes resolution.                                          |
-| [`chord_resolvers`](_autosummary/accompy.chord_resolvers.html.md#module-accompy.chord_resolvers)       | Chord resolvers — convert chord symbols to MIDI note numbers.                   |
-| [`converters`](_autosummary/accompy.converters.html.md#module-accompy.converters)                 | Core types for the chord-to-audio pipeline.                                     |
-| [`data_access`](_autosummary/accompy.data_access.html.md#module-accompy.data_access)               | Per-user data directory management for accompy.                                 |
-| [`ireal`](_autosummary/accompy.ireal.html.md#module-accompy.ireal)                           | Decode iReal Pro URLs (`irealb://` and `irealbook://`) into tunes and bars.     |
-| [`main`](_autosummary/accompy.main.html.md#module-accompy.main)                             | Main accompaniment generation module.                                           |
-| [`midi_generators`](_autosummary/accompy.midi_generators.html.md#module-accompy.midi_generators)       | MIDI generators — convert NoteSequence to MidiData.                             |
-| [`patterns`](_autosummary/accompy.patterns.html.md#module-accompy.patterns)                     | Pattern registry and access for accompany patterns.                             |
-| [`pipeline`](_autosummary/accompy.pipeline.html.md#module-accompy.pipeline)                     | High-level pipeline API — one-call chord-to-audio conversion.                   |
-| [`protocols`](_autosummary/accompy.protocols.html.md#module-accompy.protocols)                   | Protocols defining extensibility contracts for accompy.                         |
-| [`realtime`](_autosummary/accompy.realtime.html.md#module-accompy.realtime)                     | Real-time accompaniment support (foundation).                                   |
-| [`renderers`](_autosummary/accompy.renderers.html.md#module-accompy.renderers)                   | MIDI and MMA rendering backends for accompy.                                    |
-| [`rendering`](_autosummary/accompy.rendering.html.md#module-accompy.rendering)                   | High-quality chord rendering pipeline — from chord charts to AI-enhanced audio. |
-| [`rhythmic_skeletons`](_autosummary/accompy.rhythmic_skeletons.html.md#module-accompy.rhythmic_skeletons) | Rhythmic skeletons — duration-only measure patterns for simple accompaniment.   |
-| [`setup_utils`](_autosummary/accompy.setup_utils.html.md#module-accompy.setup_utils)               | Setup and configuration utilities for accompy.                                  |
-| [`songs`](_autosummary/accompy.songs.html.md#module-accompy.songs)                           | Songs as backing-track input: a `songleaf` Song becomes a ChordSequence.        |
-| [`synthesis`](_autosummary/accompy.synthesis.html.md#module-accompy.synthesis)                   | Audio synthesis backends for accompy.                                           |
-| [`tools`](_autosummary/accompy.tools.html.md#module-accompy.tools)                           | Tools for generating accompaniment audio from Score objects.                    |
-| [`util`](_autosummary/accompy.util.html.md#module-accompy.util)                             | Utility functions for chord parsing and normalization.                          |
-| [`wips`](_autosummary/accompy.wips.html.md#module-accompy.wips)                             | Backward-compatibility shim — wips modules have moved to accompy top level.     |
+| [`audio_renderers`](_autosummary/accompy.audio_renderers.html.md#module-accompy.audio_renderers)       | Audio renderers — convert MidiData to AudioData.                                            |
+|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| [`base`](_autosummary/accompy.base.html.md#module-accompy.base)                             | Core domain models for accompy.                                                             |
+| [`chord_parsers`](_autosummary/accompy.chord_parsers.html.md#module-accompy.chord_parsers)           | Chord sheet parsers — convert various text formats to ChordSequence.                        |
+| [`chord_resolution`](_autosummary/accompy.chord_resolution.html.md#module-accompy.chord_resolution)     | Chord symbol to MIDI notes resolution.                                                      |
+| [`chord_resolvers`](_autosummary/accompy.chord_resolvers.html.md#module-accompy.chord_resolvers)       | Chord resolvers — convert chord symbols to MIDI note numbers.                               |
+| [`converters`](_autosummary/accompy.converters.html.md#module-accompy.converters)                 | Core types for the chord-to-audio pipeline.                                                 |
+| [`data_access`](_autosummary/accompy.data_access.html.md#module-accompy.data_access)               | Per-user data directory management for accompy.                                             |
+| [`ireal`](_autosummary/accompy.ireal.html.md#module-accompy.ireal)                           | Decode iReal Pro URLs (`irealb://` and `irealbook://`) into tunes and bars.                 |
+| [`main`](_autosummary/accompy.main.html.md#module-accompy.main)                             | Main accompaniment generation module.                                                       |
+| [`midi_generators`](_autosummary/accompy.midi_generators.html.md#module-accompy.midi_generators)       | MIDI generators — convert NoteSequence to MidiData.                                         |
+| [`patterns`](_autosummary/accompy.patterns.html.md#module-accompy.patterns)                     | Pattern registry and access for accompany patterns.                                         |
+| [`pipeline`](_autosummary/accompy.pipeline.html.md#module-accompy.pipeline)                     | High-level pipeline API — one-call chord-to-audio conversion.                               |
+| [`protocols`](_autosummary/accompy.protocols.html.md#module-accompy.protocols)                   | Protocols defining extensibility contracts for accompy.                                     |
+| [`realtime`](_autosummary/accompy.realtime.html.md#module-accompy.realtime)                     | Real-time accompaniment support (foundation).                                               |
+| [`renderers`](_autosummary/accompy.renderers.html.md#module-accompy.renderers)                   | MIDI and MMA rendering backends for accompy.                                                |
+| [`rendering`](_autosummary/accompy.rendering.html.md#module-accompy.rendering)                   | High-quality chord rendering pipeline — from chord charts to audio, optionally AI-enhanced. |
+| [`rhythmic_skeletons`](_autosummary/accompy.rhythmic_skeletons.html.md#module-accompy.rhythmic_skeletons) | Rhythmic skeletons — duration-only measure patterns for simple accompaniment.               |
+| [`setup_utils`](_autosummary/accompy.setup_utils.html.md#module-accompy.setup_utils)               | Setup and configuration utilities for accompy.                                              |
+| [`songs`](_autosummary/accompy.songs.html.md#module-accompy.songs)                           | Songs as backing-track input: a `songleaf` Song becomes a ChordSequence.                    |
+| [`synthesis`](_autosummary/accompy.synthesis.html.md#module-accompy.synthesis)                   | Audio synthesis backends for accompy.                                                       |
+| [`tools`](_autosummary/accompy.tools.html.md#module-accompy.tools)                           | Tools for generating accompaniment audio from Score objects.                                |
+| [`util`](_autosummary/accompy.util.html.md#module-accompy.util)                             | Utility functions for chord parsing and normalization.                                      |
+| [`wips`](_autosummary/accompy.wips.html.md#module-accompy.wips)                             | Backward-compatibility shim — wips modules have moved to accompy top level.                 |
 
 
 # _autosummary/accompy.ireal.html.md
@@ -5980,7 +5981,7 @@ The meter a style implies: its first drum pattern’s beats per bar over 4, else
 
 # accompy.rendering
 
-High-quality chord rendering pipeline — from chord charts to AI-enhanced audio.
+High-quality chord rendering pipeline — from chord charts to audio, optionally AI-enhanced.
 
 Collapses the multi-step workflow of rendering MIDI audio and enhancing it via
 AI music generation (e.g. Suno) into a single `render_chords()` call.
@@ -5995,14 +5996,15 @@ Quick start:
 
 ```default
 >>> from accompy.rendering import render_chords
->>> path = render_chords("| Dm7 | G7 | C^7 |", ai_enhance=False)
+>>> path = render_chords("| Dm7 | G7 | C^7 |")
 ```
 
-With AI enhancement (requires `arioso` and Suno API key):
+With AI enhancement (opt-in, a paid call; requires `arioso` and Suno API key):
 
 ```default
 >>> path = render_chords(
 ...     "| Dm7 | G7 | C^7 |",
+...     ai_enhance=True,
 ...     genre="jazz",
 ...     instruments=["piano", "upright bass", "brushes"],
 ... )
@@ -6014,7 +6016,7 @@ Batch rendering:
 >>> paths = render_chords_batch([
 ...     dict(chords="| Dm7 | G7 | C^7 |", genre="jazz"),
 ...     dict(chords="| Dm7 | G7 | C^7 |", genre="lofi chill hop"),
-... ], bpm=100)
+... ], bpm=100, ai_enhance=True)
 ```
 
 ### Functions
@@ -6047,7 +6049,7 @@ is accepted so the same keyword arguments can be passed to both functions.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### accompy.rendering.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=True, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.rendering.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=False, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 
@@ -6069,8 +6071,8 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
   * **max_seconds** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Target maximum duration; computes loop count automatically.
     Defaults to 210 (3.5 min) when neither *n_loops* nor *max_seconds*
     is given.
-  * **ai_enhance** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – `True` for default Suno enhancement, `False`/`None`
-    to skip, or a callable `(audio_path, prompt, **kw) → bytes`.
+  * **ai_enhance** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – `False`/`None` (default) to skip; `True` for Suno enhancement (a paid
+    call, opt-in only); or a callable `(audio_path, prompt, **kw) → bytes`.
   * **suno_mode** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"cover"` (default, re-generates in style) or `"extend"`.
   * **prompt_template** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Template with `{genre}` and `{instruments}` placeholders.
   * **genre** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Genre/style tags for the AI prompt.
@@ -6086,7 +6088,8 @@ Render chords to a high-quality audio file, optionally AI-enhanced.
   * **timeout** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Max seconds to wait for AI completion.
   * **chords_to_midi_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the MIDI audio rendering step.
     Callable: `(ChordSequence, **kw) → AudioData`.
-  * **audio_to_enhanced_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the AI enhancement step.
+  * **audio_to_enhanced_audio** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Override for the AI enhancement step; giving one
+    counts as opting in to enhancement.
     Callable: `(audio_path, prompt, **kw) → bytes`.
   * **midi_store** ([`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Optional store for MIDI files. `None` = don’t persist MIDI.
   * **midi_audio_store** ([`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Store for rendered MIDI audio. `None` = default
@@ -7064,18 +7067,18 @@ Backward-compat shim. Use `accompy.converters` instead.
 
 # About this build
 
-This documentation was built on **2026-12-08 14:44 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/27da99a9eda0093f843ebe3c160cfcf49a248e4f"><code>27da99a</code></a> on branch <code>main</code>, for **accompy 0.3.28** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 14:07 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/a6d65f37fae706c41db4837ec079211ad22c2229"><code>a6d65f3</code></a> on branch <code>main</code>, for **accompy 0.3.29** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.28) is behind the latest release on PyPI (0.3.29): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.29) is behind the latest release on PyPI (0.3.30): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/27da99a9eda0093f843ebe3c160cfcf49a248e4f"><code>27da99a9eda0093f843ebe3c160cfcf49a248e4f</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/accompy/commit/a6d65f37fae706c41db4837ec079211ad22c2229"><code>a6d65f37fae706c41db4837ec079211ad22c2229</code></a> |
 | Branch              | <code>main</code>                                                                                                                                         |
 | Tags at this commit | none                                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                     |
@@ -7086,9 +7089,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/accompy</code>                                                            |
-| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/48084560142">48084560142</a>   |
+| Run          | <a href="https://github.com/thorwhalen/accompy/actions/runs/49304461623">49304461623</a>   |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>27da99a9eda0093f843ebe3c160cfcf49a248e4f</code> (in the history of the built commit) |
+| Event commit | <code>a6d65f37fae706c41db4837ec079211ad22c2229</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -7113,13 +7116,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.29/">0.3.29</a>, newer than the documented version (0.3.28).
+Latest release: <a href="https://pypi.org/project/accompy/0.3.30/">0.3.30</a>, newer than the documented version (0.3.29).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 27da99a9eda0093f843ebe3c160cfcf49a248e4f
+git checkout a6d65f37fae706c41db4837ec079211ad22c2229
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

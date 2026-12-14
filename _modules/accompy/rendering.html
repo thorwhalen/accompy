@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=11b5e5c7"></script>
+    <script src="../../_static/documentation_options.js?v=b5cd61de"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.28" />
+  <meta name="docsearch:version" content="0.3.29" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -713,7 +713,7 @@ window.runMermaid = runMermaid;</script>
                   
   <h1>Source code for accompy.rendering</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">High-quality chord rendering pipeline — from chord charts to AI-enhanced audio.</span>
+<span class="sd">High-quality chord rendering pipeline — from chord charts to audio, optionally AI-enhanced.</span>
 
 <span class="sd">Collapses the multi-step workflow of rendering MIDI audio and enhancing it via</span>
 <span class="sd">AI music generation (e.g. Suno) into a single ``render_chords()`` call.</span>
@@ -725,12 +725,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">Quick start::</span>
 
 <span class="sd">    &gt;&gt;&gt; from accompy.rendering import render_chords</span>
-<span class="sd">    &gt;&gt;&gt; path = render_chords("| Dm7 | G7 | C^7 |", ai_enhance=False)  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; path = render_chords("| Dm7 | G7 | C^7 |")  # doctest: +SKIP</span>
 
-<span class="sd">With AI enhancement (requires ``arioso`` and Suno API key)::</span>
+<span class="sd">With AI enhancement (opt-in, a paid call; requires ``arioso`` and Suno API key)::</span>
 
 <span class="sd">    &gt;&gt;&gt; path = render_chords(  # doctest: +SKIP</span>
 <span class="sd">    ...     "| Dm7 | G7 | C^7 |",</span>
+<span class="sd">    ...     ai_enhance=True,</span>
 <span class="sd">    ...     genre="jazz",</span>
 <span class="sd">    ...     instruments=["piano", "upright bass", "brushes"],</span>
 <span class="sd">    ... )</span>
@@ -740,7 +741,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; paths = render_chords_batch([  # doctest: +SKIP</span>
 <span class="sd">    ...     dict(chords="| Dm7 | G7 | C^7 |", genre="jazz"),</span>
 <span class="sd">    ...     dict(chords="| Dm7 | G7 | C^7 |", genre="lofi chill hop"),</span>
-<span class="sd">    ... ], bpm=100)</span>
+<span class="sd">    ... ], bpm=100, ai_enhance=True)</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -1155,7 +1156,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">n_loops</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">max_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="c1"># AI enhancement</span>
-    <span class="n">ai_enhance</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">ai_enhance</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">suno_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cover"</span><span class="p">,</span>
     <span class="n">prompt_template</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"</span><span class="si">{genre}</span><span class="s2"> backing track with </span><span class="si">{instruments}</span><span class="s2">"</span><span class="p">,</span>
     <span class="n">genre</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"jazz"</span><span class="p">,</span>
@@ -1203,8 +1204,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        max_seconds: Target maximum duration; computes loop count automatically.</span>
 <span class="sd">            Defaults to 210 (3.5 min) when neither *n_loops* nor *max_seconds*</span>
 <span class="sd">            is given.</span>
-<span class="sd">        ai_enhance: ``True`` for default Suno enhancement, ``False``/``None``</span>
-<span class="sd">            to skip, or a callable ``(audio_path, prompt, **kw) → bytes``.</span>
+<span class="sd">        ai_enhance: ``False``/``None`` (default) to skip; ``True`` for Suno enhancement (a paid</span>
+<span class="sd">            call, opt-in only); or a callable ``(audio_path, prompt, **kw) → bytes``.</span>
 <span class="sd">        suno_mode: ``"cover"`` (default, re-generates in style) or ``"extend"``.</span>
 <span class="sd">        prompt_template: Template with ``{genre}`` and ``{instruments}`` placeholders.</span>
 <span class="sd">        genre: Genre/style tags for the AI prompt.</span>
@@ -1220,7 +1221,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        timeout: Max seconds to wait for AI completion.</span>
 <span class="sd">        chords_to_midi_audio: Override for the MIDI audio rendering step.</span>
 <span class="sd">            Callable: ``(ChordSequence, **kw) → AudioData``.</span>
-<span class="sd">        audio_to_enhanced_audio: Override for the AI enhancement step.</span>
+<span class="sd">        audio_to_enhanced_audio: Override for the AI enhancement step; giving one</span>
+<span class="sd">            counts as opting in to enhancement.</span>
 <span class="sd">            Callable: ``(audio_path, prompt, **kw) → bytes``.</span>
 <span class="sd">        midi_store: Optional store for MIDI files. ``None`` = don't persist MIDI.</span>
 <span class="sd">        midi_audio_store: Store for rendered MIDI audio. ``None`` = default</span>
@@ -1324,7 +1326,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">midi_store</span><span class="p">[</span><span class="n">midi_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">midi_data</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">()</span>
 
     <span class="c1"># --- 7. AI enhancement (with caching) ---</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">ai_enhance</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">ai_enhance</span> <span class="ow">and</span> <span class="n">audio_to_enhanced_audio</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_get_audio_path</span><span class="p">(</span><span class="n">midi_audio_store</span><span class="p">,</span> <span class="n">midi_audio_key</span><span class="p">)</span>
 
     <span class="n">prompt</span> <span class="o">=</span> <span class="n">_build_prompt</span><span class="p">(</span><span class="n">prompt_template</span><span class="p">,</span> <span class="n">genre</span><span class="p">,</span> <span class="n">instruments</span><span class="p">)</span>
