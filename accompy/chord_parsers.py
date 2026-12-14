@@ -55,20 +55,20 @@ def check_time_signature(time_signature) -> tuple[int, int]:
     return tuple(int(n) for n in parts)
 
 
-def resolve_time_signature(time_signature, beats_per_bar: int) -> tuple[tuple[int, int], int]:
+def _resolve_time_signature(time_signature, beats_per_bar: int) -> tuple[tuple[int, int], int]:
     """``(signature, beats_per_bar)`` for a parser's ``time_signature`` and ``beats_per_bar``.
 
     A given signature (``(3, 4)``, ``"3/4"``) is checked and sets the bar. ``None`` or an empty
     one keeps ``beats_per_bar``, labelled ``(beats_per_bar, 4)``. Anything else, a numpy array
     included, is ``check_time_signature``'s ValueError.
 
-    >>> resolve_time_signature("3/4", 4), resolve_time_signature(None, 6), resolve_time_signature((), 3)
+    >>> _resolve_time_signature("3/4", 4), _resolve_time_signature(None, 6), _resolve_time_signature((), 3)
     (((3, 4), 3), ((6, 4), 6), ((3, 4), 3))
     """
     if time_signature is None or (
         isinstance(time_signature, (str, tuple, list)) and not time_signature
     ):
-        return (beats_per_bar, 4), beats_per_bar
+        time_signature = (beats_per_bar, 4)
     signature = check_time_signature(time_signature)
     return signature, signature[0]
 
@@ -112,7 +112,7 @@ def parse_plain_text(
     4
     """
     sheet = str(sheet).strip()
-    time_signature, beats_per_bar = resolve_time_signature(time_signature, beats_per_bar)
+    time_signature, beats_per_bar = _resolve_time_signature(time_signature, beats_per_bar)
     chords: list[tuple[str, float]] = []
 
     if "|" in sheet:
@@ -295,7 +295,7 @@ def parse_chordpro(
     >>> cs.durations, cs.time_signature
     ([3.0, 3.0], (3, 4))
     """
-    time_signature, beats_per_bar = resolve_time_signature(time_signature, beats_per_bar)
+    time_signature, beats_per_bar = _resolve_time_signature(time_signature, beats_per_bar)
     sheet = str(sheet)
     sections = _chordpro_sections(sheet)
     symbols = [sym for _, chords in sections for sym in chords]
@@ -359,7 +359,7 @@ def parse_musicgen_chord_format(
     >>> len(cs)
     3
     """
-    time_signature, beats_per_bar = resolve_time_signature(time_signature, beats_per_bar)
+    time_signature, beats_per_bar = _resolve_time_signature(time_signature, beats_per_bar)
     sheet = str(sheet).strip()
     bars = sheet.split()
     chords: list[tuple[str, float]] = []
@@ -515,7 +515,7 @@ def parse_roman_numeral(
     ['Gm7', 'C7', 'Fmaj7']
     """
     sheet = str(sheet).strip()
-    time_signature, beats_per_bar = resolve_time_signature(time_signature, beats_per_bar)
+    time_signature, beats_per_bar = _resolve_time_signature(time_signature, beats_per_bar)
 
     # Check for flat keys to use flat note names
     use_flats = "b" in key[1:] or key[0] in "F"
@@ -633,7 +633,7 @@ def parse_nashville(
     ['Cm7', 'F7', 'Bbmaj7']
     """
     sheet = str(sheet).strip()
-    time_signature, beats_per_bar = resolve_time_signature(time_signature, beats_per_bar)
+    time_signature, beats_per_bar = _resolve_time_signature(time_signature, beats_per_bar)
     use_flats = "b" in key[1:] or key[0] in "F"
     chords: list[tuple[str, float]] = []
 
@@ -714,15 +714,15 @@ def parse_chord_sheet(
             sheet, beats_per_bar=beats_per_bar
         )  # None: the tune's meter
     beats_per_bar = _DEFAULT_BEATS_PER_BAR if beats_per_bar is None else beats_per_bar
-    time_signature = (
-        check_time_signature(time_signature) if time_signature else (beats_per_bar, 4)
-    )
+    time_signature, beats_per_bar = _resolve_time_signature(time_signature, beats_per_bar)
 
     if re.search(r"\[[A-G]", sheet) and re.search(r"\][^|[\]]+\[", sheet):
         return parse_chordpro(
             sheet,
             beats_per_bar=beats_per_bar,
             tempo=tempo,
+            title=title,
+            key=key,
             time_signature=time_signature,
         )
 
@@ -731,6 +731,8 @@ def parse_chord_sheet(
             sheet,
             beats_per_bar=beats_per_bar,
             tempo=tempo,
+            title=title,
+            key=key,
             time_signature=time_signature,
         )
 
@@ -784,3 +786,4 @@ for _name, _parser in (
     ("nashville", parse_nashville),
 ):
     converter.register(str, ChordSequence, _parser, name=_name)
+del _name, _parser

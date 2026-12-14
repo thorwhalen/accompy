@@ -679,10 +679,23 @@ class TestArtifactKeySettings:
         return _make_artifact_key("C", **{**base, **kw})
 
     def test_two_custom_skeletons_differ(self):
-        assert self._key(skeleton=((1, 2),)) != self._key(skeleton=((1, 3),))
+        assert self._key(skeleton=(1.5, 1.5, 1)) != self._key(skeleton=(2, 2))
 
     def test_settings_change_the_key_defaults_do_not(self):
         plain = self._key()
         assert self._key(settings=dict(resolver=None, sr=None)) == plain
         for changed in (dict(resolver="music21"), dict(soundfont="a.sf2"), dict(sr=22050)):
             assert self._key(settings=changed) != plain
+
+    def test_default_render_key_is_unchanged(self):
+        """The key `render_chords` builds with default settings is the one earlier versions built."""
+        store = {}
+        render_chords(
+            "| C | Am |",
+            bpm=100,
+            n_loops=1,
+            midi_audio_store=store,
+            enhanced_audio_store={},
+            chords_to_midi_audio=_fake_chords_to_midi_audio,
+        )
+        assert list(store) == ["78390a01_100bpm_whole_note_1x.wav"]  # same on main before this change

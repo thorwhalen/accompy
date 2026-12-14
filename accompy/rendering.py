@@ -173,8 +173,8 @@ def _make_artifact_key(
     True
     >>> "100bpm" in k
     True
-    >>> a = _make_artifact_key("C", bpm=100, transpose=0, skeleton=((1, 2),), n_loops=1)
-    >>> b = _make_artifact_key("C", bpm=100, transpose=0, skeleton=((1, 3),), n_loops=1)
+    >>> a = _make_artifact_key("C", bpm=100, transpose=0, skeleton=(1.5, 1.5, 1), n_loops=1)
+    >>> b = _make_artifact_key("C", bpm=100, transpose=0, skeleton=(2, 2), n_loops=1)
     >>> a != b
     True
     >>> c = _make_artifact_key("C", bpm=100, transpose=0, skeleton="x", n_loops=1, settings={"sr": 22050})
@@ -186,7 +186,9 @@ def _make_artifact_key(
     parts = [chords_hash, f"{bpm}bpm", skel_name, f"{n_loops}x"]
     extras = {k: v for k, v in (settings or {}).items() if v is not None}
     if not isinstance(skeleton, str):
-        extras["skeleton"] = skeleton
+        from .rhythmic_skeletons import resolve_skeleton
+
+        extras["skeleton"] = tuple(float(d) for d in resolve_skeleton(skeleton))
     if extras:  # repr of sorted items: stable for the plain values these hold
         digest = hashlib.sha256(repr(sorted(extras.items())).encode()).hexdigest()[:8]
         parts.append(f"s{digest}")

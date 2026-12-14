@@ -195,3 +195,20 @@ class TestNamedParsersOnStrings:
 
         with pytest.raises(ValueError, match="time_signature must be"):
             parse_plain_text("| C |", time_signature=np.array([3, 4]))
+
+    @pytest.mark.parametrize(
+        "parser", [None, "auto_detect", "plain_text", "chordpro", "musicgen_chord", "roman_numeral", "nashville"]
+    )
+    def test_numpy_signature_on_every_parser(self, parser):
+        with pytest.raises(ValueError, match="time_signature must be"):
+            chords_to_sequence("| C |", parser=parser, time_signature=np.array([3, 4]))
+
+    def test_auto_detect_keeps_title_and_key(self):
+        cs = chords_to_sequence("[Am]a [G]b", title="T", key="F")
+        assert (cs.title, cs.key) == ("T", "F")
+
+    def test_bad_bar_length_is_refused(self):
+        from accompy.chord_parsers import parse_plain_text
+
+        with pytest.raises(ValueError):
+            parse_plain_text("| C |", beats_per_bar=2.5, time_signature=None)
