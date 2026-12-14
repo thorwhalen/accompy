@@ -584,7 +584,9 @@ def render_chords(
         midi_gen=midi_gen,
         audio_renderer=audio_renderer,
         soundfont=str(soundfont) if soundfont is not None else None,
-        sr=None if sr == 44100 else sr,  # 44100 is the default: its keys stay as they were
+        sr=None
+        if sr == 44100
+        else sr,  # 44100 is the default: its keys stay as they were
     )
     midi_audio_key = _make_artifact_key(
         chords_repr,
