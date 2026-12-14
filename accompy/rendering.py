@@ -158,21 +158,40 @@ def _make_artifact_key(
     instruments: list[str] | None = None,
     suffix: str = ".wav",
     time_signature: tuple[int, int] | None = None,
+    settings: dict | None = None,
 ) -> str:
     """Generate a deterministic, human-readable artifact key.
 
     A ``time_signature`` other than 4/4 (or ``None``) is part of the key, so a chart
-    counted in 3/4 never reuses a 4/4 render; 4/4 keys are unchanged.
+    counted in 3/4 never reuses a 4/4 render; 4/4 keys are unchanged. A tuple
+    ``skeleton`` and the non-default ``settings`` (resolver, soundfont, sample rate...) are
+    hashed into the key too, so two different ones never share a render; with the
+    defaults the keys are unchanged.
 
     >>> k = _make_artifact_key("Dm7|G7|C^7", bpm=100, transpose=0, skeleton="whole_note", n_loops=5)
     >>> k.endswith(".wav")
     True
     >>> "100bpm" in k
     True
+    >>> a = _make_artifact_key("C", bpm=100, transpose=0, skeleton=(1.5, 1.5, 1), n_loops=1)
+    >>> b = _make_artifact_key("C", bpm=100, transpose=0, skeleton=(2, 2), n_loops=1)
+    >>> a != b
+    True
+    >>> c = _make_artifact_key("C", bpm=100, transpose=0, skeleton="x", n_loops=1, settings={"sr": 22050})
+    >>> c != _make_artifact_key("C", bpm=100, transpose=0, skeleton="x", n_loops=1)
+    True
     """
     chords_hash = hashlib.sha256(chords_repr.encode()).hexdigest()[:8]
     skel_name = skeleton if isinstance(skeleton, str) else "custom"
     parts = [chords_hash, f"{bpm}bpm", skel_name, f"{n_loops}x"]
+    extras = {k: v for k, v in (settings or {}).items() if v is not None}
+    if not isinstance(skeleton, str):
+        from .rhythmic_skeletons import resolve_skeleton
+
+        extras["skeleton"] = tuple(float(d) for d in resolve_skeleton(skeleton))
+    if extras:  # repr of sorted items: stable for the plain values these hold
+        digest = hashlib.sha256(repr(sorted(extras.items())).encode()).hexdigest()[:8]
+        parts.append(f"s{digest}")
     if time_signature is not None and tuple(time_signature) != (4, 4):
         parts.append("ts{}-{}".format(*time_signature))
     if transpose:
@@ -560,6 +579,13 @@ def render_chords(
         enhanced_audio_store = _default_store("enhanced_audio")
 
     # --- 6. MIDI audio rendering (with caching) ---
+    render_settings = dict(
+        resolver=resolver,
+        midi_gen=midi_gen,
+        audio_renderer=audio_renderer,
+        soundfont=str(soundfont) if soundfont is not None else None,
+        sr=None if sr == 44100 else sr,  # 44100 is the default: its keys stay as they were
+    )
     midi_audio_key = _make_artifact_key(
         chords_repr,
         bpm=bpm,
@@ -567,6 +593,7 @@ def render_chords(
         skeleton=rhythmic_skeleton,
         n_loops=effective_n_loops,
         time_signature=cs.time_signature,
+        settings=render_settings,
     )
 
     if midi_audio_key not in midi_audio_store:
@@ -622,6 +649,7 @@ def render_chords(
         instruments=instruments,
         suffix=".mp3",
         time_signature=cs.time_signature,
+        settings=render_settings,
     )
 
     if enhanced_key not in enhanced_audio_store:
