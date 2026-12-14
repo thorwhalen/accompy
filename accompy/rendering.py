@@ -1,5 +1,5 @@
 """
-High-quality chord rendering pipeline — from chord charts to AI-enhanced audio.
+High-quality chord rendering pipeline — from chord charts to audio, optionally AI-enhanced.
 
 Collapses the multi-step workflow of rendering MIDI audio and enhancing it via
 AI music generation (e.g. Suno) into a single ``render_chords()`` call.
@@ -11,12 +11,13 @@ Pipeline::
 Quick start::
 
     >>> from accompy.rendering import render_chords
-    >>> path = render_chords("| Dm7 | G7 | C^7 |", ai_enhance=False)  # doctest: +SKIP
+    >>> path = render_chords("| Dm7 | G7 | C^7 |")  # doctest: +SKIP
 
-With AI enhancement (requires ``arioso`` and Suno API key)::
+With AI enhancement (opt-in, a paid call; requires ``arioso`` and Suno API key)::
 
     >>> path = render_chords(  # doctest: +SKIP
     ...     "| Dm7 | G7 | C^7 |",
+    ...     ai_enhance=True,
     ...     genre="jazz",
     ...     instruments=["piano", "upright bass", "brushes"],
     ... )
@@ -26,7 +27,7 @@ Batch rendering::
     >>> paths = render_chords_batch([  # doctest: +SKIP
     ...     dict(chords="| Dm7 | G7 | C^7 |", genre="jazz"),
     ...     dict(chords="| Dm7 | G7 | C^7 |", genre="lofi chill hop"),
-    ... ], bpm=100)
+    ... ], bpm=100, ai_enhance=True)
 """
 
 from __future__ import annotations
@@ -436,7 +437,7 @@ def render_chords(
     n_loops: int | None = None,
     max_seconds: float | None = None,
     # AI enhancement
-    ai_enhance: Union[bool, Callable, None] = True,
+    ai_enhance: Union[bool, Callable, None] = False,
     suno_mode: str = "cover",
     prompt_template: str = "{genre} backing track with {instruments}",
     genre: str = "jazz",
@@ -484,8 +485,8 @@ def render_chords(
         max_seconds: Target maximum duration; computes loop count automatically.
             Defaults to 210 (3.5 min) when neither *n_loops* nor *max_seconds*
             is given.
-        ai_enhance: ``True`` for default Suno enhancement, ``False``/``None``
-            to skip, or a callable ``(audio_path, prompt, **kw) → bytes``.
+        ai_enhance: ``False``/``None`` (default) to skip; ``True`` for Suno enhancement (a paid
+            call, opt-in only); or a callable ``(audio_path, prompt, **kw) → bytes``.
         suno_mode: ``"cover"`` (default, re-generates in style) or ``"extend"``.
         prompt_template: Template with ``{genre}`` and ``{instruments}`` placeholders.
         genre: Genre/style tags for the AI prompt.
@@ -501,7 +502,8 @@ def render_chords(
         timeout: Max seconds to wait for AI completion.
         chords_to_midi_audio: Override for the MIDI audio rendering step.
             Callable: ``(ChordSequence, **kw) → AudioData``.
-        audio_to_enhanced_audio: Override for the AI enhancement step.
+        audio_to_enhanced_audio: Override for the AI enhancement step; giving one
+            counts as opting in to enhancement.
             Callable: ``(audio_path, prompt, **kw) → bytes``.
         midi_store: Optional store for MIDI files. ``None`` = don't persist MIDI.
         midi_audio_store: Store for rendered MIDI audio. ``None`` = default
@@ -605,7 +607,7 @@ def render_chords(
             midi_store[midi_key] = midi_data.to_bytes()
 
     # --- 7. AI enhancement (with caching) ---
-    if not ai_enhance:
+    if not ai_enhance and audio_to_enhanced_audio is None:
         return _get_audio_path(midi_audio_store, midi_audio_key)
 
     prompt = _build_prompt(prompt_template, genre, instruments)
