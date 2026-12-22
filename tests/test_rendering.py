@@ -569,6 +569,99 @@ class TestRenderChordsWithAI:
 # ---------------------------------------------------------------------------
 
 
+class TestCacheKeys:
+    """A custom step or a changed enhancement setting never reuses another's render."""
+
+    @staticmethod
+    def _render(stores, **kwargs):
+        midi, enhanced = stores
+        return render_chords(
+            "| C |", n_loops=1, midi_audio_store=midi, enhanced_audio_store=enhanced, **kwargs
+        )
+
+    def test_custom_renderers_and_enhancement_settings_get_their_own_keys(self, monkeypatch):
+        from functools import partial
+
+        monkeypatch.setattr(
+            "accompy.rendering._get_audio_path", lambda store, key: key
+        )
+
+        class Audio:
+            def to_wav_bytes(self):
+                return b"wav"
+
+        def first(cs, **kw):
+            return Audio()
+
+        def second(cs, **kw):
+            return Audio()
+
+        def enhance(path, prompt, **kw):
+            return b"mp3"
+
+        class Enhancer:
+            def __init__(self, voice):
+                self.voice = voice
+
+            def run(self, path, prompt, **kw):
+                return b"mp3"
+
+            __call__ = run
+
+        stores = ({}, {})
+        for renderer in (first, second):
+            self._render(stores, chords_to_midi_audio=renderer)
+        assert len(stores[0]) == 2
+
+        base = dict(chords_to_midi_audio=first, audio_to_enhanced_audio=enhance)
+        variants = [
+            {},
+            dict(model="V4_5"),
+            dict(suno_mode="extend"),
+            dict(prompt_template="{genre} only"),
+            dict(audio_weight=0.5),
+            dict(style_weight=0.9),
+            dict(weirdness=0.3),
+            dict(instrumental=False),
+            dict(audio_to_enhanced_audio=partial(enhance, extra=1)),
+            dict(audio_weight=None),
+            dict(audio_to_enhanced_audio=Enhancer("a").run),
+            dict(audio_to_enhanced_audio=Enhancer("b").run),
+            dict(audio_to_enhanced_audio=Enhancer("a")),
+            dict(audio_to_enhanced_audio=Enhancer("b")),
+        ]
+        for variant in variants:
+            self._render(stores, **{**base, **variant})
+        assert len(stores[1]) == len(variants)
+        # the waiting settings do not change the audio, so they reuse it
+        self._render(stores, timeout=5.0, poll_interval=1.0, **base)
+        assert len(stores[1]) == len(variants)
+
+    def test_default_enhanced_key_is_unchanged(self, monkeypatch):
+        monkeypatch.setattr("accompy.rendering._get_audio_path", lambda store, key: key)
+        monkeypatch.setattr("accompy.rendering._suno_enhance", lambda *a, **k: b"mp3")
+
+        class Audio:
+            def to_wav_bytes(self):
+                return b"wav"
+
+        monkeypatch.setattr("accompy.pipeline.chords_to_audio", lambda *a, **k: Audio())
+        stores = ({}, {})
+        self._render(stores, ai_enhance=True)
+        expected = _make_artifact_key(
+            "C",
+            bpm=100,
+            transpose=0,
+            skeleton="whole_note",
+            n_loops=1,
+            genre="jazz",
+            instruments=["piano", "bass", "drums"],
+            suffix=".mp3",
+            time_signature=(4, 4),
+        )
+        assert list(stores[1]) == [expected]
+
+
 class TestRenderChordsBatch:
     def test_basic(self):
         with tempfile.TemporaryDirectory() as d:
@@ -687,8 +780,12 @@ class TestArtifactKeySettings:
         for changed in (dict(resolver="music21"), dict(soundfont="a.sf2"), dict(sr=22050)):
             assert self._key(settings=changed) != plain
 
-    def test_default_render_key_is_unchanged(self):
+    def test_default_render_key_is_unchanged(self, monkeypatch):
         """The key `render_chords` builds with default settings is the one earlier versions built."""
+        monkeypatch.setattr(
+            "accompy.pipeline.chords_to_audio",
+            lambda cs, *, tempo=None, **kw: _fake_chords_to_midi_audio(cs, bpm=tempo),
+        )
         store = {}
         render_chords(
             "| C | Am |",
@@ -696,6 +793,5 @@ class TestArtifactKeySettings:
             n_loops=1,
             midi_audio_store=store,
             enhanced_audio_store={},
-            chords_to_midi_audio=_fake_chords_to_midi_audio,
         )
         assert list(store) == ["78390a01_100bpm_whole_note_1x.wav"]  # same on main before this change
