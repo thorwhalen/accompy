@@ -599,6 +599,15 @@ class TestCacheKeys:
         def enhance(path, prompt, **kw):
             return b"mp3"
 
+        class Enhancer:
+            def __init__(self, voice):
+                self.voice = voice
+
+            def run(self, path, prompt, **kw):
+                return b"mp3"
+
+            __call__ = run
+
         stores = ({}, {})
         for renderer in (first, second):
             self._render(stores, chords_to_midi_audio=renderer)
@@ -615,6 +624,11 @@ class TestCacheKeys:
             dict(weirdness=0.3),
             dict(instrumental=False),
             dict(audio_to_enhanced_audio=partial(enhance, extra=1)),
+            dict(audio_weight=None),
+            dict(audio_to_enhanced_audio=Enhancer("a").run),
+            dict(audio_to_enhanced_audio=Enhancer("b").run),
+            dict(audio_to_enhanced_audio=Enhancer("a")),
+            dict(audio_to_enhanced_audio=Enhancer("b")),
         ]
         for variant in variants:
             self._render(stores, **{**base, **variant})

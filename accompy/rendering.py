@@ -162,6 +162,11 @@ def _stable(value):
     return str(value) if isinstance(value, Path) else type(value).__qualname__
 
 
+def _instance_state(obj):
+    """An object's attributes, stably (``None`` when it keeps none)."""
+    return _stable(getattr(obj, "__dict__", None))
+
+
 def _callable_id(fn: Callable | None):
     """A name for a custom step, stable across processes, for the cache keys.
 
@@ -180,8 +185,12 @@ def _callable_id(fn: Callable | None):
         return None
     if isinstance(fn, partial):
         return (_callable_id(fn.func), _stable(fn.args), _stable(fn.keywords))
+    if inspect.ismethod(fn):  # a bound method: its object's settings count
+        return (_callable_id(fn.__func__), _instance_state(fn.__self__))
     named = fn if hasattr(fn, "__qualname__") else type(fn)
     name = f"{named.__module__}.{named.__qualname__}"
+    if not hasattr(fn, "__qualname__"):  # a callable instance
+        return (name, _instance_state(fn))
     code = getattr(fn, "__code__", None)
     if code is not None and "<lambda>" in name:
         name += f":{code.co_firstlineno}"
@@ -191,10 +200,11 @@ def _callable_id(fn: Callable | None):
 def _non_default_enhancement(**settings) -> dict:
     """The enhancement settings that differ from ``render_chords``'s defaults."""
     defaults = inspect.signature(render_chords).parameters
-    return {
-        k: v
+    return {  # an explicit None is a setting too: keep it apart from "not set"
+        k: "None" if v is None else v
         for k, v in settings.items()
-        if k not in defaults or v != defaults[k].default
+        if (k not in defaults and v is not None)
+        or (k in defaults and v != defaults[k].default)
     }
 
 
