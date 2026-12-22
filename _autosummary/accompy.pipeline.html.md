@@ -33,7 +33,7 @@ Usage:
 | [`rhythm_to_audio`](#accompy.pipeline.rhythm_to_audio)(chords, \*[, skeleton, ...])    | Convert chords to audio using a rhythmic skeleton for restrike timing. |
 | [`rhythm_to_midi`](#accompy.pipeline.rhythm_to_midi)(chords, \*[, skeleton, ...])     | Convert chords to MIDI using a rhythmic skeleton for restrike timing.  |
 
-### accompy.pipeline.chords_to_audio(chords, , resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
+### accompy.pipeline.chords_to_audio(chords, `*`, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
 
 Convert chord string to audio.
 
@@ -58,7 +58,7 @@ This is the complete pipeline: parse -> resolve -> MIDI -> audio.
 >>> audio.write("output.wav")
 ```
 
-### accompy.pipeline.chords_to_midi(chords, , resolver=None, midi_gen=None, tempo=120, output_path=None)
+### accompy.pipeline.chords_to_midi(chords, `*`, resolver=None, midi_gen=None, tempo=120, output_path=None)
 
 Convert chord string to MIDI data.
 
@@ -79,7 +79,7 @@ Convert chord string to MIDI data.
 b'MThd'
 ```
 
-### accompy.pipeline.chords_to_notes(chords, , resolver=None, tempo=120)
+### accompy.pipeline.chords_to_notes(chords, `*`, resolver=None, tempo=120)
 
 Convert chord string or ChordSequence to resolved MIDI notes.
 
@@ -100,7 +100,7 @@ Convert chord string or ChordSequence to resolved MIDI notes.
 True
 ```
 
-### accompy.pipeline.chords_to_sequence(chords, , parser=None, tempo=120, title='', key='C', time_signature=(4, 4))
+### accompy.pipeline.chords_to_sequence(chords, `*`, parser=None, tempo=120, title='', key='C', time_signature=(4, 4))
 
 Parse a chord string into a ChordSequence.
 
@@ -124,7 +124,7 @@ Parse a chord string into a ChordSequence.
 140
 ```
 
-### accompy.pipeline.file_to_audio(filepath, , output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=None, sr=44100)
+### accompy.pipeline.file_to_audio(filepath, `*`, output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=None, sr=44100)
 
 Convert an iReal Pro HTML/URL file to audio.
 
@@ -160,7 +160,7 @@ Example:
 >>> file_to_audio("/path/to/song.html", transpose=5)
 ```
 
-### accompy.pipeline.file_to_midi(filepath, , output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, tempo=None)
+### accompy.pipeline.file_to_midi(filepath, `*`, output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, tempo=None)
 
 Convert an iReal Pro HTML/URL file to MIDI.
 
@@ -196,7 +196,7 @@ True
 True
 ```
 
-### accompy.pipeline.midi_to_audio(midi_data, , audio_renderer=None, soundfont=None, sr=44100, output_path=None)
+### accompy.pipeline.midi_to_audio(midi_data, `*`, audio_renderer=None, soundfont=None, sr=44100, output_path=None)
 
 Convert MidiData to audio.
 
@@ -215,7 +215,7 @@ Convert MidiData to audio.
 >>> audio = midi_to_audio(some_midi_data)
 ```
 
-### accompy.pipeline.rhythm_to_audio(chords, , skeleton='whole_note', resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
+### accompy.pipeline.rhythm_to_audio(chords, `*`, skeleton='whole_note', resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
 
 Convert chords to audio using a rhythmic skeleton for restrike timing.
 
@@ -242,7 +242,7 @@ Same as [`rhythm_to_midi()`](#accompy.pipeline.rhythm_to_midi) but renders all t
 >>> audio = rhythm_to_audio("| C | Am |", skeleton="half_notes")
 ```
 
-### accompy.pipeline.rhythm_to_midi(chords, , skeleton='whole_note', resolver=None, midi_gen=None, tempo=120, output_path=None)
+### accompy.pipeline.rhythm_to_midi(chords, `*`, skeleton='whole_note', resolver=None, midi_gen=None, tempo=120, output_path=None)
 
 Convert chords to MIDI using a rhythmic skeleton for restrike timing.
 

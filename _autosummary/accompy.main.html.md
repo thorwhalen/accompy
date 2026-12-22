@@ -30,7 +30,7 @@ Check which dependencies are available.
 True
 ```
 
-### accompy.main.generate_accompaniment(chords, , style='swing', tempo=120, repeats=1, output_path=None, output_format=None, config=None, use_mma=True, backend=None, autoplay=False)
+### accompy.main.generate_accompaniment(chords, `*`, style='swing', tempo=120, repeats=1, output_path=None, output_format=None, config=None, use_mma=True, backend=None, autoplay=False)
 
 Generate an accompaniment audio file from a chord progression.
 

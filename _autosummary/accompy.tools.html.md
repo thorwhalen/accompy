@@ -52,14 +52,14 @@ Callable that renders a `Score` to a WAV file.
 Any function matching this signature can be used as a `score_to_wav`
 engine in [`generate_wav()`](#accompy.tools.generate_wav) and [`generate_variations()`](#accompy.tools.generate_variations).
 
-### accompy.tools.generate_mma_wav(score, output_path, , groove='Swing', tempo=120, repeats=1)
+### accompy.tools.generate_mma_wav(score, output_path, `*`, groove='Swing', tempo=120, repeats=1)
 
 Alias for [`mma_score_to_wav()`](#accompy.tools.mma_score_to_wav).  Kept for backward compatibility.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### accompy.tools.generate_variations(score, output_dir, , keys=('C',), tempos=(120,), grooves=('Swing',), repeats=1, filename_template='{title}_{key}_{tempo}bpm_{groove}.wav', score_to_wav=None)
+### accompy.tools.generate_variations(score, output_dir, `*`, keys=('C',), tempos=(120,), grooves=('Swing',), repeats=1, filename_template='{title}_{key}_{tempo}bpm_{groove}.wav', score_to_wav=None)
 
 Batch-generate WAV files for many key / tempo / groove combinations.
 
@@ -106,7 +106,7 @@ Example:
 ... )
 ```
 
-### accompy.tools.generate_wav(score, output_path, , groove='Swing', tempo=120, repeats=1, score_to_wav=None)
+### accompy.tools.generate_wav(score, output_path, `*`, groove='Swing', tempo=120, repeats=1, score_to_wav=None)
 
 Generate a WAV file from a Score using a pluggable engine.
 
@@ -140,7 +140,7 @@ PosixPath('/tmp/test.wav')
 >>> generate_wav(score, "/tmp/test.wav", score_to_wav=engine, tempo=140)
 ```
 
-### accompy.tools.make_converter_engine(, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.tools.make_converter_engine(`*`, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Create a [`ScoreToWav`](#accompy.tools.ScoreToWav) engine from accompy’s converter pipeline.
 
@@ -166,7 +166,7 @@ Example:
 >>> generate_wav(score, "/tmp/out.wav", score_to_wav=engine, tempo=120)
 ```
 
-### accompy.tools.mma_score_to_wav(score, output_path, , groove='Swing', tempo=120, repeats=1)
+### accompy.tools.mma_score_to_wav(score, output_path, `*`, groove='Swing', tempo=120, repeats=1)
 
 Render a Score to WAV using MMA (Musical MIDI Accompaniment).
 

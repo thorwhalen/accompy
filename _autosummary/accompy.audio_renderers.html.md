@@ -21,7 +21,7 @@ Also provides end-to-end shortcuts: ChordSequence -> AudioData.
 | [`midi_to_audio_pretty_midi`](#accompy.audio_renderers.midi_to_audio_pretty_midi)(md, \*[, soundfont, sr])  | Render MIDI to audio using pretty_midi's built-in FluidSynth binding. |
 | [`midi_to_audio_tonal`](#accompy.audio_renderers.midi_to_audio_tonal)(md, \*[, soundfont, sr])        | Render MIDI to audio using tonal.converters.midi_to_wav.              |
 
-### accompy.audio_renderers.chordseq_to_audio_musicgen(cs, , prompt='smooth jazz trio', duration=None, sr=32000)
+### accompy.audio_renderers.chordseq_to_audio_musicgen(cs, `*`, prompt='smooth jazz trio', duration=None, sr=32000)
 
 Generate audio directly from chords using MusicGen-Chord.
 
@@ -43,7 +43,7 @@ Requires: `pip install audiocraft` (or `pip install accompy[ai]`)
 >>> audio = chordseq_to_audio_musicgen(cs, prompt="jazz piano trio")
 ```
 
-### accompy.audio_renderers.midi_to_audio_dawdreamer(md, , vst_path=None, sr=44100, duration=None, buffer_size=512)
+### accompy.audio_renderers.midi_to_audio_dawdreamer(md, `*`, vst_path=None, sr=44100, duration=None, buffer_size=512)
 
 Render MIDI to audio using DawDreamer with a VST plugin.
 
@@ -67,7 +67,7 @@ Requires: `pip install dawdreamer` (or `pip install accompy[vst]`)
 >>> # audio = midi_to_audio_dawdreamer(md, vst_path="/path/to/plugin.vst3")
 ```
 
-### accompy.audio_renderers.midi_to_audio_fluidsynth(md, , soundfont=None, sr=44100)
+### accompy.audio_renderers.midi_to_audio_fluidsynth(md, `*`, soundfont=None, sr=44100)
 
 Render MIDI to audio using FluidSynth CLI directly.
 
@@ -87,7 +87,7 @@ Requires:
 * **Return type:**
   [`AudioData`](accompy.converters.html.md#accompy.converters.AudioData)
 
-### accompy.audio_renderers.midi_to_audio_pretty_midi(md, , soundfont=None, sr=44100)
+### accompy.audio_renderers.midi_to_audio_pretty_midi(md, `*`, soundfont=None, sr=44100)
 
 Render MIDI to audio using pretty_midi’s built-in FluidSynth binding.
 
@@ -102,7 +102,7 @@ Simpler setup than midi2audio but requires the FluidSynth C library.
 * **Return type:**
   [`AudioData`](accompy.converters.html.md#accompy.converters.AudioData)
 
-### accompy.audio_renderers.midi_to_audio_tonal(md, , soundfont=None, sr=44100)
+### accompy.audio_renderers.midi_to_audio_tonal(md, `*`, soundfont=None, sr=44100)
 
 Render MIDI to audio using tonal.converters.midi_to_wav.
 

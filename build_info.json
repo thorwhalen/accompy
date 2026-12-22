@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-14T15:26:50Z",
+  "built_at": "2026-12-22T00:34:18Z",
   "package": {
     "name": "accompy",
-    "version": "0.3.30",
+    "version": "0.3.31",
     "display_name": "accompy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "a9b26011ad051997b021b58b502ee575ea15d726",
-    "short_commit": "a9b2601",
+    "commit": "1d9a142e59395bf2bab819b2ce2a4ec1b331ba67",
+    "short_commit": "1d9a142",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/accompy",
-    "commit_url": "https://github.com/thorwhalen/accompy/commit/a9b26011ad051997b021b58b502ee575ea15d726",
+    "commit_url": "https://github.com/thorwhalen/accompy/commit/1d9a142e59395bf2bab819b2ce2a4ec1b331ba67",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/accompy",
-    "sha": "a9b26011ad051997b021b58b502ee575ea15d726",
+    "sha": "1d9a142e59395bf2bab819b2ce2a4ec1b331ba67",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "49321298883",
-    "run_url": "https://github.com/thorwhalen/accompy/actions/runs/49321298883",
+    "run_id": "50935900303",
+    "run_url": "https://github.com/thorwhalen/accompy/actions/runs/50935900303",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.3.30",
-    "relation": "same",
+    "latest": "0.3.32",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/accompy && cd accompy\ngit checkout a9b26011ad051997b021b58b502ee575ea15d726\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/accompy && cd accompy\ngit checkout 1d9a142e59395bf2bab819b2ce2a4ec1b331ba67\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.3.31) is behind the latest release on PyPI (0.3.32): `pip install accompy` gives newer code than these docs describe."
+    ]
   }
 }

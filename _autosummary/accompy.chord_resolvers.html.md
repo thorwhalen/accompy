@@ -54,7 +54,7 @@ Convert ChordSequence to NoteSequence using tonal.
 * **Return type:**
   [`NoteSequence`](accompy.converters.html.md#accompy.converters.NoteSequence)
 
-### accompy.chord_resolvers.resolve_with_mingus(symbol, , root_octave=3)
+### accompy.chord_resolvers.resolve_with_mingus(symbol, `*`, root_octave=3)
 
 Resolve a chord symbol to MIDI notes using mingus.
 
@@ -66,7 +66,7 @@ Resolve a chord symbol to MIDI notes using mingus.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.chord_resolvers.resolve_with_music21(symbol, , root_octave=3)
+### accompy.chord_resolvers.resolve_with_music21(symbol, `*`, root_octave=3)
 
 Resolve a chord symbol to MIDI notes using music21.
 
@@ -80,7 +80,7 @@ Handles the widest range of chord types including altered chords.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.chord_resolvers.resolve_with_pychord(symbol, , root_octave=3)
+### accompy.chord_resolvers.resolve_with_pychord(symbol, `*`, root_octave=3)
 
 Resolve a chord symbol to MIDI notes using pychord.
 
@@ -94,7 +94,7 @@ Resolve a chord symbol to MIDI notes using pychord.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.chord_resolvers.resolve_with_tonal(symbol, , transpose=-12)
+### accompy.chord_resolvers.resolve_with_tonal(symbol, `*`, transpose=-12)
 
 Resolve a chord symbol to MIDI notes using the tonal package.
 

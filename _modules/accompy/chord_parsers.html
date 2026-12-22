@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56e9068c"></script>
+    <script src="../../_static/documentation_options.js?v=f2918295"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.30" />
+  <meta name="docsearch:version" content="0.3.31" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -772,7 +772,9 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_time_signature</span><span class="p">(</span>
+    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""``(signature, beats_per_bar)`` for a parser's ``time_signature`` and ``beats_per_bar``.</span>
 
 <span class="sd">    A given signature (``(3, 4)``, ``"3/4"``) is checked and sets the bar. ``None`` or an empty</span>
@@ -831,7 +833,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    4</span>
 <span class="sd">    """</span>
     <span class="n">sheet</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">)</span>
+    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span>
+        <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span>
+    <span class="p">)</span>
     <span class="n">chords</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="k">if</span> <span class="s2">"|"</span> <span class="ow">in</span> <span class="n">sheet</span><span class="p">:</span>
@@ -1020,7 +1024,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; cs.durations, cs.time_signature</span>
 <span class="sd">    ([3.0, 3.0], (3, 4))</span>
 <span class="sd">    """</span>
-    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">)</span>
+    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span>
+        <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span>
+    <span class="p">)</span>
     <span class="n">sheet</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span>
     <span class="n">sections</span> <span class="o">=</span> <span class="n">_chordpro_sections</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span>
     <span class="n">symbols</span> <span class="o">=</span> <span class="p">[</span><span class="n">sym</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">chords</span> <span class="ow">in</span> <span class="n">sections</span> <span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">]</span>
@@ -1087,7 +1093,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; len(cs)</span>
 <span class="sd">    3</span>
 <span class="sd">    """</span>
-    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">)</span>
+    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span>
+        <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span>
+    <span class="p">)</span>
     <span class="n">sheet</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="n">bars</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
     <span class="n">chords</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1246,7 +1254,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ['Gm7', 'C7', 'Fmaj7']</span>
 <span class="sd">    """</span>
     <span class="n">sheet</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">)</span>
+    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span>
+        <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span>
+    <span class="p">)</span>
 
     <span class="c1"># Check for flat keys to use flat note names</span>
     <span class="n">use_flats</span> <span class="o">=</span> <span class="s2">"b"</span> <span class="ow">in</span> <span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="ow">or</span> <span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="s2">"F"</span>
@@ -1367,7 +1377,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ['Cm7', 'F7', 'Bbmaj7']</span>
 <span class="sd">    """</span>
     <span class="n">sheet</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">)</span>
+    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span>
+        <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span>
+    <span class="p">)</span>
     <span class="n">use_flats</span> <span class="o">=</span> <span class="s2">"b"</span> <span class="ow">in</span> <span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="ow">or</span> <span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="s2">"F"</span>
     <span class="n">chords</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -1451,7 +1463,9 @@ window.runMermaid = runMermaid;</script>
             <span class="n">sheet</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="o">=</span><span class="n">beats_per_bar</span>
         <span class="p">)</span>  <span class="c1"># None: the tune's meter</span>
     <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_DEFAULT_BEATS_PER_BAR</span> <span class="k">if</span> <span class="n">beats_per_bar</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">beats_per_bar</span>
-    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span><span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">)</span>
+    <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span>
+        <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span>
+    <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[[A-G]"</span><span class="p">,</span> <span class="n">sheet</span><span class="p">)</span> <span class="ow">and</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\][^|[\]]+\["</span><span class="p">,</span> <span class="n">sheet</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">parse_chordpro</span><span class="p">(</span>

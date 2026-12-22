@@ -36,7 +36,7 @@ Check if this backend’s dependencies are installed.
 * **Returns:**
   True if the backend can be used
 
-#### render_to_bytes(midi_path, , sample_rate=44100)
+#### render_to_bytes(midi_path, `*`, sample_rate=44100)
 
 Render a MIDI file to PCM bytes (for streaming).
 
@@ -52,7 +52,7 @@ Render a MIDI file to PCM bytes (for streaming).
 Default implementation not provided - subclasses should override
 for streaming support.
 
-#### *abstractmethod* render_to_file(midi_path, output_path, , sample_rate=44100)
+#### *abstractmethod* render_to_file(midi_path, output_path, `*`, sample_rate=44100)
 
 Render a MIDI file to an audio file.
 

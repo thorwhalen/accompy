@@ -39,7 +39,7 @@ Check if FluidSynth is available.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### render_to_file(midi_path, output_path, , sample_rate=44100)
+#### render_to_file(midi_path, output_path, `*`, sample_rate=44100)
 
 Render MIDI file to audio using FluidSynth.
 

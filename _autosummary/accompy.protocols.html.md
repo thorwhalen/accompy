@@ -83,7 +83,7 @@ Generates MIDI events from score and patterns.
 This protocol enables alternative MIDI generation strategies
 (e.g., more sophisticated voicings, real-time adaptation).
 
-#### generate(score, config, , chord_resolver, pattern_source)
+#### generate(score, config, `*`, chord_resolver, pattern_source)
 
 Generate MIDI events from a score.
 
@@ -151,7 +151,7 @@ Check if this backend’s dependencies are installed.
 * **Returns:**
   True if the backend can be used
 
-#### render_to_bytes(midi_path, , sample_rate=44100)
+#### render_to_bytes(midi_path, `*`, sample_rate=44100)
 
 Render a MIDI file to PCM bytes (for streaming).
 
@@ -163,7 +163,7 @@ Render a MIDI file to PCM bytes (for streaming).
 * **Returns:**
   Raw PCM audio bytes
 
-#### render_to_file(midi_path, output_path, , sample_rate=44100)
+#### render_to_file(midi_path, output_path, `*`, sample_rate=44100)
 
 Render a MIDI file to audio.
 

@@ -420,7 +420,7 @@ List all registered (source, target) type name pairs.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-#### register(source_type, target_type, func, , name='', is_default=False)
+#### register(source_type, target_type, func, `*`, name='', is_default=False)
 
 Register a converter function.
 
@@ -651,7 +651,7 @@ Get patterns for a style.
 * **Returns:**
   Dict with ‘drums’, ‘bass’, ‘comp’ keys containing pattern lists
 
-### *class* accompy.RealtimeAccompaniment(config=None, , on_event=None)
+### *class* accompy.RealtimeAccompaniment(config=None, `*`, on_event=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -770,7 +770,7 @@ Example::
 * **Return type:**
   [`Score`](accompy.base.html.md#accompy.base.Score)
 
-#### *classmethod* from_string(chord_string, , title='Untitled', key='C', time_signature=(4, 4))
+#### *classmethod* from_string(chord_string, `*`, title='Untitled', key='C', time_signature=(4, 4))
 
 Parse a chord string into a Score.
 
@@ -809,7 +809,7 @@ Supports formats:
 * **Return type:**
   [`Score`](accompy.base.html.md#accompy.base.Score)
 
-#### to_chord_sequence(, tempo=120)
+#### to_chord_sequence(`*`, tempo=120)
 
 Convert Score to a ChordSequence (from the converter pipeline).
 
@@ -851,7 +851,7 @@ Check if this backend’s dependencies are installed.
 * **Returns:**
   True if the backend can be used
 
-#### render_to_bytes(midi_path, , sample_rate=44100)
+#### render_to_bytes(midi_path, `*`, sample_rate=44100)
 
 Render a MIDI file to PCM bytes (for streaming).
 
@@ -863,7 +863,7 @@ Render a MIDI file to PCM bytes (for streaming).
 * **Returns:**
   Raw PCM audio bytes
 
-#### render_to_file(midi_path, output_path, , sample_rate=44100)
+#### render_to_file(midi_path, output_path, `*`, sample_rate=44100)
 
 Render a MIDI file to audio.
 
@@ -935,7 +935,7 @@ Check which dependencies are available.
 True
 ```
 
-### accompy.chord_beats(chords, , bpm=100, time_signature=None, rhythmic_skeleton=None)
+### accompy.chord_beats(chords, `*`, bpm=100, time_signature=None, rhythmic_skeleton=None)
 
 The beats of one pass of `chords`: what [`render_chords()`](#accompy.render_chords) loops.
 
@@ -958,7 +958,7 @@ is accepted so the same keyword arguments can be passed to both functions.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### accompy.chord_events(chord_notes, , style='swing', start_beat=0, duration=4, beats_per_bar=4, instruments=None, volumes=None, pattern_source=None)
+### accompy.chord_events(chord_notes, `*`, style='swing', start_beat=0, duration=4, beats_per_bar=4, instruments=None, volumes=None, pattern_source=None)
 
 The drum, bass and piano events `style` plays over one chord.
 
@@ -998,7 +998,7 @@ This is the main entry point for chord resolution in accompy.
 True
 ```
 
-### accompy.chords_to_audio(chords, , resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
+### accompy.chords_to_audio(chords, `*`, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
 
 Convert chord string to audio.
 
@@ -1023,7 +1023,7 @@ This is the complete pipeline: parse -> resolve -> MIDI -> audio.
 >>> audio.write("output.wav")
 ```
 
-### accompy.chords_to_midi(chords, , resolver=None, midi_gen=None, tempo=120, output_path=None)
+### accompy.chords_to_midi(chords, `*`, resolver=None, midi_gen=None, tempo=120, output_path=None)
 
 Convert chord string to MIDI data.
 
@@ -1044,7 +1044,7 @@ Convert chord string to MIDI data.
 b'MThd'
 ```
 
-### accompy.chords_to_notes(chords, , resolver=None, tempo=120)
+### accompy.chords_to_notes(chords, `*`, resolver=None, tempo=120)
 
 Convert chord string or ChordSequence to resolved MIDI notes.
 
@@ -1065,7 +1065,7 @@ Convert chord string or ChordSequence to resolved MIDI notes.
 True
 ```
 
-### accompy.chords_to_sequence(chords, , parser=None, tempo=120, title='', key='C', time_signature=(4, 4))
+### accompy.chords_to_sequence(chords, `*`, parser=None, tempo=120, title='', key='C', time_signature=(4, 4))
 
 Parse a chord string into a ChordSequence.
 
@@ -1103,7 +1103,7 @@ A chord with no notes is voiced as a C major triad.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.convert(source, target_type, , via=None)
+### accompy.convert(source, target_type, `*`, via=None)
 
 Convert source to target_type using the registered converter.
 
@@ -1141,7 +1141,7 @@ for issue, desc, solution in diagnose_issues():
     print(f"Solution: {solution}")
 ```
 
-### accompy.ensure_score(chords, , title='Untitled', key='C', time_signature=(4, 4))
+### accompy.ensure_score(chords, `*`, title='Untitled', key='C', time_signature=(4, 4))
 
 Coerce common chord-progression formats into a `Score`.
 
@@ -1171,7 +1171,7 @@ Supported inputs:
 * **Return type:**
   [`Score`](accompy.base.html.md#accompy.base.Score)
 
-### accompy.file_to_audio(filepath, , output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=None, sr=44100)
+### accompy.file_to_audio(filepath, `*`, output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=None, sr=44100)
 
 Convert an iReal Pro HTML/URL file to audio.
 
@@ -1207,7 +1207,7 @@ Example:
 >>> file_to_audio("/path/to/song.html", transpose=5)
 ```
 
-### accompy.file_to_midi(filepath, , output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, tempo=None)
+### accompy.file_to_midi(filepath, `*`, output_path=None, n_repeats=1, transpose=0, resolver=None, midi_gen=None, tempo=None)
 
 Convert an iReal Pro HTML/URL file to MIDI.
 
@@ -1226,7 +1226,7 @@ Same as file_to_audio but outputs MIDI instead.
 * **Returns:**
   MidiData
 
-### accompy.generate_accompaniment(chords, , style='swing', tempo=120, repeats=1, output_path=None, output_format=None, config=None, use_mma=True, backend=None, autoplay=False)
+### accompy.generate_accompaniment(chords, `*`, style='swing', tempo=120, repeats=1, output_path=None, output_format=None, config=None, use_mma=True, backend=None, autoplay=False)
 
 Generate an accompaniment audio file from a chord progression.
 
@@ -1261,7 +1261,7 @@ with bass, drums, and piano from chord progressions.
 Requires FluidSynth and a SoundFont for audio rendering.
 For MIDI-only output, use output_format=”midi”.
 
-### accompy.generate_events(chords, , style='swing', repeats=1, time_signature=None, instruments=None, volumes=None, pattern_source=None, chord_resolver=None)
+### accompy.generate_events(chords, `*`, style='swing', repeats=1, time_signature=None, instruments=None, volumes=None, pattern_source=None, chord_resolver=None)
 
 The note events the builtin backend plays for `chords`, without writing a file.
 
@@ -1283,7 +1283,7 @@ True
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MidiEvent`](accompy.base.html.md#accompy.base.MidiEvent)]
 
-### accompy.generate_mma_wav(score, output_path, , groove='Swing', tempo=120, repeats=1)
+### accompy.generate_mma_wav(score, output_path, `*`, groove='Swing', tempo=120, repeats=1)
 
 Render a Score to WAV using MMA (Musical MIDI Accompaniment).
 
@@ -1303,7 +1303,7 @@ Run `mma -Dg` to list available grooves.
 * **Raises:**
   [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – If MMA is not installed or the groove is invalid.
 
-### accompy.generate_variations(score, output_dir, , keys=('C',), tempos=(120,), grooves=('Swing',), repeats=1, filename_template='{title}_{key}_{tempo}bpm_{groove}.wav', score_to_wav=None)
+### accompy.generate_variations(score, output_dir, `*`, keys=('C',), tempos=(120,), grooves=('Swing',), repeats=1, filename_template='{title}_{key}_{tempo}bpm_{groove}.wav', score_to_wav=None)
 
 Batch-generate WAV files for many key / tempo / groove combinations.
 
@@ -1350,7 +1350,7 @@ Example:
 ... )
 ```
 
-### accompy.generate_wav(score, output_path, , groove='Swing', tempo=120, repeats=1, score_to_wav=None)
+### accompy.generate_wav(score, output_path, `*`, groove='Swing', tempo=120, repeats=1, score_to_wav=None)
 
 Generate a WAV file from a Score using a pluggable engine.
 
@@ -1384,7 +1384,7 @@ PosixPath('/tmp/test.wav')
 >>> generate_wav(score, "/tmp/test.wav", score_to_wav=engine, tempo=140)
 ```
 
-### accompy.get_app_folder(, folder_kind='data')
+### accompy.get_app_folder(`*`, folder_kind='data')
 
 Return the app directory for *folder_kind*, creating it if needed.
 
@@ -1482,7 +1482,7 @@ True
 True
 ```
 
-### accompy.list_skeletons(, beats_per_measure=None, style=None)
+### accompy.list_skeletons(`*`, beats_per_measure=None, style=None)
 
 List available skeleton keys, optionally filtered.
 
@@ -1522,7 +1522,7 @@ Read a resource file as text.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### accompy.make_converter_engine(, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.make_converter_engine(`*`, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Create a [`ScoreToWav`](#accompy.ScoreToWav) engine from accompy’s converter pipeline.
 
@@ -1548,7 +1548,7 @@ Example:
 >>> generate_wav(score, "/tmp/out.wav", score_to_wav=engine, tempo=120)
 ```
 
-### accompy.midi_to_audio(midi_data, , audio_renderer=None, soundfont=None, sr=44100, output_path=None)
+### accompy.midi_to_audio(midi_data, `*`, audio_renderer=None, soundfont=None, sr=44100, output_path=None)
 
 Convert MidiData to audio.
 
@@ -1567,7 +1567,7 @@ Convert MidiData to audio.
 >>> audio = midi_to_audio(some_midi_data)
 ```
 
-### accompy.mma_score_to_wav(score, output_path, , groove='Swing', tempo=120, repeats=1)
+### accompy.mma_score_to_wav(score, output_path, `*`, groove='Swing', tempo=120, repeats=1)
 
 Render a Score to WAV using MMA (Musical MIDI Accompaniment).
 
@@ -1660,7 +1660,7 @@ Print a comprehensive diagnostic report.
 
 Print installation instructions for missing dependencies.
 
-### accompy.register_skeleton(key, pattern, , name='', beats_per_measure=None, styles=None)
+### accompy.register_skeleton(key, pattern, `*`, name='', beats_per_measure=None, styles=None)
 
 Register a custom rhythmic skeleton.
 
@@ -1700,7 +1700,7 @@ Register a custom style with the global registry.
 >>> register_style('my_funk', [my_drum_pattern], [my_bass_pattern], [])
 ```
 
-### accompy.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=False, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.render_chords(chords, `*`, rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=False, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 
@@ -1784,7 +1784,7 @@ Example:
 >>> paths = render_chords_batch(configs, ai_enhance=False)
 ```
 
-### accompy.resolve_pitch_offset(, root_pc, chord_pcs, target_offset)
+### accompy.resolve_pitch_offset(`*`, root_pc, chord_pcs, target_offset)
 
 Resolve a pitch offset against a chord.
 
@@ -1830,7 +1830,7 @@ Accepts:
 (3, 1)
 ```
 
-### accompy.rhythm_to_audio(chords, , skeleton='whole_note', resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
+### accompy.rhythm_to_audio(chords, `*`, skeleton='whole_note', resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, tempo=120, sr=44100, output_path=None)
 
 Convert chords to audio using a rhythmic skeleton for restrike timing.
 
@@ -1857,7 +1857,7 @@ Same as [`rhythm_to_midi()`](#accompy.rhythm_to_midi) but renders all the way to
 >>> audio = rhythm_to_audio("| C | Am |", skeleton="half_notes")
 ```
 
-### accompy.rhythm_to_midi(chords, , skeleton='whole_note', resolver=None, midi_gen=None, tempo=120, output_path=None)
+### accompy.rhythm_to_midi(chords, `*`, skeleton='whole_note', resolver=None, midi_gen=None, tempo=120, output_path=None)
 
 Convert chords to MIDI using a rhythmic skeleton for restrike timing.
 
@@ -1944,7 +1944,7 @@ if setup_soundfont():
     print("SoundFont configured successfully!")
 ```
 
-### accompy.song_to_chord_sequence(song, , bars_per_line=None, beats_per_chord=None, beats_per_bar=4, tempo=120)
+### accompy.song_to_chord_sequence(song, `*`, bars_per_line=None, beats_per_chord=None, beats_per_bar=4, tempo=120)
 
 Convert a songleaf-shaped `song` to a [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence).
 
@@ -1963,7 +1963,7 @@ Convert a songleaf-shaped `song` to a [`ChordSequence`](accompy.converters.html.
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if both `bars_per_line` and `beats_per_chord` are given, or
       either is not positive.
 
-### accompy.tonal_resolver(symbol, , transpose=-12)
+### accompy.tonal_resolver(symbol, `*`, transpose=-12)
 
 Resolve chord symbol to MIDI notes using the tonal package (default).
 
@@ -1991,7 +1991,7 @@ True
 Requires: pip install tonal
 See: [https://github.com/thorwhalen/tonal](https://github.com/thorwhalen/tonal)
 
-### accompy.transpose_chord(chord, semitones, , use_flat=None)
+### accompy.transpose_chord(chord, semitones, `*`, use_flat=None)
 
 Transpose a chord symbol by *semitones*.
 
@@ -2015,7 +2015,7 @@ Handles slash chords (e.g. `"C6/E"`).
 'Gbo'
 ```
 
-### accompy.transpose_note(name, semitones, , use_flat=None)
+### accompy.transpose_note(name, semitones, `*`, use_flat=None)
 
 Transpose a single note name by *semitones*.
 

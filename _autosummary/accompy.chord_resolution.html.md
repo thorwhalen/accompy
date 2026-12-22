@@ -53,7 +53,7 @@ Get the current default chord resolver.
 True
 ```
 
-### accompy.chord_resolution.music21_resolver(symbol, , transpose=-12)
+### accompy.chord_resolution.music21_resolver(symbol, `*`, transpose=-12)
 
 Resolve chord symbol using music21 library (alternative).
 
@@ -97,7 +97,7 @@ This enables global customization of chord-to-notes resolution.
 >>> set_chord_resolver(previous)  # put the default back: the setting is process-global
 ```
 
-### accompy.chord_resolution.tonal_resolver(symbol, , transpose=-12)
+### accompy.chord_resolution.tonal_resolver(symbol, `*`, transpose=-12)
 
 Resolve chord symbol to MIDI notes using the tonal package (default).
 

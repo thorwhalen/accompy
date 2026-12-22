@@ -22,7 +22,7 @@ combine chord resolution + MIDI generation in one step.
 | [`noteseq_to_midi_mido`](#accompy.midi_generators.noteseq_to_midi_mido)(ns)                         | Convert NoteSequence to MidiData using mido.                                |
 | [`noteseq_to_midi_pretty_midi`](#accompy.midi_generators.noteseq_to_midi_pretty_midi)(ns, \*[, ...])       | Convert NoteSequence to MidiData using pretty_midi.                         |
 
-### accompy.midi_generators.chordseq_to_midi_builtin_accompaniment(cs, , style='swing', repeats=1)
+### accompy.midi_generators.chordseq_to_midi_builtin_accompaniment(cs, `*`, style='swing', repeats=1)
 
 Convert ChordSequence to multi-track MIDI using accompy’s pattern engine.
 
@@ -39,7 +39,7 @@ True
 * **Return type:**
   [`MidiData`](accompy.converters.html.md#accompy.converters.MidiData)
 
-### accompy.midi_generators.chordseq_to_midi_mma(cs, , style='swing', repeats=1)
+### accompy.midi_generators.chordseq_to_midi_mma(cs, `*`, style='swing', repeats=1)
 
 Convert ChordSequence to MIDI using MMA (Musical MIDI Accompaniment).
 
@@ -85,7 +85,7 @@ True
 * **Return type:**
   [`MidiData`](accompy.converters.html.md#accompy.converters.MidiData)
 
-### accompy.midi_generators.noteseq_to_midi_pretty_midi(ns, , program=0, instrument_name='Piano')
+### accompy.midi_generators.noteseq_to_midi_pretty_midi(ns, `*`, program=0, instrument_name='Piano')
 
 Convert NoteSequence to MidiData using pretty_midi.
 

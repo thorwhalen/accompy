@@ -85,7 +85,7 @@ The chord’s root is moved to C2-B2, then the offset is resolved against the ch
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### accompy.renderers.midi.chord_events(chord_notes, , style='swing', start_beat=0, duration=4, beats_per_bar=4, instruments=None, volumes=None, pattern_source=None)
+### accompy.renderers.midi.chord_events(chord_notes, `*`, style='swing', start_beat=0, duration=4, beats_per_bar=4, instruments=None, volumes=None, pattern_source=None)
 
 The drum, bass and piano events `style` plays over one chord.
 
@@ -153,7 +153,7 @@ unless the symbol says minor (`-`, `m`, `min`, not `maj`): `E#m` plays F minor.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.renderers.midi.generate_builtin_midi(score, config, , pattern_source, chord_resolver)
+### accompy.renderers.midi.generate_builtin_midi(score, config, `*`, pattern_source, chord_resolver)
 
 Generate a MIDI file using the built-in renderer.
 
@@ -169,7 +169,7 @@ This is a convenience function that combines event generation and file writing.
 * **Returns:**
   Path to the generated MIDI file
 
-### accompy.renderers.midi.generate_events(chords, , style='swing', repeats=1, time_signature=None, instruments=None, volumes=None, pattern_source=None, chord_resolver=None)
+### accompy.renderers.midi.generate_events(chords, `*`, style='swing', repeats=1, time_signature=None, instruments=None, volumes=None, pattern_source=None, chord_resolver=None)
 
 The note events the builtin backend plays for `chords`, without writing a file.
 
@@ -191,7 +191,7 @@ True
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MidiEvent`](accompy.base.html.md#accompy.base.MidiEvent)]
 
-### accompy.renderers.midi.generate_midi_events(score, config, , pattern_source, chord_resolver)
+### accompy.renderers.midi.generate_midi_events(score, config, `*`, pattern_source, chord_resolver)
 
 Generate MIDI events from score.
 
@@ -229,7 +229,7 @@ Return unique pitch classes (0-11) as a tuple.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### accompy.renderers.midi.resolve_pitch_offset(, root_pc, chord_pcs, target_offset)
+### accompy.renderers.midi.resolve_pitch_offset(`*`, root_pc, chord_pcs, target_offset)
 
 Resolve a pitch offset against a chord.
 

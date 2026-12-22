@@ -71,7 +71,7 @@ One song of an iReal URL: its metadata, cleaned chord string and flattened bars.
 `measures` holds one list of chords per bar (e.g. `['D-7', 'G7']`), with
 repeats, endings, codas and repeat signs written out.
 
-#### chord_specs(, beats_per_bar=None)
+#### chord_specs(`*`, beats_per_bar=None)
 
 `(chord, beats)` pairs: each bar shared evenly by its chords. Bars last
 `beats_per_bar` beats, by default the time signature’s numerator.

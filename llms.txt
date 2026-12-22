@@ -2,11 +2,10 @@
 
 > Generate backing track audio from chord charts
 
-
 ## Pages
 
 - [accompy 🎵](index.html.md): Generate backing track audio from chord charts in Python — like iReal Pro, but scriptable.
-- [API reference](api.html.md): | &#96;accompy&#96;   | accompy - Generate accompaniment audio from chord charts.   |
+- [API reference](api.html.md): | accompy | accompy - Generate accompaniment audio from chord charts. |
 - [accompy](_autosummary/accompy.html.md): accompy - Generate accompaniment audio from chord charts.
 - [accompy.audio_renderers](_autosummary/accompy.audio_renderers.html.md): Audio renderers — convert MidiData to AudioData.
 - [accompy.base](_autosummary/accompy.base.html.md): Core domain models for accompy.
@@ -15,7 +14,7 @@
 - [accompy.chord_resolvers](_autosummary/accompy.chord_resolvers.html.md): Chord resolvers — convert chord symbols to MIDI note numbers.
 - [accompy.converters](_autosummary/accompy.converters.html.md): Core types for the chord-to-audio pipeline.
 - [accompy.data_access](_autosummary/accompy.data_access.html.md): Per-user data directory management for accompy.
-- [accompy.ireal](_autosummary/accompy.ireal.html.md): Decode iReal Pro URLs (&#96;irealb://&#96; and &#96;irealbook://&#96;) into tunes and bars.
+- [accompy.ireal](_autosummary/accompy.ireal.html.md): Decode iReal Pro URLs (irealb:// and irealbook://) into tunes and bars.
 - [accompy.main](_autosummary/accompy.main.html.md): Main accompaniment generation module.
 - [accompy.midi_generators](_autosummary/accompy.midi_generators.html.md): MIDI generators — convert NoteSequence to MidiData.
 - [accompy.patterns](_autosummary/accompy.patterns.html.md): Pattern registry and access for accompany patterns.
@@ -29,20 +28,20 @@
 - [accompy.rendering](_autosummary/accompy.rendering.html.md): High-quality chord rendering pipeline — from chord charts to audio, optionally AI-enhanced.
 - [accompy.rhythmic_skeletons](_autosummary/accompy.rhythmic_skeletons.html.md): Rhythmic skeletons — duration-only measure patterns for simple accompaniment.
 - [accompy.setup_utils](_autosummary/accompy.setup_utils.html.md): Setup and configuration utilities for accompy.
-- [accompy.songs](_autosummary/accompy.songs.html.md): Songs as backing-track input: a &#96;songleaf&#96; Song becomes a ChordSequence.
+- [accompy.songs](_autosummary/accompy.songs.html.md): Songs as backing-track input: a songleaf Song becomes a ChordSequence.
 - [accompy.synthesis](_autosummary/accompy.synthesis.html.md): Audio synthesis backends for accompy.
 - [accompy.synthesis.fluidsynth](_autosummary/accompy.synthesis.fluidsynth.html.md): FluidSynth synthesis backend.
 - [accompy.tools](_autosummary/accompy.tools.html.md): Tools for generating accompaniment audio from Score objects.
 - [accompy.util](_autosummary/accompy.util.html.md): Utility functions for chord parsing and normalization.
 - [accompy.wips](_autosummary/accompy.wips.html.md): Backward-compatibility shim — wips modules have moved to accompy top level.
-- [accompy.wips.audio_renderers](_autosummary/accompy.wips.audio_renderers.html.md): Backward-compat shim. Use &#96;accompy.audio_renderers&#96; instead.
-- [accompy.wips.chord_parsers](_autosummary/accompy.wips.chord_parsers.html.md): Backward-compat shim. Use &#96;accompy.chord_parsers&#96; instead.
-- [accompy.wips.chord_resolvers](_autosummary/accompy.wips.chord_resolvers.html.md): Backward-compat shim. Use &#96;accompy.chord_resolvers&#96; instead.
-- [accompy.wips.midi_generators](_autosummary/accompy.wips.midi_generators.html.md): Backward-compat shim. Use &#96;accompy.midi_generators&#96; instead.
-- [accompy.wips.pipeline](_autosummary/accompy.wips.pipeline.html.md): Backward-compat shim. Use &#96;accompy.pipeline&#96; instead.
-- [accompy.wips.types](_autosummary/accompy.wips.types.html.md): Backward-compat shim. Use &#96;accompy.converters&#96; instead.
-- [For AI agents](ai-agents.html.md): &#96;accompy&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-14 15:26 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [accompy.wips.audio_renderers](_autosummary/accompy.wips.audio_renderers.html.md): Backward-compat shim. Use accompy.audio_renderers instead.
+- [accompy.wips.chord_parsers](_autosummary/accompy.wips.chord_parsers.html.md): Backward-compat shim. Use accompy.chord_parsers instead.
+- [accompy.wips.chord_resolvers](_autosummary/accompy.wips.chord_resolvers.html.md): Backward-compat shim. Use accompy.chord_resolvers instead.
+- [accompy.wips.midi_generators](_autosummary/accompy.wips.midi_generators.html.md): Backward-compat shim. Use accompy.midi_generators instead.
+- [accompy.wips.pipeline](_autosummary/accompy.wips.pipeline.html.md): Backward-compat shim. Use accompy.pipeline instead.
+- [accompy.wips.types](_autosummary/accompy.wips.types.html.md): Backward-compat shim. Use accompy.converters instead.
+- [For AI agents](ai-agents.html.md): accompy ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 00:34 UTC from commit 1d9a142 on branch main, for accompy...
 
 ## Optional
 

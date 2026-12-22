@@ -39,7 +39,7 @@ The converter reads a Song by shape (`text`, `annotations` of `kind`/`start`/
 | [`song_to_chord_sequence`](#accompy.songs.song_to_chord_sequence)(song, \*[, ...])   | Convert a songleaf-shaped `song` to a [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence).   |
 |--------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
 
-### accompy.songs.song_to_chord_sequence(song, , bars_per_line=None, beats_per_chord=None, beats_per_bar=4, tempo=120)
+### accompy.songs.song_to_chord_sequence(song, `*`, bars_per_line=None, beats_per_chord=None, beats_per_bar=4, tempo=120)
 
 Convert a songleaf-shaped `song` to a [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence).
 

@@ -16,7 +16,7 @@ with hum/pyo is planned for a future release.
 | [`RealtimeAccompaniment`](#accompy.realtime.RealtimeAccompaniment)([config, on_event])   | Real-time accompaniment player (foundation for future work).   |
 |----------------------------------------------------------------------------------------------|----------------------------------------------------------------|
 
-### *class* accompy.realtime.RealtimeAccompaniment(config=None, , on_event=None)
+### *class* accompy.realtime.RealtimeAccompaniment(config=None, `*`, on_event=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

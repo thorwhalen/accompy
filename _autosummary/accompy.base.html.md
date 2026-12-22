@@ -207,7 +207,7 @@ Example::
 * **Return type:**
   [`Score`](#accompy.base.Score)
 
-#### *classmethod* from_string(chord_string, , title='Untitled', key='C', time_signature=(4, 4))
+#### *classmethod* from_string(chord_string, `*`, title='Untitled', key='C', time_signature=(4, 4))
 
 Parse a chord string into a Score.
 
@@ -246,7 +246,7 @@ Supports formats:
 * **Return type:**
   [`Score`](#accompy.base.Score)
 
-#### to_chord_sequence(, tempo=120)
+#### to_chord_sequence(`*`, tempo=120)
 
 Convert Score to a ChordSequence (from the converter pipeline).
 
@@ -261,7 +261,7 @@ Each chord gets a duration proportional to its share of the bar.
 3
 ```
 
-### accompy.base.ensure_score(chords, , title='Untitled', key='C', time_signature=(4, 4))
+### accompy.base.ensure_score(chords, `*`, title='Untitled', key='C', time_signature=(4, 4))
 
 Coerce common chord-progression formats into a `Score`.
 

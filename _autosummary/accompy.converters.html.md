@@ -163,7 +163,7 @@ List all registered (source, target) type name pairs.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-#### register(source_type, target_type, func, , name='', is_default=False)
+#### register(source_type, target_type, func, `*`, name='', is_default=False)
 
 Register a converter function.
 
@@ -232,7 +232,7 @@ concrete MIDI note numbers.
 ([60, 64, 67], 4.0)
 ```
 
-### accompy.converters.convert(source, target_type, , via=None)
+### accompy.converters.convert(source, target_type, `*`, via=None)
 
 Convert source to target_type using the registered converter.
 

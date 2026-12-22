@@ -45,7 +45,7 @@ Batch rendering:
 | [`render_chords`](#accompy.rendering.render_chords)(chords, \*[, ...])                | Render chords to a high-quality audio file, optionally AI-enhanced.                                               |
 | [`render_chords_batch`](#accompy.rendering.render_chords_batch)(configs, \*\*shared_kwargs) | Run [`render_chords()`](#accompy.rendering.render_chords) for each config dict.                        |
 
-### accompy.rendering.chord_beats(chords, , bpm=100, time_signature=None, rhythmic_skeleton=None)
+### accompy.rendering.chord_beats(chords, `*`, bpm=100, time_signature=None, rhythmic_skeleton=None)
 
 The beats of one pass of `chords`: what [`render_chords()`](#accompy.rendering.render_chords) loops.
 
@@ -68,7 +68,7 @@ is accepted so the same keyword arguments can be passed to both functions.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### accompy.rendering.render_chords(chords, , rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=False, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
+### accompy.rendering.render_chords(chords, `*`, rhythmic_skeleton='whole_note', bpm=100, time_signature=None, transpose=0, n_loops=None, max_seconds=None, ai_enhance=False, suno_mode='cover', prompt_template='{genre} backing track with {instruments}', genre='jazz', instruments=None, audio_weight=0.99, style_weight=0.51, weirdness=0.0, model='', instrumental=True, wait_for_completion=True, poll_interval=15.0, timeout=600.0, chords_to_midi_audio=None, audio_to_enhanced_audio=None, midi_store=None, midi_audio_store=None, enhanced_audio_store=None, resolver=None, midi_gen=None, audio_renderer=None, soundfont=None, sr=44100)
 
 Render chords to a high-quality audio file, optionally AI-enhanced.
 

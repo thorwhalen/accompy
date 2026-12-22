@@ -2,7 +2,6 @@
 
 > Generate backing track audio from chord charts
 
-
 ## Pages in this subsection
 
 - [accompy](accompy.html.md): accompy - Generate accompaniment audio from chord charts.
@@ -13,7 +12,7 @@
 - [accompy.chord_resolvers](accompy.chord_resolvers.html.md): Chord resolvers — convert chord symbols to MIDI note numbers.
 - [accompy.converters](accompy.converters.html.md): Core types for the chord-to-audio pipeline.
 - [accompy.data_access](accompy.data_access.html.md): Per-user data directory management for accompy.
-- [accompy.ireal](accompy.ireal.html.md): Decode iReal Pro URLs (&#96;irealb://&#96; and &#96;irealbook://&#96;) into tunes and bars.
+- [accompy.ireal](accompy.ireal.html.md): Decode iReal Pro URLs (irealb:// and irealbook://) into tunes and bars.
 - [accompy.main](accompy.main.html.md): Main accompaniment generation module.
 - [accompy.midi_generators](accompy.midi_generators.html.md): MIDI generators — convert NoteSequence to MidiData.
 - [accompy.patterns](accompy.patterns.html.md): Pattern registry and access for accompany patterns.
@@ -27,18 +26,18 @@
 - [accompy.rendering](accompy.rendering.html.md): High-quality chord rendering pipeline — from chord charts to audio, optionally AI-enhanced.
 - [accompy.rhythmic_skeletons](accompy.rhythmic_skeletons.html.md): Rhythmic skeletons — duration-only measure patterns for simple accompaniment.
 - [accompy.setup_utils](accompy.setup_utils.html.md): Setup and configuration utilities for accompy.
-- [accompy.songs](accompy.songs.html.md): Songs as backing-track input: a &#96;songleaf&#96; Song becomes a ChordSequence.
+- [accompy.songs](accompy.songs.html.md): Songs as backing-track input: a songleaf Song becomes a ChordSequence.
 - [accompy.synthesis](accompy.synthesis.html.md): Audio synthesis backends for accompy.
 - [accompy.synthesis.fluidsynth](accompy.synthesis.fluidsynth.html.md): FluidSynth synthesis backend.
 - [accompy.tools](accompy.tools.html.md): Tools for generating accompaniment audio from Score objects.
 - [accompy.util](accompy.util.html.md): Utility functions for chord parsing and normalization.
 - [accompy.wips](accompy.wips.html.md): Backward-compatibility shim — wips modules have moved to accompy top level.
-- [accompy.wips.audio_renderers](accompy.wips.audio_renderers.html.md): Backward-compat shim. Use &#96;accompy.audio_renderers&#96; instead.
-- [accompy.wips.chord_parsers](accompy.wips.chord_parsers.html.md): Backward-compat shim. Use &#96;accompy.chord_parsers&#96; instead.
-- [accompy.wips.chord_resolvers](accompy.wips.chord_resolvers.html.md): Backward-compat shim. Use &#96;accompy.chord_resolvers&#96; instead.
-- [accompy.wips.midi_generators](accompy.wips.midi_generators.html.md): Backward-compat shim. Use &#96;accompy.midi_generators&#96; instead.
-- [accompy.wips.pipeline](accompy.wips.pipeline.html.md): Backward-compat shim. Use &#96;accompy.pipeline&#96; instead.
-- [accompy.wips.types](accompy.wips.types.html.md): Backward-compat shim. Use &#96;accompy.converters&#96; instead.
+- [accompy.wips.audio_renderers](accompy.wips.audio_renderers.html.md): Backward-compat shim. Use accompy.audio_renderers instead.
+- [accompy.wips.chord_parsers](accompy.wips.chord_parsers.html.md): Backward-compat shim. Use accompy.chord_parsers instead.
+- [accompy.wips.chord_resolvers](accompy.wips.chord_resolvers.html.md): Backward-compat shim. Use accompy.chord_resolvers instead.
+- [accompy.wips.midi_generators](accompy.wips.midi_generators.html.md): Backward-compat shim. Use accompy.midi_generators instead.
+- [accompy.wips.pipeline](accompy.wips.pipeline.html.md): Backward-compat shim. Use accompy.pipeline instead.
+- [accompy.wips.types](accompy.wips.types.html.md): Backward-compat shim. Use accompy.converters instead.
 
 ## Optional
 

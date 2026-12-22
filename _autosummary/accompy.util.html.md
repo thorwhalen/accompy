@@ -140,14 +140,14 @@ Parse time signature string like ‘4/4’ into tuple.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.util.score_from_chord_specs(chords, , title='Untitled', key='C', time_signature=(4, 4))
+### accompy.util.score_from_chord_specs(chords, `*`, title='Untitled', key='C', time_signature=(4, 4))
 
 Create a `Score` from `(chord, beats)` pairs.
 
 Durations that are multiples of the bar length map cleanly to repeated bars.
 Other durations are approximated by grouping chords into bars.
 
-### accompy.util.transpose_chord(chord, semitones, , use_flat=None)
+### accompy.util.transpose_chord(chord, semitones, `*`, use_flat=None)
 
 Transpose a chord symbol by *semitones*.
 
@@ -171,7 +171,7 @@ Handles slash chords (e.g. `"C6/E"`).
 'Gbo'
 ```
 
-### accompy.util.transpose_note(name, semitones, , use_flat=None)
+### accompy.util.transpose_note(name, semitones, `*`, use_flat=None)
 
 Transpose a single note name by *semitones*.
 

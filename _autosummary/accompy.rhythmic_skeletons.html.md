@@ -64,7 +64,7 @@ respected.
 [('Dm7', 1.5), ('Dm7', 0.5), ('G7', 1.0), ('G7', 1.0)]
 ```
 
-### accompy.rhythmic_skeletons.list_skeletons(, beats_per_measure=None, style=None)
+### accompy.rhythmic_skeletons.list_skeletons(`*`, beats_per_measure=None, style=None)
 
 List available skeleton keys, optionally filtered.
 
@@ -86,7 +86,7 @@ True
 True
 ```
 
-### accompy.rhythmic_skeletons.register_skeleton(key, pattern, , name='', beats_per_measure=None, styles=None)
+### accompy.rhythmic_skeletons.register_skeleton(key, pattern, `*`, name='', beats_per_measure=None, styles=None)
 
 Register a custom rhythmic skeleton.
 
