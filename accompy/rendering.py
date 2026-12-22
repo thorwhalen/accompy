@@ -33,9 +33,11 @@ Batch rendering::
 from __future__ import annotations
 
 import hashlib
+import inspect
 import tempfile
 import warnings
 from collections.abc import MutableMapping
+from functools import partial
 from pathlib import Path
 from typing import Callable, Iterable, Union
 
@@ -145,6 +147,55 @@ def _build_prompt(
         genre=genre,
         instruments=_format_instruments(instruments),
     )
+
+
+def _stable(value):
+    """``value`` as something whose ``repr`` is the same in every process (no addresses)."""
+    if value is None or isinstance(value, (str, bytes, int, float)):
+        return value
+    if isinstance(value, (list, tuple)):
+        return tuple(_stable(v) for v in value)
+    if isinstance(value, dict):
+        return sorted((str(k), _stable(v)) for k, v in value.items())
+    if callable(value):
+        return _callable_id(value)
+    return str(value) if isinstance(value, Path) else type(value).__qualname__
+
+
+def _callable_id(fn: Callable | None):
+    """A name for a custom step, stable across processes, for the cache keys.
+
+    ``None`` stays ``None``; a ``functools.partial`` includes its arguments; a lambda its
+    line. Two closures from the same factory still share a name (their captured values are
+    not seen), nor are an object argument's contents (only its type): pass a partial of plain
+    values, or your own store, for those.
+
+    >>> _callable_id(len)
+    'builtins.len'
+    >>> from functools import partial
+    >>> _callable_id(partial(int, base=2))
+    ('builtins.int', (), [('base', 2)])
+    """
+    if fn is None:
+        return None
+    if isinstance(fn, partial):
+        return (_callable_id(fn.func), _stable(fn.args), _stable(fn.keywords))
+    named = fn if hasattr(fn, "__qualname__") else type(fn)
+    name = f"{named.__module__}.{named.__qualname__}"
+    code = getattr(fn, "__code__", None)
+    if code is not None and "<lambda>" in name:
+        name += f":{code.co_firstlineno}"
+    return name
+
+
+def _non_default_enhancement(**settings) -> dict:
+    """The enhancement settings that differ from ``render_chords``'s defaults."""
+    defaults = inspect.signature(render_chords).parameters
+    return {
+        k: v
+        for k, v in settings.items()
+        if k not in defaults or v != defaults[k].default
+    }
 
 
 def _make_artifact_key(
@@ -587,6 +638,7 @@ def render_chords(
         sr=None
         if sr == 44100
         else sr,  # 44100 is the default: its keys stay as they were
+        chords_to_midi_audio=_callable_id(chords_to_midi_audio),
     )
     midi_audio_key = _make_artifact_key(
         chords_repr,
@@ -641,6 +693,25 @@ def render_chords(
 
     prompt = _build_prompt(prompt_template, genre, instruments)
 
+    # Determine enhancement function
+    if audio_to_enhanced_audio is not None:
+        enhance_fn = audio_to_enhanced_audio
+    elif callable(ai_enhance):
+        enhance_fn = ai_enhance
+    else:
+        enhance_fn = _suno_enhance
+
+    enhancement = _non_default_enhancement(
+        prompt_template=prompt_template,
+        suno_mode=suno_mode,
+        model=model,
+        audio_weight=audio_weight,
+        style_weight=style_weight,
+        weirdness=weirdness,
+        instrumental=instrumental,
+        enhancer=None if enhance_fn is _suno_enhance else _callable_id(enhance_fn),
+    )
+
     enhanced_key = _make_artifact_key(
         chords_repr,
         bpm=bpm,
@@ -651,19 +722,11 @@ def render_chords(
         instruments=instruments,
         suffix=".mp3",
         time_signature=cs.time_signature,
-        settings=render_settings,
+        settings={**render_settings, **enhancement},
     )
 
     if enhanced_key not in enhanced_audio_store:
         midi_audio_path = _get_audio_path(midi_audio_store, midi_audio_key)
-
-        # Determine enhancement function
-        if audio_to_enhanced_audio is not None:
-            enhance_fn = audio_to_enhanced_audio
-        elif callable(ai_enhance):
-            enhance_fn = ai_enhance
-        else:
-            enhance_fn = _suno_enhance
 
         audio_bytes = enhance_fn(
             midi_audio_path,
