@@ -41,7 +41,7 @@
 - [accompy.wips.pipeline](_autosummary/accompy.wips.pipeline.html.md): Backward-compat shim. Use accompy.pipeline instead.
 - [accompy.wips.types](_autosummary/accompy.wips.types.html.md): Backward-compat shim. Use accompy.converters instead.
 - [For AI agents](ai-agents.html.md): accompy ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 06:29 UTC from commit c111478 on branch main, for accompy...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 10:14 UTC from commit 0b5eb8f on branch main, for accompy...
 
 ## Optional
 

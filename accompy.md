@@ -1,4 +1,4 @@
-> built 2026-12-23 06:29 UTC from c111478 (main) · accompy 0.3.32. Details: build_info.json
+> built 2026-12-23 10:14 UTC from 0b5eb8f (main) · accompy 0.3.33. Details: build_info.json
 
 # index.html.md
 
@@ -190,7 +190,8 @@ Choose which generator to use:
 ```python
 from accompy import generate_accompaniment
 
-# Auto: use MMA if available, else builtin
+# Auto: use MMA if available, else builtin. The builtin generator also plays what MMA's
+# grooves cannot: your own patterns, registered styles or chord resolver, other meters
 generate_accompaniment("| Dm7 | G7 | Cmaj7 | Am7 |", backend="auto")
 
 # Force builtin generator
@@ -2063,7 +2064,11 @@ with bass, drums, and piano from chord progressions.
   * **output_format** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'wav'`, `'mp3'`, `'flac'`, `'midi'`, `'mid'`]]) – Output format (wav, mp3, flac, midi)
   * **config** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`AccompanimentConfig`](_autosummary/accompy.base.html.md#accompy.base.AccompanimentConfig)]) – Full configuration object (overrides other params if provided)
   * **use_mma** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True and MMA available, use MMA backend
-  * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'auto'`, `'mma'`, `'builtin'`]]) – Explicitly select backend (‘auto’, ‘mma’, ‘builtin’)
+  * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'auto'`, `'mma'`, `'builtin'`]]) – Explicitly select backend (‘auto’, ‘mma’, ‘builtin’). ‘auto’, the
+    default, is MMA when it is installed and can play what is asked. The built-in
+    engine plays the rest, and what MMA fails on: patterns or a chord resolver of your own, a style with
+    no MMA groove, a meter the groove cannot be cut to. ‘mma’ always plays MMA’s
+    own grooves and chords (Swing for a style with no groove).
   * **autoplay** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, automatically play the generated audio
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
@@ -4160,10 +4165,11 @@ is delegated to `config2py.AppData`.
 
 ### Functions
 
-| [`load_resource_json`](_autosummary/accompy.data_access.html.md#accompy.data_access.load_resource_json)(name)   | Read a resource file as JSON.                               |
-|-----------------------------------------------------------------------------|-------------------------------------------------------------|
-| [`load_resource_lines`](_autosummary/accompy.data_access.html.md#accompy.data_access.load_resource_lines)(name)  | Read a resource file as a list of non-empty stripped lines. |
-| [`load_resource_text`](_autosummary/accompy.data_access.html.md#accompy.data_access.load_resource_text)(name)   | Read a resource file as text.                               |
+| [`load_resource_json`](_autosummary/accompy.data_access.html.md#accompy.data_access.load_resource_json)(name)     | Read a resource file as JSON.                                           |
+|-------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| [`load_resource_lines`](_autosummary/accompy.data_access.html.md#accompy.data_access.load_resource_lines)(name)    | Read a resource file as a list of non-empty stripped lines.             |
+| [`load_resource_text`](_autosummary/accompy.data_access.html.md#accompy.data_access.load_resource_text)(name)     | Read a resource file as text.                                           |
+| [`packaged_resource_json`](_autosummary/accompy.data_access.html.md#accompy.data_access.packaged_resource_json)(name) | Read a resource as the package ships it, whatever the user's copy says. |
 
 ### accompy.data_access.load_resource_json(name)
 
@@ -4182,6 +4188,10 @@ Read a resource file as text.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### accompy.data_access.packaged_resource_json(name)
+
+Read a resource as the package ships it, whatever the user’s copy says.
 
 
 # _autosummary/accompy.ireal.html.md
@@ -4394,7 +4404,11 @@ with bass, drums, and piano from chord progressions.
   * **output_format** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'wav'`, `'mp3'`, `'flac'`, `'midi'`, `'mid'`]]) – Output format (wav, mp3, flac, midi)
   * **config** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`AccompanimentConfig`](_autosummary/accompy.base.html.md#accompy.base.AccompanimentConfig)]) – Full configuration object (overrides other params if provided)
   * **use_mma** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True and MMA available, use MMA backend
-  * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'auto'`, `'mma'`, `'builtin'`]]) – Explicitly select backend (‘auto’, ‘mma’, ‘builtin’)
+  * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'auto'`, `'mma'`, `'builtin'`]]) – Explicitly select backend (‘auto’, ‘mma’, ‘builtin’). ‘auto’, the
+    default, is MMA when it is installed and can play what is asked. The built-in
+    engine plays the rest, and what MMA fails on: patterns or a chord resolver of your own, a style with
+    no MMA groove, a meter the groove cannot be cut to. ‘mma’ always plays MMA’s
+    own grooves and chords (Swing for a style with no groove).
   * **autoplay** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, automatically play the generated audio
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
@@ -7102,18 +7116,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 06:29 UTC** from commit c111478 on branch main, for **accompy 0.3.32** (from pyproject.toml).
+This documentation was built on **2026-12-23 10:14 UTC** from commit 0b5eb8f on branch main, for **accompy 0.3.33** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.32) is behind the latest release on PyPI (0.3.33): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.33) is behind the latest release on PyPI (0.3.34): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | c1114781e87db4c2582d0d3ba196bbf9325de113 |
+| Commit              | 0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7124,9 +7138,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51265974788                                                                   |
+| Run          | 51306432246                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | c1114781e87db4c2582d0d3ba196bbf9325de113 (in the history of the built commit) |
+| Event commit | 0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d (in the history of the built commit) |
 
 ## Tools
 
@@ -7151,13 +7165,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.33, newer than the documented version (0.3.32).
+Latest release: 0.3.34, newer than the documented version (0.3.33).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout c1114781e87db4c2582d0d3ba196bbf9325de113
+git checkout 0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

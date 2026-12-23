@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=c56908ff"></script>
+    <script src="../../_static/documentation_options.js?v=61118ce6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.32" />
+  <meta name="docsearch:version" content="0.3.33" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -725,6 +725,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Literal</span>
 
@@ -787,7 +788,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        output_format: Output format (wav, mp3, flac, midi)</span>
 <span class="sd">        config: Full configuration object (overrides other params if provided)</span>
 <span class="sd">        use_mma: If True and MMA available, use MMA backend</span>
-<span class="sd">        backend: Explicitly select backend ('auto', 'mma', 'builtin')</span>
+<span class="sd">        backend: Explicitly select backend ('auto', 'mma', 'builtin'). 'auto', the</span>
+<span class="sd">            default, is MMA when it is installed and can play what is asked. The built-in</span>
+<span class="sd">            engine plays the rest, and what MMA fails on: patterns or a chord resolver of your own, a style with</span>
+<span class="sd">            no MMA groove, a meter the groove cannot be cut to. 'mma' always plays MMA's</span>
+<span class="sd">            own grooves and chords (Swing for a style with no groove).</span>
 <span class="sd">        autoplay: If True, automatically play the generated audio</span>
 
 <span class="sd">    Returns:</span>
@@ -864,23 +869,28 @@ window.runMermaid = runMermaid;</script>
         <span class="n">output_path</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".mid"</span><span class="p">)</span>
 
     <span class="c1"># Select backend</span>
-    <span class="n">selected_backend</span><span class="p">:</span> <span class="n">BackendType</span>
     <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">selected_backend</span> <span class="o">=</span> <span class="s2">"mma"</span> <span class="k">if</span> <span class="p">(</span><span class="n">use_mma</span> <span class="ow">and</span> <span class="n">_mma_available</span><span class="p">())</span> <span class="k">else</span> <span class="s2">"builtin"</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">selected_backend</span> <span class="o">=</span> <span class="n">backend</span>
-        <span class="k">if</span> <span class="n">selected_backend</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
-            <span class="n">selected_backend</span> <span class="o">=</span> <span class="s2">"mma"</span> <span class="k">if</span> <span class="n">_mma_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"builtin"</span>
-        <span class="k">elif</span> <span class="n">selected_backend</span> <span class="o">==</span> <span class="s2">"mma"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_mma_available</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                <span class="s2">"MMA backend requested but MMA is not available. "</span>
-                <span class="s2">"Install MMA (see https://www.mellowood.ca/mma/) or use backend='builtin'."</span>
-            <span class="p">)</span>
+        <span class="n">backend</span> <span class="o">=</span> <span class="s2">"auto"</span> <span class="k">if</span> <span class="n">use_mma</span> <span class="k">else</span> <span class="s2">"builtin"</span>
+    <span class="n">selected_backend</span><span class="p">:</span> <span class="n">BackendType</span> <span class="o">=</span> <span class="n">backend</span>
+    <span class="k">if</span> <span class="n">backend</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
+        <span class="n">suits_mma</span> <span class="o">=</span> <span class="n">_suits_mma</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_mma_available</span><span class="p">()</span>
+        <span class="n">selected_backend</span> <span class="o">=</span> <span class="s2">"mma"</span> <span class="k">if</span> <span class="n">suits_mma</span> <span class="k">else</span> <span class="s2">"builtin"</span>
+    <span class="k">elif</span> <span class="n">backend</span> <span class="o">==</span> <span class="s2">"mma"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_mma_available</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="s2">"MMA backend requested but MMA is not available. "</span>
+            <span class="s2">"Install MMA (see https://www.mellowood.ca/mma/) or use backend='builtin'."</span>
+        <span class="p">)</span>
 
     <span class="c1"># Generate MIDI</span>
+    <span class="n">midi_path</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">selected_backend</span> <span class="o">==</span> <span class="s2">"mma"</span><span class="p">:</span>
-        <span class="n">midi_path</span> <span class="o">=</span> <span class="n">_generate_via_mma</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">midi_path</span> <span class="o">=</span> <span class="n">_generate_via_mma</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># a chord or groove MMA does not know</span>
+            <span class="k">if</span> <span class="n">backend</span> <span class="o">!=</span> <span class="s2">"auto"</span><span class="p">:</span>
+                <span class="k">raise</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="se">\n</span><span class="s2">Using the built-in engine instead."</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">midi_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Use new modular renderer</span>
         <span class="n">pattern_source</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">pattern_source</span> <span class="ow">or</span> <span class="n">get_pattern_registry</span><span class="p">()</span>
         <span class="n">chord_resolver</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">chord_resolver</span> <span class="ow">or</span> <span class="n">get_chord_resolver</span><span class="p">()</span>
@@ -1115,6 +1125,94 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">midi_path</span>
 
 
+<span class="c1">#: The MMA track types that play each part. A groove may give a part several tracks, of</span>
+<span class="c1">#: several types (a walking bass, a guitar and a piano comping).</span>
+<span class="n">_MMA_TRACK_TYPES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"drums"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Drum"</span><span class="p">,),</span>
+    <span class="s2">"bass"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Bass"</span><span class="p">,</span> <span class="s2">"Walk"</span><span class="p">),</span>
+    <span class="s2">"comping"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Chord"</span><span class="p">,</span> <span class="s2">"Arpeggio"</span><span class="p">,</span> <span class="s2">"Scale"</span><span class="p">,</span> <span class="s2">"Plectrum"</span><span class="p">,</span> <span class="s2">"Aria"</span><span class="p">,</span> <span class="s2">"Melody"</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="c1">#: The part an instrument plays: MMA's grooves do not tell a piano from a guitar.</span>
+<span class="n">_PART_OF_INSTRUMENT</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"drums"</span><span class="p">:</span> <span class="s2">"drums"</span><span class="p">,</span>
+    <span class="s2">"bass"</span><span class="p">:</span> <span class="s2">"bass"</span><span class="p">,</span>
+    <span class="s2">"piano"</span><span class="p">:</span> <span class="s2">"comping"</span><span class="p">,</span>
+    <span class="s2">"guitar"</span><span class="p">:</span> <span class="s2">"comping"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_instruments_on</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">AccompanimentConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The instruments that play; one ``config.instruments`` does not name has its default."""</span>
+    <span class="n">enabled</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">AccompanimentConfig</span><span class="p">()</span><span class="o">.</span><span class="n">instruments</span><span class="p">,</span> <span class="o">**</span><span class="n">config</span><span class="o">.</span><span class="n">instruments</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">inst</span> <span class="k">for</span> <span class="n">inst</span> <span class="ow">in</span> <span class="n">_PART_OF_INSTRUMENT</span> <span class="k">if</span> <span class="n">enabled</span><span class="p">[</span><span class="n">inst</span><span class="p">]]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_stock_patterns</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""The patterns accompy ships, whatever has been registered since."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.patterns</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternRegistry</span>
+
+    <span class="n">stock</span> <span class="o">=</span> <span class="n">PatternRegistry</span><span class="p">()</span>
+    <span class="n">stock</span><span class="o">.</span><span class="n">register_builtin_patterns</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">stock</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_customized</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">AccompanimentConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the caller has patterns or a chord resolver that only the built-in engine plays."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_resolution</span><span class="w"> </span><span class="kn">import</span> <span class="n">tonal_resolver</span>
+
+    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">pattern_source</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">chord_resolver</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="n">get_chord_resolver</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">tonal_resolver</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="n">stock</span><span class="p">,</span> <span class="n">style</span> <span class="o">=</span> <span class="n">_stock_patterns</span><span class="p">(),</span> <span class="n">config</span><span class="o">.</span><span class="n">style</span>
+    <span class="k">return</span> <span class="n">style</span> <span class="ow">in</span> <span class="n">stock</span> <span class="ow">and</span> <span class="n">get_pattern_registry</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">style</span><span class="p">)</span> <span class="o">!=</span> <span class="n">stock</span><span class="p">[</span><span class="n">style</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_groove_bar</span><span class="p">(</span><span class="n">style</span><span class="p">:</span> <span class="n">StyleName</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The beats in a bar of the style's groove; None for a groove the user chose."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.data_access</span><span class="w"> </span><span class="kn">import</span> <span class="n">packaged_resource_json</span>
+
+    <span class="k">if</span> <span class="n">_get_groove_map</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">style</span><span class="p">)</span> <span class="o">!=</span> <span class="n">packaged_resource_json</span><span class="p">(</span><span class="s2">"groove_map.json"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+        <span class="n">style</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">style_time_signature</span><span class="p">(</span><span class="n">_stock_patterns</span><span class="p">(),</span> <span class="n">style</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_groove_fits</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">Score</span><span class="p">,</span> <span class="n">style</span><span class="p">:</span> <span class="n">StyleName</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the style's groove, cut if need be, has the score's bars and their chords."""</span>
+    <span class="n">groove_bar</span> <span class="o">=</span> <span class="n">_groove_bar</span><span class="p">(</span><span class="n">style</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">groove_bar</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># its meter is not known here: the user's choice stands</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="n">beats</span><span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signature</span>
+    <span class="n">most_chords</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">len</span><span class="p">,</span> <span class="n">score</span><span class="o">.</span><span class="n">measures</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">unit</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">most_chords</span> <span class="o">&lt;=</span> <span class="n">beats</span> <span class="o">&lt;=</span> <span class="n">groove_bar</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_suits_mma</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">Score</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">AccompanimentConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether MMA can play ``score`` as ``config`` asks."""</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">_is_customized</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">style</span> <span class="ow">in</span> <span class="n">_get_groove_map</span><span class="p">()</span>
+        <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_instruments_on</span><span class="p">(</span><span class="n">config</span><span class="p">))</span>
+        <span class="ow">and</span> <span class="n">_groove_fits</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">style</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_meter_lines</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">Score</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">AccompanimentConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The lines that give a groove the score's meter; none when it keeps its own."""</span>
+    <span class="n">style</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">style</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">style</span> <span class="ow">in</span> <span class="n">_get_groove_map</span><span class="p">()</span> <span class="k">else</span> <span class="n">DFLT_STYLE</span>
+    <span class="n">groove_bar</span> <span class="o">=</span> <span class="n">_groove_bar</span><span class="p">(</span><span class="n">style</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">groove_bar</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_groove_fits</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">style</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">beats</span><span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signature</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"TimeSig </span><span class="si">{</span><span class="n">beats</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+    <span class="n">n_bars</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">measures</span><span class="p">)</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">repeats</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_bars</span> <span class="ow">and</span> <span class="n">beats</span> <span class="o">&lt;</span> <span class="n">groove_bar</span><span class="p">:</span>
+        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Truncate </span><span class="si">{</span><span class="n">beats</span><span class="si">}</span><span class="s2"> Count=</span><span class="si">{</span><span class="n">n_bars</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lines</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_score_to_mma</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">Score</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">AccompanimentConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Convert Score to MMA format."""</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
@@ -1124,21 +1222,19 @@ window.runMermaid = runMermaid;</script>
         <span class="sa">f</span><span class="s2">"Tempo </span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">tempo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="s2">""</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"Groove </span><span class="si">{</span><span class="n">_style_to_groove</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">style</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">_meter_lines</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">config</span><span class="p">),</span>  <span class="c1"># after the groove, which sets its own</span>
         <span class="s2">""</span><span class="p">,</span>
     <span class="p">]</span>
 
-    <span class="c1"># Volume adjustments — MMA syntax is "TrackName Volume N"</span>
-    <span class="n">_mma_track_names</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"drums"</span><span class="p">:</span> <span class="s2">"Drum"</span><span class="p">,</span>
-        <span class="s2">"bass"</span><span class="p">:</span> <span class="s2">"Bass"</span><span class="p">,</span>
-        <span class="s2">"piano"</span><span class="p">:</span> <span class="s2">"Chord"</span><span class="p">,</span>  <span class="c1"># MMA's chording track</span>
-        <span class="s2">"guitar"</span><span class="p">:</span> <span class="s2">"Chord"</span><span class="p">,</span>
-    <span class="p">}</span>
+    <span class="n">instruments</span> <span class="o">=</span> <span class="n">_instruments_on</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">parts_on</span> <span class="o">=</span> <span class="p">{</span><span class="n">_PART_OF_INSTRUMENT</span><span class="p">[</span><span class="n">inst</span><span class="p">]</span> <span class="k">for</span> <span class="n">inst</span> <span class="ow">in</span> <span class="n">instruments</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">part</span><span class="p">,</span> <span class="n">track_types</span> <span class="ow">in</span> <span class="n">_MMA_TRACK_TYPES</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">part</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">parts_on</span><span class="p">:</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"AllTracks </span><span class="si">{</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">track_types</span><span class="p">)</span><span class="si">}</span><span class="s2"> Off"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">inst</span><span class="p">,</span> <span class="n">vol</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">volumes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">instruments</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">inst</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-            <span class="n">track</span> <span class="o">=</span> <span class="n">_mma_track_names</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">inst</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">track</span><span class="p">:</span>
-                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">track</span><span class="si">}</span><span class="s2"> Volume </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">vol</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">inst</span> <span class="ow">in</span> <span class="n">instruments</span><span class="p">:</span>
+            <span class="n">track</span> <span class="o">=</span> <span class="n">_MMA_TRACK_TYPES</span><span class="p">[</span><span class="n">_PART_OF_INSTRUMENT</span><span class="p">[</span><span class="n">inst</span><span class="p">]][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">track</span><span class="si">}</span><span class="s2"> Volume </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">vol</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
 

@@ -14,10 +14,11 @@ is delegated to `config2py.AppData`.
 
 ### Functions
 
-| [`load_resource_json`](#accompy.data_access.load_resource_json)(name)   | Read a resource file as JSON.                               |
-|-----------------------------------------------------------------------------|-------------------------------------------------------------|
-| [`load_resource_lines`](#accompy.data_access.load_resource_lines)(name)  | Read a resource file as a list of non-empty stripped lines. |
-| [`load_resource_text`](#accompy.data_access.load_resource_text)(name)   | Read a resource file as text.                               |
+| [`load_resource_json`](#accompy.data_access.load_resource_json)(name)     | Read a resource file as JSON.                                           |
+|-------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| [`load_resource_lines`](#accompy.data_access.load_resource_lines)(name)    | Read a resource file as a list of non-empty stripped lines.             |
+| [`load_resource_text`](#accompy.data_access.load_resource_text)(name)     | Read a resource file as text.                                           |
+| [`packaged_resource_json`](#accompy.data_access.packaged_resource_json)(name) | Read a resource as the package ships it, whatever the user's copy says. |
 
 ### accompy.data_access.load_resource_json(name)
 
@@ -36,3 +37,7 @@ Read a resource file as text.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### accompy.data_access.packaged_resource_json(name)
+
+Read a resource as the package ships it, whatever the user’s copy says.

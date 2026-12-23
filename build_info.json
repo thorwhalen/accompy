@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T06:29:42Z",
+  "built_at": "2026-12-23T10:14:25Z",
   "package": {
     "name": "accompy",
-    "version": "0.3.32",
+    "version": "0.3.33",
     "display_name": "accompy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "c1114781e87db4c2582d0d3ba196bbf9325de113",
-    "short_commit": "c111478",
+    "commit": "0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d",
+    "short_commit": "0b5eb8f",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/accompy",
-    "commit_url": "https://github.com/thorwhalen/accompy/commit/c1114781e87db4c2582d0d3ba196bbf9325de113",
+    "commit_url": "https://github.com/thorwhalen/accompy/commit/0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/accompy",
-    "sha": "c1114781e87db4c2582d0d3ba196bbf9325de113",
+    "sha": "0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51265974788",
-    "run_url": "https://github.com/thorwhalen/accompy/actions/runs/51265974788",
+    "run_id": "51306432246",
+    "run_url": "https://github.com/thorwhalen/accompy/actions/runs/51306432246",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 34,
-    "objects_documented": 356
+    "objects_documented": 357
   },
   "pypi": {
     "checked": true,
-    "latest": "0.3.33",
+    "latest": "0.3.34",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/accompy && cd accompy\ngit checkout c1114781e87db4c2582d0d3ba196bbf9325de113\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/accompy && cd accompy\ngit checkout 0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.3.32) is behind the latest release on PyPI (0.3.33): `pip install accompy` gives newer code than these docs describe."
+      "The documented version (0.3.33) is behind the latest release on PyPI (0.3.34): `pip install accompy` gives newer code than these docs describe."
     ]
   }
 }

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=c56908ff"></script>
+    <script src="_static/documentation_options.js?v=61118ce6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.32" />
+  <meta name="docsearch:version" content="0.3.33" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -516,7 +516,8 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from a
 <p>Choose which generator to use:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">accompy</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_accompaniment</span>
 
-<span class="c1"># Auto: use MMA if available, else builtin</span>
+<span class="c1"># Auto: use MMA if available, else builtin. The builtin generator also plays what MMA's</span>
+<span class="c1"># grooves cannot: your own patterns, registered styles or chord resolver, other meters</span>
 <span class="n">generate_accompaniment</span><span class="p">(</span><span class="s2">"| Dm7 | G7 | Cmaj7 | Am7 |"</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
 
 <span class="c1"># Force builtin generator</span>
@@ -1222,7 +1223,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from a
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 06:29 UTC from <a href="https://github.com/thorwhalen/accompy/commit/c1114781e87db4c2582d0d3ba196bbf9325de113">c111478</a> (main) · accompy 0.3.32 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 10:14 UTC from <a href="https://github.com/thorwhalen/accompy/commit/0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d">0b5eb8f</a> (main) · accompy 0.3.33 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
