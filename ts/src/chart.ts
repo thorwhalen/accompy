@@ -14,7 +14,7 @@ import {
   UNNORMALIZED_SYMBOLS,
 } from "./data.generated.js";
 import { parseIrealUrl } from "./ireal.js";
-import { pyFloorDiv, pyInt, pyMod, pySplit, pyStrip, ValueError } from "./py.js";
+import { isPySpace, pyFloorDiv, pyInt, pyMod, pySplit, pyStrip, ValueError } from "./py.js";
 
 /** A chord chart: measures of chord symbols (a measure's chords share it evenly). */
 export interface Score {
@@ -66,6 +66,35 @@ export function normalizeChordSymbol(symbol: string): string {
   return s.split("/").map(rewriteSuffix).join("/");
 }
 
+/** A part of a group that names a chord by its degree: `(IV`, `bVII)`. */
+const ROMAN_NUMERAL = /^\(?[b#]*[iIvV]/;
+
+/** `(b9, #5)` or `(b9 #5)` as `(b9,#5)`, and `(add 9)` as `(add9)`. */
+function withoutSpaces(alterations: string): string {
+  const parts = pySplit(alterations);
+  if (parts.some((part) => ROMAN_NUMERAL.test(part))) return alterations;
+  let joined = "";
+  let before = "";
+  for (const part of parts) {
+    const parted = /[0-9]/.test(before.slice(-1)) && part[0] !== "," && part[0] !== ")";
+    joined += (parted ? "," : "") + part;
+    before = part;
+  }
+  return joined;
+}
+
+/**
+ * The whitespace-separated symbols of `text`. A space inside the parentheses of a symbol
+ * (`G7(b9, #5)`: right after it, naming no chord) does not end it, and is left out (or is
+ * a comma, when it parts two alterations).
+ */
+function splitSymbols(text: string): string[] {
+  const joined = text.replace(/\([^()A-G]*\)/g, (group, at: number) =>
+    at > 0 && !isPySpace(text[at - 1]!) ? withoutSpaces(group) : group,
+  );
+  return pySplit(joined);
+}
+
 /**
  * Measures of normalised chord symbols from a chart string.
  *
@@ -74,14 +103,14 @@ export function normalizeChordSymbol(symbol: string): string {
  */
 export function parseChordString(chordString: string): string[][] {
   const s = pyStrip(chordString);
-  if (!s.includes("|")) return pySplit(s).map((c) => [normalizeChordSymbol(c)]);
+  if (!s.includes("|")) return splitSymbols(s).map((c) => [normalizeChordSymbol(c)]);
   const measures: string[][] = [];
   let last: string | null = null;
   for (const part of s.split("|")) {
     const bar = pyStrip(part);
     if (!bar) continue;
     const normalized: string[] = [];
-    for (const token of pySplit(bar)) {
+    for (const token of splitSymbols(bar)) {
       const chord = normalizeChordSymbol(token === "%" || token === "x" ? (last || "C") : token);
       normalized.push(chord);
       last = chord;

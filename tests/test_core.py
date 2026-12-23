@@ -104,6 +104,24 @@ class TestChordStringParsing:
         assert result[0] == ["C"]
         assert result[1] == ["A-"]
 
+    @pytest.mark.parametrize(
+        "chart, measures",
+        [
+            ("| G7(b9, #5) | C |", [["G7(b9,#5)"], ["C"]]),
+            ("| Dm7( 9 , 11 )/G  C7(b9 #5) |", [["Dm7(9,11)/G", "C7(b9,#5)"]]),
+            ("G7(b9, #5) C", [["G7(b9,#5)"], ["C"]]),
+            ("| C7(9 13) C( add 9 ) |", [["C7(9,13)", "C(add9)"]]),
+            # What names a chord, stands alone or is not closed is no part of a symbol.
+            ("| C (Am D) |", [["C", "(A-", "D)"]]),
+            ("| C(Am D) |", [["C(A-", "D)"]]),
+            ("| C (b9, #5 |", [["C", "(b9,", "#5"]]),
+            ("| I(IV V) i7(bVII iv) |", [["I(IV", "V)", "i7(bVII", "iv)"]]),
+            ("| C(b9 | #5) |", [["C(b9"], ["#5)"]]),
+        ],
+    )
+    def test_a_space_inside_the_parentheses_of_a_symbol(self, chart, measures):
+        assert _parse_chord_string(chart) == measures
+
 
 # =============================================================================
 # Score Tests
@@ -527,7 +545,10 @@ def test_midi_time_signature_denominator_is_a_power_of_two_exponent(tmp_path):
 
     for chart_style, expected in (("swing", (4, 4)), ("waltz", (3, 4))):
         path = generate_accompaniment(
-            "| G | D7 |", style=chart_style, output_path=tmp_path / f"{chart_style}.mid", use_mma=False
+            "| G | D7 |",
+            style=chart_style,
+            output_path=tmp_path / f"{chart_style}.mid",
+            use_mma=False,
         )
         signatures = [
             (m.numerator, m.denominator)
@@ -545,4 +566,7 @@ def test_waltz_style_implies_three_four_and_plays_oom_pah_pah():
     assert max(e.time for e in events) < 6
     assert {e.time for e in events if e.channel == 0} == {0, 1, 2, 3, 4, 5}
     assert {e.time for e in events if e.channel == 1} == {1, 2, 4, 5}
-    assert generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time >= 6
+    assert (
+        generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time
+        >= 6
+    )

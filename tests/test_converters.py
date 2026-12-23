@@ -82,6 +82,50 @@ class TestMusicGenChordParser:
         assert len(cs) == 3
         assert cs.durations == [2.0, 2.0, 4.0]
 
+    @pytest.mark.parametrize(
+        "chart, chords",
+        [
+            ("Dm7(9,11) G:7", [("Dm7(9,11)", 4.0), ("G:7", 4.0)]),
+            ("(C:maj,N) D,", [("(C:maj", 2.0), ("N)", 2.0), ("D", 2.0), ("", 2.0)]),
+            ("C,b) D(9", [("C", 2.0), ("b)", 2.0), ("D(9", 4.0)]),
+            (
+                "Dm7(9, 11),G:7(b9,#5) C",
+                [("Dm7(9,11)", 2.0), ("G:7(b9,#5)", 2.0), ("C", 4.0)],
+            ),
+            ("(C:maj,G:maj)", [("(C:maj", 2.0), ("G:maj)", 2.0)]),
+        ],
+    )
+    def test_a_comma_inside_the_parentheses_of_a_symbol(self, chart, chords):
+        from accompy.chord_parsers import parse_musicgen_chord_format
+
+        assert parse_musicgen_chord_format(chart).chords == chords
+
+    def test_such_a_symbol_is_played_as_written(self):
+        from accompy.pipeline import chords_to_notes
+
+        played = chords_to_notes("D:min7(9,11) C:min(9,11) G:7(b9,#5)").notes
+        kinds = [{(n - 48) % 12 for n in notes} for notes, _ in played]
+        assert {2, 5, 9, 0} <= kinds[0] and 6 not in kinds[0]
+        assert {0, 3, 7} <= kinds[1] and 4 not in kinds[1]
+        assert {7, 11, 5} <= kinds[2]
+
+
+@pytest.mark.parametrize(
+    "parser, chart",
+    [
+        ("plain_text", "{0}G7(b9, #5) {1} C{0}"),
+        ("auto_detect", "{0}G7(b9, #5) {1} C{0}"),
+        ("roman_numeral", "{0}V7(b9, #5) {1} I{0}"),
+        ("nashville", "{0}57(b9, #5) {1} 1{0}"),
+    ],
+)
+@pytest.mark.parametrize("bars", [("|", "|"), ("", "")])
+def test_each_chart_format_keeps_a_symbol_with_a_space_whole(parser, chart, bars):
+    from accompy.pipeline import chords_to_sequence
+
+    symbols = chords_to_sequence(chart.format(*bars), parser=parser).symbols
+    assert symbols == ["G7(b9,#5)", "C"]
+
 
 class TestAutoDetect:
     def test_detects_bar_lines(self):
