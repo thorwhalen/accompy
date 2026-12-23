@@ -66,13 +66,21 @@ _MISREAD_QUALITIES = {
     "pychord": re.compile(r".*/\d.*"),  # a number after a slash is an octave to it
     "music21": re.compile(r"-.*|(?:m|min)?6/?9.*|1[13][b#].*|8.*"),
     "mingus": re.compile(r".*7\+5?|m?6/9"),
-    # it drops what is altered over a ninth or more, but in m11b5; over a seventh, an
-    # altered 11 or 13, and an altered fifth that is not alone
-    "tonal": re.compile(
-        r"(?:maj|M)add.*|.*/\d.*|(?!m11b5$)(?:m|maj|M|-|\^)*(?:9|1[13])[b#].*"
-        r"|.*7.*[b#]1[13].*|.*7[b#]5[b#].*|.*7[b#]9[b#]5.*"
-    ),
 }
+
+
+def _is_misread(quality: str, library: str | None) -> bool:
+    """Whether ``library`` reads ``quality`` as another chord than the one written.
+
+    >>> _is_misread("m7b5", "tonal"), _is_misread("-7b5", "tonal")
+    (False, True)
+    """
+    if library == "tonal":  # it drops the alterations of what is not in its table
+        from tonal.notes import chord_quality
+
+        return quality not in chord_quality
+    misread = _MISREAD_QUALITIES.get(library)
+    return misread is not None and misread.fullmatch(quality) is not None
 
 
 def is_no_chord(symbol: str) -> bool:
@@ -126,6 +134,8 @@ class _Quality:
             return replace(self, altered=())
         if self.extension:
             return replace(self, extension=0, major=False)
+        if self.sus and self.triad:  # sus4#5
+            return replace(self, triad="")
         if self.sus or self.triad == "aug":
             return _Quality()
         return None
@@ -255,16 +265,11 @@ def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
     if library == "music21":  # a "b" after the note is read as part of the quality
         root, bass = root.replace("b", "-"), bass.replace("b", "-")
     own = _LIBRARY_QUALITIES.get(library, {})
-    misread = _MISREAD_QUALITIES.get(library)
-
-    def is_misread(quality):
-        return misread is not None and misread.fullmatch(quality) is not None
-
-    qualities = [] if is_misread(written) else [written]
+    qualities = [] if _is_misread(written, library) else [written]
     read = _read_quality(unicodedata.normalize("NFKC", written))  # C\u2077 is C7
     for quality in _simpler_chords(read):
         standard = str(quality)
-        if standard in own or not is_misread(standard):
+        if standard in own or not _is_misread(standard, library):
             qualities.append(own.get(standard, standard))
     end = f"/{bass}" if bass else ""
     return [root + quality + end for quality in dict.fromkeys(qualities)]

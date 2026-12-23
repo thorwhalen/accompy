@@ -382,8 +382,22 @@ def _generate_via_mma(score: Score, config: AccompanimentConfig) -> Path:
     mma_path = Path(tempfile.mktemp(suffix=".mma"))
     midi_path = mma_path.with_suffix(".mid")
 
+    done = False
     try:
         mma_path.write_text(mma_content)
+        _run_mma(mma_path, midi_path)
+        done = True
+    finally:
+        mma_path.unlink(missing_ok=True)
+        if not done:
+            midi_path.unlink(missing_ok=True)
+
+    return midi_path
+
+
+def _run_mma(mma_path: Path, midi_path: Path) -> None:
+    """Have MMA write ``midi_path``; a RuntimeError says why it did not."""
+    try:
         subprocess.run(
             [_find_mma(), str(mma_path), "-f", str(midi_path)],
             capture_output=True,
@@ -391,15 +405,10 @@ def _generate_via_mma(score: Score, config: AccompanimentConfig) -> Path:
             check=True,
         )
     except subprocess.CalledProcessError as e:
-        midi_path.unlink(missing_ok=True)
         error_msg = (e.stderr or e.stdout or "").strip()
         raise RuntimeError(f"MMA failed: {error_msg}")
     except FileNotFoundError:
         raise RuntimeError("MMA not found. Install from https://www.mellowood.ca/mma/")
-    finally:
-        mma_path.unlink(missing_ok=True)
-
-    return midi_path
 
 
 #: The MMA track types that play each part. A groove may give a part several tracks, of
@@ -508,11 +517,15 @@ def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
     for part, track_types in _MMA_TRACK_TYPES.items():
         if part not in parts_on:
             lines.append(f"AllTracks {' '.join(track_types)} Off")
+    volumes: dict[str, float] = {}  # of a part: its loudest instrument's
     for inst, vol in config.volumes.items():
         if inst in instruments:
-            # A groove names its tracks (Drum-Kick), each with a volume of its own.
-            tracks = " ".join(_MMA_TRACK_TYPES[_PART_OF_INSTRUMENT[inst]])
-            lines.append(f"AllTracks {tracks} Volume {round(vol * 100)}%")
+            part = _PART_OF_INSTRUMENT[inst]
+            volumes[part] = max(volumes.get(part, 0), vol)
+    for part, vol in volumes.items():
+        # A groove names its tracks (Drum-Kick), each with a volume of its own.
+        tracks = " ".join(_MMA_TRACK_TYPES[part])
+        lines.append(f"AllTracks {tracks} Volume {round(vol * 100)}%")
 
     lines.append("")
 

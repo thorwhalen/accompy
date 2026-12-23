@@ -199,6 +199,11 @@ def test_only_a_chart_that_plays_differently_gets_a_new_cache_key(monkeypatch):
     # what a library reads as written is its own affair
     assert key("C^7", resolver="tonal") == old_key("C^7", resolver="tonal")
     assert not reads_as_written("Bb7", "music21") and reads_as_written("Bb7", "tonal")
+    # A chart that was respelled before too may play differently since.
+    now = key("C6/9#11", resolver="music21")
+    for earlier in (1, 2):
+        monkeypatch.setattr("accompy.rendering._SPELLING_VERSION", earlier)
+        assert key("C6/9#11", resolver="music21") != now
 
 
 @pytest.mark.parametrize("library", LIBRARIES)
@@ -249,6 +254,10 @@ def test_tonal_keeps_what_it_can_play_of_an_altered_chord():
     assert played("C9#11") == {0, 2, 4, 7, 10}
     assert played("CM9#11") == {0, 2, 4, 7, 11}
     assert played("C7b9#11") == {0, 1, 4, 7, 10}
+    assert played("C-7b5") == {0, 3, 6, 10}
+    assert played("C^7#5") == {0, 4, 8, 11}
+    assert played("C^7b5") == {0, 4, 6, 11}
+    assert played("Cmb5") == {0, 3, 6}
 
 
 def test_a_ninth_with_an_altered_eleventh_keeps_that_first():
@@ -262,6 +271,15 @@ def test_a_ninth_with_an_altered_eleventh_keeps_that_first():
     ]
 
 
+def test_a_sixth_with_an_eleventh_plays_it():
+    assert {n % 12 for n in resolve_chord("C6(11)", "music21")} == {0, 4, 5, 7, 9}
+
+
+@pytest.mark.parametrize("library", ["tonal", "pychord", "mingus"])
+def test_a_suspended_chord_stays_one_without_its_altered_fifth(library):
+    assert {n % 12 for n in resolve_chord("Csus4#5", library)} == {0, 5, 7}
+
+
 @pytest.mark.parametrize("width", [1, 2, 3, 4])
 def test_a_wav_is_read_at_any_sample_width(tmp_path, width):
     import wave
@@ -271,7 +289,7 @@ def test_a_wav_is_read_at_any_sample_width(tmp_path, width):
     from accompy.audio_renderers import _read_wav
 
     full = 2 ** (8 * width - 1)
-    levels = [0.0, 0.5, -0.5, 0.25, -0.25, 0.0]
+    levels = [0.0, 0.5, -0.5, 0.25, -0.25, 2 / full]
     offset = full if width == 1 else 0  # 8-bit samples are unsigned
     samples = [int(level * full) + offset for level in levels]
     path = tmp_path / "a.wav"

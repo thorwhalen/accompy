@@ -267,6 +267,35 @@ def test_a_style_with_no_groove_has_the_bar_of_the_groove_it_gets(monkeypatch):
     assert "Groove 68March" in unknown
 
 
+def test_a_piano_and_a_guitar_are_as_loud_as_the_louder_one():
+    """They are one part to MMA, and two volumes for it would multiply."""
+    on = {"instruments": {"guitar": True}}
+    lines = mma_lines(volumes={"piano": 0, "guitar": 0.29, "drums": -1}, **on)
+    assert [line for line in lines if "Chord" in line and "Volume" in line] == [
+        "AllTracks Chord Arpeggio Scale Plectrum Aria Melody Volume 29%"
+    ]
+    assert "AllTracks Drum Volume 0%" in lines
+
+
+@pytest.mark.parametrize("error", [KeyboardInterrupt, FileNotFoundError])
+def test_a_run_of_mma_that_is_cut_short_leaves_no_file(monkeypatch, tmp_path, error):
+    def run(command, **_):
+        open(command[3], "wb").close()
+        raise error
+
+    monkeypatch.setattr(main.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(main, "_ensure_mma_grooves", lambda: None)
+    monkeypatch.setattr(main.subprocess, "run", run)
+    absent = error is FileNotFoundError
+    with pytest.raises(RuntimeError if absent else error):
+        main._generate_via_mma(Score.from_string("| C |"), AccompanimentConfig())
+    assert list(tmp_path.iterdir()) == []
+    if absent:  # the folder for the temporary files, and not MMA
+        monkeypatch.setattr(main.tempfile, "tempdir", str(tmp_path / "gone"))
+        with pytest.raises(FileNotFoundError):
+            main._generate_via_mma(Score.from_string("| C |"), AccompanimentConfig())
+
+
 @pytest.mark.parametrize("fails", [False, True])
 def test_mma_leaves_no_file_behind_but_its_midi(monkeypatch, tmp_path, fails):
     def run(command, **_):
