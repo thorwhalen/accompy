@@ -119,6 +119,9 @@ def midi_to_audio_pretty_midi(
     >>> # audio = midi_to_audio_pretty_midi(md)
     """
     pm = md.to_pretty_midi()
+    if not any(instrument.notes for instrument in pm.instruments):
+        # a chart of no-chords only: silence, which pretty_midi cannot synthesize
+        return AudioData(waveform=np.zeros(round(pm.get_end_time() * sr)), sr=sr)
     if soundfont:
         waveform = pm.fluidsynth(fs=sr, sf2_path=soundfont)
     else:

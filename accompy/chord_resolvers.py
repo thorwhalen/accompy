@@ -9,14 +9,17 @@ Multiple backends, each wrapping a different music theory library:
 - mingus: pure Python music theory, no C dependencies
 - tonal: the existing accompy dependency (thorwhalen/tonal)
 
-Each resolver is a function: chord_symbol (str) -> list[int] (MIDI notes).
-We also provide converters that operate on whole ChordSequences.
+Each resolver is a function: chord_symbol (str) -> list[int] (MIDI notes), and reads what
+its library reads. We also provide converters that operate on whole ChordSequences: they
+give each library the symbol in its own spelling (:mod:`accompy.chord_spelling`), and leave
+the beats of a no-chord symbol (``N.C.``) silent.
 """
 
 from __future__ import annotations
 
 from typing import Callable
 
+from .chord_spelling import chord_spellings, is_no_chord
 from .converters import ChordSequence, NoteSequence, converter
 
 # Type alias: a single-chord resolver
@@ -78,12 +81,9 @@ def resolve_with_tonal(symbol: str, *, transpose: int = -12) -> list[int]:
     >>> resolve_with_tonal("Cmaj7")
     [48, 52, 55, 59]
     """
-    from tonal.chords import chord_to_notes
+    from .chord_resolution import tonal_resolver
 
-    notes = list(chord_to_notes(symbol))
-    if transpose:
-        notes = [n + transpose for n in notes]
-    return notes
+    return tonal_resolver(symbol, transpose=transpose)
 
 
 # ---------------------------------------------------------------------------
@@ -132,24 +132,68 @@ def _name_to_midi(name: str) -> int:
 # ---------------------------------------------------------------------------
 
 
-def _make_sequence_converter(
-    resolver: ChordResolver, name: str
-) -> Callable[[ChordSequence], NoteSequence]:
-    """Factory: wrap a single-chord resolver into a ChordSequence converter."""
+#: Resolver name -> its function. The names are also the libraries' in ``chord_spelling``.
+CHORD_RESOLVERS: dict[str, ChordResolver] = {
+    "pychord": resolve_with_pychord,
+    "music21": resolve_with_music21,
+    "mingus": resolve_with_mingus,
+    "tonal": resolve_with_tonal,
+}
+DFLT_RESOLVER = "pychord"
+
+
+def _try_resolver(resolver: ChordResolver, symbol: str) -> list[int]:
+    """The notes ``resolver`` reads in ``symbol``; ``[]`` when it cannot read it."""
+    try:
+        return list(resolver(symbol))
+    except Exception:  # each library has its own errors for an unknown chord
+        return []
+
+
+def _fallback_notes(symbol: str) -> list[int]:
+    """The triad played for a symbol nothing reads, an octave above the renderer's."""
+    from .renderers.midi import fallback_chord_notes
+
+    return [n + 12 for n in fallback_chord_notes(symbol)]
+
+
+def resolve_chord(symbol: str, name: str = DFLT_RESOLVER) -> list[int]:
+    """The MIDI notes of a chart's ``symbol``, read by the resolver called ``name``.
+
+    The symbol may be in any chart's spelling. ``N.C.`` and its like give no notes; a
+    symbol the library cannot read gives a simpler chord, or a triad on its root.
+
+    >>> resolve_chord("C^7"), resolve_chord("Eh7"), resolve_chord("N.C.")
+    ([48, 52, 55, 59], [52, 55, 58, 62], [])
+    """
+    if is_no_chord(symbol):
+        return []
+    resolver = CHORD_RESOLVERS[name]
+    for spelling in chord_spellings(symbol, library=name):
+        if notes := _try_resolver(resolver, spelling):
+            return notes
+    return _fallback_notes(symbol)
+
+
+def reads_as_written(symbol: str, name: str = DFLT_RESOLVER) -> bool:
+    """Whether the library plays ``symbol`` the same with no respelling.
+
+    >>> reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")
+    (True, False, False)
+    """
+    as_written = _try_resolver(CHORD_RESOLVERS[name], symbol)
+    return (as_written or _fallback_notes(symbol)) == resolve_chord(symbol, name)
+
+
+def _make_sequence_converter(name: str) -> Callable[[ChordSequence], NoteSequence]:
+    """Factory: a ChordSequence converter from the resolver called ``name``."""
 
     def convert_sequence(cs: ChordSequence) -> NoteSequence:
-        notes = []
-        for symbol, duration in cs.chords:
-            try:
-                midi_notes = resolver(symbol)
-            except Exception:
-                from .renderers.midi import fallback_chord_notes
-
-                # A major triad on the symbol's root, an octave above the renderer's.
-                midi_notes = [n + 12 for n in fallback_chord_notes(symbol)]
-            notes.append((midi_notes, duration))
         return NoteSequence(
-            notes=notes,
+            notes=[
+                (resolve_chord(symbol, name), duration)
+                for symbol, duration in cs.chords
+            ],
             tempo=cs.tempo,
             time_signature=cs.time_signature,
         )
@@ -160,10 +204,10 @@ def _make_sequence_converter(
 
 
 # Create the sequence-level converters
-chordseq_to_noteseq_pychord = _make_sequence_converter(resolve_with_pychord, "pychord")
-chordseq_to_noteseq_music21 = _make_sequence_converter(resolve_with_music21, "music21")
-chordseq_to_noteseq_mingus = _make_sequence_converter(resolve_with_mingus, "mingus")
-chordseq_to_noteseq_tonal = _make_sequence_converter(resolve_with_tonal, "tonal")
+chordseq_to_noteseq_pychord = _make_sequence_converter("pychord")
+chordseq_to_noteseq_music21 = _make_sequence_converter("music21")
+chordseq_to_noteseq_mingus = _make_sequence_converter("mingus")
+chordseq_to_noteseq_tonal = _make_sequence_converter("tonal")
 
 
 # ---------------------------------------------------------------------------

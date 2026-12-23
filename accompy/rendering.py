@@ -266,6 +266,28 @@ def _make_artifact_key(
     return "_".join(parts) + suffix
 
 
+#: Raised when :mod:`accompy.chord_spelling` changes what a respelled chord plays.
+_SPELLING_VERSION = 1
+
+
+def _spelling_version(cs, resolver: str | None) -> int | None:
+    """What a render's key says of chord spelling: ``None`` when it makes no difference.
+
+    A chart whose every symbol the resolver's library reads as written keeps the key it
+    always had; one with a respelled or silent symbol gets a key of its own, so that a
+    render made before the respelling is not reused.
+    """
+    from .chord_resolvers import CHORD_RESOLVERS, DFLT_RESOLVER, reads_as_written
+
+    name = resolver or DFLT_RESOLVER
+    if name not in CHORD_RESOLVERS:  # a converter registered by the caller
+        return None
+    symbols = dict.fromkeys(symbol for symbol, _ in cs.chords)
+    if all(reads_as_written(symbol, name) for symbol in symbols):
+        return None
+    return _SPELLING_VERSION
+
+
 def _ensure_chord_sequence(
     chords, *, bpm: int = 100, time_signature: tuple[int, int] | None = None
 ):
@@ -649,6 +671,9 @@ def render_chords(
         if sr == 44100
         else sr,  # 44100 is the default: its keys stay as they were
         chords_to_midi_audio=_callable_id(chords_to_midi_audio),
+        spelling=None
+        if chords_to_midi_audio is not None
+        else _spelling_version(cs, resolver),
     )
     midi_audio_key = _make_artifact_key(
         chords_repr,
