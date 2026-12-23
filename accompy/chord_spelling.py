@@ -63,7 +63,7 @@ _LIBRARY_QUALITIES = {
 #: The qualities a library reads as another chord than the one written.
 _MISREAD_QUALITIES = {
     "pychord": re.compile(r".*/\d.*"),  # a number after a slash is an octave to it
-    "music21": re.compile(r"-.*|(?:m|min)?6/?9|1[13][b#].*"),
+    "music21": re.compile(r"-.*|(?:m|min)?6/?9.*|1[13][b#].*"),
     "mingus": re.compile(r".*7\+5?|m?6/9"),
     # it drops what is altered over a ninth or more, but in m11b5
     "tonal": re.compile(
@@ -226,7 +226,7 @@ def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
     """
     symbol = symbol.strip().replace("\u266f", "#").replace("\u266d", "b")
     match = _CHORD.fullmatch(symbol)
-    if match is None or "," in symbol:
+    if match is None:
         return [symbol]
     root, written, bass = match["root"], match["quality"], match["bass"] or ""
     if library == "music21":  # a "b" after the note is read as part of the quality
