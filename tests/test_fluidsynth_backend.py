@@ -105,7 +105,7 @@ def song(tmp_path):
     return song
 
 
-@pytest.mark.parametrize("program", ["ffmpeg", "pydub"])
+@pytest.mark.parametrize("program", ["ffmpeg", "pydub", "pydub, as ffmpeg has a bad format"])
 def test_an_output_stays_until_the_new_one_is_complete(song, tmp_path, monkeypatch, program):
     def half(path, *_, **__):
         Path(path).write_bytes(b"half")
@@ -114,13 +114,15 @@ def test_an_output_stays_until_the_new_one_is_complete(song, tmp_path, monkeypat
     def run(cmd, **_):
         if program == "pydub":
             raise PermissionError("ffmpeg")  # there, but not to be executed
+        if program != "ffmpeg":
+            raise OSError(errno.ENOEXEC, "Exec format error")
         Path(cmd[-1]).write_bytes(b"half")
         raise subprocess.CalledProcessError(1, cmd, b"", b"no space left")
 
     segment = types.SimpleNamespace(from_wav=lambda _: types.SimpleNamespace(export=half))
     monkeypatch.setitem(sys.modules, "pydub", types.SimpleNamespace(AudioSegment=segment))
     monkeypatch.setattr(fluidsynth.subprocess, "run", run)
-    with pytest.raises(RuntimeError, match=f"{program} could not write song.mp3: no space left"):
+    with pytest.raises(RuntimeError, match=f"{program[:6].strip(',')} could not write song.mp3: no space left"):
         fluidsynth.convert_audio(tmp_path / "in.wav", song)
     assert [(p.name, p.read_bytes()) for p in song.parent.iterdir()] == [("song.mp3", b"mine")]
 
@@ -156,6 +158,25 @@ def test_the_output_is_the_same_file_as_before(backend, song, tmp_path):
     after = song.stat()
     assert (after.st_ino, after.st_uid, after.st_mode) == (before.st_ino, before.st_uid, before.st_mode)
     assert other.read_bytes() == b".mp3:w"
+
+
+def test_the_converter_is_given_the_name_of_the_output(backend, tmp_path, monkeypatch):
+    asked, run = [], fluidsynth.subprocess.run
+    monkeypatch.setattr(fluidsynth.subprocess, "run", lambda cmd, **k: (asked.extend(cmd), run(cmd, **k))[1])
+    (tmp_path / "in.wav").write_bytes(b"w")
+    (tmp_path / ".mp3").write_bytes(b"mine")  # all name and no suffix, for a Path
+    fluidsynth.convert_audio(tmp_path / "in.wav", tmp_path / ".mp3")
+    assert Path(asked[-1]).name == ".mp3" and (tmp_path / ".mp3").read_bytes() != b"mine"
+
+
+def test_no_room_for_a_temporary_folder_is_named(backend, song, tmp_path, monkeypatch):
+    def refuse(*_, **__):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(fluidsynth.tempfile, "TemporaryDirectory", refuse)
+    with pytest.raises(RuntimeError, match="song.mp3 in: .*No space left"):
+        fluidsynth.convert_audio(tmp_path / "in.wav", song)
+    assert song.read_bytes() == b"mine"
 
 
 def test_an_output_that_may_not_be_written_is_named(backend, song, tmp_path, monkeypatch):
@@ -209,4 +230,8 @@ def test_a_dash_is_a_file_name_for_fluidsynth_too(backend, tmp_path, monkeypatch
     )
     assert backend.render_to_file(Path("-in.mid"), Path("-")) == Path("-")
     assert str(Path("-").absolute()) in asked and str(Path("-in.mid").absolute()) in asked
+    asked.clear()
+    backend.soundfont_path = Path("-x.sf2")
+    backend.render_to_file(Path("-in.mid"), Path("-"))
+    assert str(Path("-x.sf2").absolute()) in asked
     assert (tmp_path / "-").read_bytes() == b"rendered"

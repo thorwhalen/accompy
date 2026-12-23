@@ -165,18 +165,24 @@ def _kept_until_complete(output_path: Path) -> Iterator[Path]:
     """The path to write ``output_path`` to: a temporary one when it is a file already.
 
     The complete file is copied over the old one, not moved, so that its mode, its owner
-    and its links stay. Only a failure of that copy (a full disk) can leave it cut.
+    and its links stay. Only a failure (a full disk) or an interrupt of that copy can
+    leave it cut.
     """
     if not os.path.isfile(output_path):
         yield output_path
         return
-    with tempfile.TemporaryDirectory(prefix="accompy-") as tmp:
-        path = Path(tmp) / f"new{output_path.suffix}"
+    name = output_path.name
+    try:
+        folder = tempfile.TemporaryDirectory(prefix="accompy-")
+    except OSError as e:
+        raise RuntimeError(f"No temporary folder to make {name} in: {e}") from e
+    with folder as tmp:
+        path = Path(tmp) / name
         yield path
         try:
             shutil.copyfile(path, output_path)
         except OSError as e:
-            raise RuntimeError(f"Could not write {output_path.name}: {e}") from e
+            raise RuntimeError(f"Could not write {name}: {e}") from e
 
 
 def _convert(input_path: Path, output_path: Path, *, name: str) -> None:
