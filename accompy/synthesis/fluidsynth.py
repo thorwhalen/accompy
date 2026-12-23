@@ -7,8 +7,13 @@ FluidSynth is the default and most widely-supported backend for accompy.
 
 from __future__ import annotations
 
+import errno
+import os
+import shutil
 import subprocess
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Optional
 
@@ -63,7 +68,8 @@ class FluidSynthBackend(SynthesizerBackend):
             Path to created audio file
         """
         if output_path.suffix.lower() in ("", ".wav"):
-            self._render_wav(midi_path, output_path, sample_rate=sample_rate)
+            with _kept_until_complete(output_path) as wav_path:
+                self._render_wav(midi_path, wav_path, sample_rate=sample_rate)
         else:
             with tempfile.TemporaryDirectory(prefix="accompy-") as tmp:
                 wav_path = Path(tmp) / "render.wav"
@@ -82,11 +88,11 @@ class FluidSynthBackend(SynthesizerBackend):
                     "fluidsynth",
                     "-ni",  # No interactive shell
                     "-F",
-                    str(wav_path),  # Output file
+                    str(Path(wav_path).absolute()),  # Output file ("-" is a name too)
                     "-r",
                     str(sample_rate),  # Sample rate
-                    str(self.soundfont_path),  # SoundFont file
-                    str(midi_path),  # MIDI input file
+                    str(Path(self.soundfont_path).absolute()),  # SoundFont file
+                    str(Path(midi_path).absolute()),  # MIDI input file
                 ],
                 check=True,
                 capture_output=True,
@@ -140,6 +146,8 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
     """
     Convert audio between formats using ffmpeg or pydub.
 
+    An output file that exists stays as it was when the conversion fails.
+
     Args:
         input_path: Input audio file
         output_path: Output audio file
@@ -148,6 +156,37 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
         RuntimeError: If the conversion fails, or neither ffmpeg nor pydub is available
     """
     output_path = Path(output_path).absolute()  # a name may start with a dash
+    with _kept_until_complete(output_path) as path:
+        _convert(input_path, path, name=output_path.name)
+
+
+@contextmanager
+def _kept_until_complete(output_path: Path) -> Iterator[Path]:
+    """The path to write ``output_path`` to: a temporary one when it is a file already.
+
+    The complete file is copied over the old one, not moved, so that its mode, its owner
+    and its links stay. Only a failure (a full disk) or an interrupt of that copy can
+    leave it cut.
+    """
+    if not os.path.isfile(output_path):
+        yield output_path
+        return
+    name = output_path.name
+    try:
+        folder = tempfile.TemporaryDirectory(prefix="accompy-")
+    except OSError as e:
+        raise RuntimeError(f"No temporary folder to make {name} in: {e}") from e
+    with folder as tmp:
+        path = Path(tmp) / name
+        yield path
+        try:
+            shutil.copyfile(path, output_path)
+        except OSError as e:
+            raise RuntimeError(f"Could not write {name}: {e}") from e
+
+
+def _convert(input_path: Path, output_path: Path, *, name: str) -> None:
+    """Write the converted audio to ``output_path``; errors call it ``name``."""
     try:
         subprocess.run(
             ["ffmpeg", "-y", "-i", str(input_path), str(output_path)],
@@ -156,10 +195,14 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
         )
     except subprocess.CalledProcessError as e:
         raise RuntimeError(
-            f"ffmpeg could not write {output_path.name}: "
+            f"ffmpeg could not write {name}: "
             f"{(e.stderr or b'').decode(errors='replace').strip()[-500:]}"
         ) from e
-    except FileNotFoundError:
+    except OSError as e:
+        absent = isinstance(e, (FileNotFoundError, PermissionError))
+        if not absent and e.errno != errno.ENOEXEC:
+            raise RuntimeError(f"ffmpeg could not write {name}: {e}") from e
+        # no ffmpeg, or one that cannot be executed
         try:
             from pydub import AudioSegment
 
@@ -167,8 +210,8 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
             audio.export(str(output_path), format=output_path.suffix[1:])
         except ImportError:
             raise RuntimeError(
-                "Neither ffmpeg nor pydub available for audio conversion.\n"
+                f"Could not write {name}: neither ffmpeg nor pydub is available.\n"
                 "Install with: brew install ffmpeg OR pip install pydub"
             )
         except Exception as e:  # pydub needs ffmpeg itself for anything but WAV
-            raise RuntimeError(f"pydub could not write {output_path.name}: {e}") from e
+            raise RuntimeError(f"pydub could not write {name}: {e}") from e
