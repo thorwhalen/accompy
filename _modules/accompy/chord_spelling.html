@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=39181258"></script>
+    <script src="../../_static/documentation_options.js?v=9d609641"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.36" />
+  <meta name="docsearch:version" content="0.3.37" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -777,7 +777,7 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: The qualities a library reads as another chord than the one written.</span>
 <span class="n">_MISREAD_QUALITIES</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"pychord"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">".*/\d.*"</span><span class="p">),</span>  <span class="c1"># a number after a slash is an octave to it</span>
-    <span class="s2">"music21"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"-.*|(?:m|min)?6/?9|1[13][b#].*"</span><span class="p">),</span>
+    <span class="s2">"music21"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"-.*|(?:m|min)?6/?9.*|1[13][b#].*"</span><span class="p">),</span>
     <span class="s2">"mingus"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">".*7\+5?|m?6/9"</span><span class="p">),</span>
     <span class="c1"># it drops what is altered over a ninth or more, but in m11b5</span>
     <span class="s2">"tonal"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
@@ -945,7 +945,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="n">symbol</span> <span class="o">=</span> <span class="n">symbol</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\u266f</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"#"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\u266d</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">)</span>
     <span class="n">match</span> <span class="o">=</span> <span class="n">_CHORD</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">","</span> <span class="ow">in</span> <span class="n">symbol</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">symbol</span><span class="p">]</span>
     <span class="n">root</span><span class="p">,</span> <span class="n">written</span><span class="p">,</span> <span class="n">bass</span> <span class="o">=</span> <span class="n">match</span><span class="p">[</span><span class="s2">"root"</span><span class="p">],</span> <span class="n">match</span><span class="p">[</span><span class="s2">"quality"</span><span class="p">],</span> <span class="n">match</span><span class="p">[</span><span class="s2">"bass"</span><span class="p">]</span> <span class="ow">or</span> <span class="s2">""</span>
     <span class="k">if</span> <span class="n">library</span> <span class="o">==</span> <span class="s2">"music21"</span><span class="p">:</span>  <span class="c1"># a "b" after the note is read as part of the quality</span>
