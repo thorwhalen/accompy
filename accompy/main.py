@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 from typing import Any, Optional, Union, Literal
 
@@ -71,7 +72,11 @@ def generate_accompaniment(
         output_format: Output format (wav, mp3, flac, midi)
         config: Full configuration object (overrides other params if provided)
         use_mma: If True and MMA available, use MMA backend
-        backend: Explicitly select backend ('auto', 'mma', 'builtin')
+        backend: Explicitly select backend ('auto', 'mma', 'builtin'). 'auto', the
+            default, is MMA when it is installed and can play what is asked. The built-in
+            engine plays the rest, and what MMA fails on: patterns or a chord resolver of your own, a style with
+            no MMA groove, a meter the groove cannot be cut to. 'mma' always plays MMA's
+            own grooves and chords (Swing for a style with no groove).
         autoplay: If True, automatically play the generated audio
 
     Returns:
@@ -148,23 +153,28 @@ def generate_accompaniment(
         output_path = output_path.with_suffix(".mid")
 
     # Select backend
-    selected_backend: BackendType
     if backend is None:
-        selected_backend = "mma" if (use_mma and _mma_available()) else "builtin"
-    else:
-        selected_backend = backend
-        if selected_backend == "auto":
-            selected_backend = "mma" if _mma_available() else "builtin"
-        elif selected_backend == "mma" and not _mma_available():
-            raise RuntimeError(
-                "MMA backend requested but MMA is not available. "
-                "Install MMA (see https://www.mellowood.ca/mma/) or use backend='builtin'."
-            )
+        backend = "auto" if use_mma else "builtin"
+    selected_backend: BackendType = backend
+    if backend == "auto":
+        suits_mma = _suits_mma(score, config) and _mma_available()
+        selected_backend = "mma" if suits_mma else "builtin"
+    elif backend == "mma" and not _mma_available():
+        raise RuntimeError(
+            "MMA backend requested but MMA is not available. "
+            "Install MMA (see https://www.mellowood.ca/mma/) or use backend='builtin'."
+        )
 
     # Generate MIDI
+    midi_path = None
     if selected_backend == "mma":
-        midi_path = _generate_via_mma(score, config)
-    else:
+        try:
+            midi_path = _generate_via_mma(score, config)
+        except RuntimeError as error:  # a chord or groove MMA does not know
+            if backend != "auto":
+                raise
+            warnings.warn(f"{error}\nUsing the built-in engine instead.", stacklevel=2)
+    if midi_path is None:
         # Use new modular renderer
         pattern_source = config.pattern_source or get_pattern_registry()
         chord_resolver = config.chord_resolver or get_chord_resolver()
@@ -389,6 +399,94 @@ def _generate_via_mma(score: Score, config: AccompanimentConfig) -> Path:
     return midi_path
 
 
+#: The MMA track types that play each part. A groove may give a part several tracks, of
+#: several types (a walking bass, a guitar and a piano comping).
+_MMA_TRACK_TYPES = {
+    "drums": ("Drum",),
+    "bass": ("Bass", "Walk"),
+    "comping": ("Chord", "Arpeggio", "Scale", "Plectrum", "Aria", "Melody"),
+}
+#: The part an instrument plays: MMA's grooves do not tell a piano from a guitar.
+_PART_OF_INSTRUMENT = {
+    "drums": "drums",
+    "bass": "bass",
+    "piano": "comping",
+    "guitar": "comping",
+}
+
+
+def _instruments_on(config: AccompanimentConfig) -> list[str]:
+    """The instruments that play; one ``config.instruments`` does not name has its default."""
+    enabled = {**AccompanimentConfig().instruments, **config.instruments}
+    return [inst for inst in _PART_OF_INSTRUMENT if enabled[inst]]
+
+
+def _stock_patterns():
+    """The patterns accompy ships, whatever has been registered since."""
+    from .patterns import PatternRegistry
+
+    stock = PatternRegistry()
+    stock.register_builtin_patterns()
+    return stock
+
+
+def _is_customized(config: AccompanimentConfig) -> bool:
+    """Whether the caller has patterns or a chord resolver that only the built-in engine plays."""
+    from .chord_resolution import tonal_resolver
+
+    if config.pattern_source or config.chord_resolver:
+        return True
+    if get_chord_resolver() is not tonal_resolver:
+        return True
+    stock, style = _stock_patterns(), config.style
+    return style in stock and get_pattern_registry().get(style) != stock[style]
+
+
+def _groove_bar(style: StyleName) -> int | None:
+    """The beats in a bar of the style's groove; None for a groove the user chose."""
+    from .data_access import packaged_resource_json
+
+    if _get_groove_map().get(style) != packaged_resource_json("groove_map.json").get(
+        style
+    ):
+        return None
+    return style_time_signature(_stock_patterns(), style)[0]
+
+
+def _groove_fits(score: Score, style: StyleName) -> bool:
+    """Whether the style's groove, cut if need be, has the score's bars and their chords."""
+    groove_bar = _groove_bar(style)
+    if groove_bar is None:  # its meter is not known here: the user's choice stands
+        return True
+    beats, unit = score.time_signature
+    most_chords = max(map(len, score.measures), default=0)
+    return unit == 4 and most_chords <= beats <= groove_bar
+
+
+def _suits_mma(score: Score, config: AccompanimentConfig) -> bool:
+    """Whether MMA can play ``score`` as ``config`` asks."""
+    return (
+        not _is_customized(config)
+        and config.style in _get_groove_map()
+        and bool(_instruments_on(config))
+        and _groove_fits(score, config.style)
+    )
+
+
+def _meter_lines(score: Score, config: AccompanimentConfig) -> list[str]:
+    """The lines that give a groove the score's meter; none when it keeps its own."""
+    style = config.style if config.style in _get_groove_map() else DFLT_STYLE
+    groove_bar = _groove_bar(style)
+    if groove_bar is None or not _groove_fits(score, style):
+        return []
+    beats, unit = score.time_signature
+    lines = [f"TimeSig {beats}/{unit}"]
+    n_bars = len(score.measures) * max(1, config.repeats)
+    if n_bars and beats < groove_bar:
+        lines.append(f"Truncate {beats} Count={n_bars}")
+    return lines
+
+
 def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
     """Convert Score to MMA format."""
     lines = [
@@ -398,21 +496,19 @@ def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
         f"Tempo {config.tempo}",
         "",
         f"Groove {_style_to_groove(config.style)}",
+        *_meter_lines(score, config),  # after the groove, which sets its own
         "",
     ]
 
-    # Volume adjustments — MMA syntax is "TrackName Volume N"
-    _mma_track_names = {
-        "drums": "Drum",
-        "bass": "Bass",
-        "piano": "Chord",  # MMA's chording track
-        "guitar": "Chord",
-    }
+    instruments = _instruments_on(config)
+    parts_on = {_PART_OF_INSTRUMENT[inst] for inst in instruments}
+    for part, track_types in _MMA_TRACK_TYPES.items():
+        if part not in parts_on:
+            lines.append(f"AllTracks {' '.join(track_types)} Off")
     for inst, vol in config.volumes.items():
-        if config.instruments.get(inst, False):
-            track = _mma_track_names.get(inst)
-            if track:
-                lines.append(f"{track} Volume {int(vol * 100)}")
+        if inst in instruments:
+            track = _MMA_TRACK_TYPES[_PART_OF_INSTRUMENT[inst]][0]
+            lines.append(f"{track} Volume {int(vol * 100)}")
 
     lines.append("")
 
