@@ -119,6 +119,9 @@ def midi_to_audio_pretty_midi(
     >>> # audio = midi_to_audio_pretty_midi(md)
     """
     pm = md.to_pretty_midi()
+    if not any(instrument.notes for instrument in pm.instruments):
+        # a chart of no-chords only: silence, which pretty_midi cannot synthesize
+        return AudioData(waveform=np.zeros(round(pm.get_end_time() * sr)), sr=sr)
     if soundfont:
         waveform = pm.fluidsynth(fs=sr, sf2_path=soundfont)
     else:
@@ -170,8 +173,12 @@ def midi_to_audio_tonal(
 # ---------------------------------------------------------------------------
 
 
+#: The peak, as a part of full scale, under which a file is silent (-60 dB).
+_SILENT_PEAK = 0.001
+
+
 def _read_wav(path: str) -> np.ndarray:
-    """Read a WAV file into a numpy float64 array (mono)."""
+    """Read a WAV file into a numpy float64 array (mono), its peak at 1 unless silent."""
     import wave
 
     with wave.open(path, "rb") as wf:
@@ -191,12 +198,11 @@ def _read_wav(path: str) -> np.ndarray:
     if n_channels > 1:
         samples = samples.reshape(-1, n_channels).mean(axis=1)
 
-    # Normalize to [-1, 1]
-    peak = np.max(np.abs(samples))
-    if peak > 0:
-        samples = samples / peak
-
-    return samples
+    # Normalize to [-1, 1]; what a synthesizer leaves in a silent file is not music
+    peak = np.max(np.abs(samples), initial=0)
+    if peak <= _SILENT_PEAK * 2 ** (8 * sampwidth - 1):
+        return np.zeros_like(samples)
+    return samples / peak
 
 
 # ---------------------------------------------------------------------------

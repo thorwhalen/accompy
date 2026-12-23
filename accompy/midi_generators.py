@@ -21,6 +21,20 @@ from typing import Callable
 from .converters import ChordSequence, MidiData, NoteSequence, converter
 
 
+#: The text event that marks the end of a sequence whose last beats are silent, since a
+#: MIDI file otherwise ends with its last note.
+_END_MARK = "end"
+
+
+def _ends_silent(ns: NoteSequence) -> bool:
+    """Whether the last chord of ``ns`` has no notes (``N.C.``).
+
+    >>> _ends_silent(NoteSequence([([60], 4.0), ([], 4.0)])), _ends_silent(NoteSequence([]))
+    (True, False)
+    """
+    return bool(ns.notes) and not ns.notes[-1][0]
+
+
 # ---------------------------------------------------------------------------
 # NoteSequence -> MidiData via pretty_midi
 # ---------------------------------------------------------------------------
@@ -63,6 +77,8 @@ def noteseq_to_midi_pretty_midi(
             inst.notes.append(note)
         current_beat += duration_beats
 
+    if _ends_silent(ns):
+        pm.text_events.append(pretty_midi.Text(_END_MARK, current_beat * beat_duration))
     pm.instruments.append(inst)
     return MidiData(
         pretty_midi_obj=pm,
@@ -100,6 +116,8 @@ def noteseq_to_midi_midiutil(ns: NoteSequence) -> MidiData:
         for pitch in midi_notes:
             midi.addNote(track, channel, pitch, current_beat, duration_beats, 90)
         current_beat += duration_beats
+    if _ends_silent(ns):
+        midi.addText(track, current_beat, _END_MARK)
 
     buf = io.BytesIO()
     midi.writeFile(buf)
@@ -154,6 +172,9 @@ def noteseq_to_midi_mido(ns: NoteSequence) -> MidiData:
         delta = tick - prev_tick
         track.append(mido.Message(msg_type, note=pitch, velocity=vel, time=delta))
         prev_tick = tick
+    if _ends_silent(ns):
+        delta = int(beat_pos * ticks_per_beat) - prev_tick
+        track.append(mido.MetaMessage("text", text=_END_MARK, time=delta))
 
     buf = io.BytesIO()
     mid.save(file=buf)
