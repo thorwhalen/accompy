@@ -73,7 +73,8 @@ def mma_score_to_wav(
 
     Args:
         score: A :class:`Score` with chord measures. Its time signature says on which
-            beats the chords of a bar change: give it the groove's.
+            beats the chords of a bar change: give it as many beats as the groove's MMA
+            ``Time`` (``(2, 4)`` for ``68March``), or MMA may refuse a beat.
         output_path: Destination WAV file path.
         groove: MMA groove name (case-sensitive).
         tempo: Tempo in BPM.

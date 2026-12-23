@@ -516,12 +516,18 @@ def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
 
     lines.append("")
 
-    return "\n".join([*lines, *_mma_bars(score, repeats=config.repeats)])
+    style = config.style if config.style in _get_groove_map() else DFLT_STYLE
+    bars = _mma_bars(score, repeats=config.repeats, groove_bar=_groove_bar(style))
+    return "\n".join([*lines, *bars])
 
 
-def _mma_bars(score: Score, *, repeats: int = 1) -> list[str]:
+def _mma_bars(
+    score: Score, *, repeats: int = 1, groove_bar: int | None = None
+) -> list[str]:
     """The numbered bars of a score for MMA, each chord on the beat where it starts: MMA
-    gives chords without one a beat each. The beats are those of the built-in engine.
+    gives chords without one a beat each. The beats are those of the built-in engine, in
+    a bar no longer than the groove's (``groove_bar`` beats, when known): MMA refuses a
+    beat that its bar does not have.
 
     MMA's Repeat/RepeatEnd only doubles (no count argument), so all repetitions are
     written out.
@@ -529,10 +535,11 @@ def _mma_bars(score: Score, *, repeats: int = 1) -> list[str]:
     >>> _mma_bars(Score.from_string("| C A- | F | D-7 G7 C |"))
     ['1 C@1 Am@3', '2 F', '3 Dm7@1 G7@3 C@4']
     """
-    beats_per_bar = score.time_signature[0]
+    beats = score.time_signature[0]
+    beats_per_bar = min(beats, groove_bar or beats)
 
     def bar(measure) -> str:
-        chords = [_ireal_chord_to_mma(chord) for chord in measure]
+        chords = [_ireal_chord_to_mma(chord) or "z" for chord in measure]
         if len(chords) < 2:
             return "".join(chords) or "z"
         spans = bar_chord_spans(beats_per_bar, len(chords))

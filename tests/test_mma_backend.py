@@ -186,6 +186,8 @@ def bars(lines):
         ("| C Am F | G |", (4, 4), ["C@1 Am@3 F@4", "G"]),
         ("| C Am F G |", (4, 4), ["C@1 Am@2 F@3 G@4"]),
         ("| C Am | F |", (3, 4), ["C@1 Am@3", "F"]),
+        ("| C Am F | G |", (3, 4), ["C@1 Am@2 F@3", "G"]),
+        ("| C Am | F |", (2, 4), ["C@1 Am@2", "F"]),
         ("| C Am F G Em |", (4, 4), ["C@1 Am@1.8 F@2.6 G@3.4 Em@4.2"]),
     ],
 )
@@ -201,10 +203,25 @@ def test_the_chords_of_a_bar_change_on_the_beats_of_the_builtin_engine(
     assert [float(beat) - 1 for beat in first] == pytest.approx(starts)
 
 
-def test_every_repeat_is_written_and_an_empty_bar_is_silent():
-    score = Score(measures=[["C", "A-"], []])
+def test_every_repeat_is_written_and_an_empty_bar_or_chord_is_silent():
+    score = Score(measures=[["C", "A-"], [], ["", "C"]])
     lines = main._score_to_mma(score, AccompanimentConfig(repeats=2)).splitlines()
-    assert bars(lines) == {1: "C@1 Am@3", 2: "z", 3: "C@1 Am@3", 4: "z"}
+    once = ["C@1 Am@3", "z", "z@1 C@3"]
+    assert list(bars(lines).values()) == once * 2 and list(bars(lines)) == [
+        *range(1, 7)
+    ]
+    lines = main._score_to_mma(score, AccompanimentConfig(repeats=0)).splitlines()
+    assert list(bars(lines).values()) == once
+
+
+@pytest.mark.parametrize(
+    "style, meter, expected",
+    [("waltz", (4, 4), "C@1 Am@2 F@3"), ("swing", (6, 8), "C@1 Am@3 F@4")],
+)
+def test_no_chord_is_on_a_beat_the_groove_does_not_have(style, meter, expected):
+    """MMA refuses it, when it is asked for with a chart in a longer meter."""
+    lines = mma_lines("| C Am F |", time_signature=meter, style=style, repeats=1)
+    assert bars(lines) == {1: expected}
 
 
 def test_a_wav_of_a_groove_changes_chords_on_the_same_beats(monkeypatch, tmp_path):
