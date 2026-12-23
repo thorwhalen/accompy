@@ -1,0 +1,173 @@
+"""What reaches MMA, and what the built-in engine plays instead (MMA itself is faked)."""
+
+import pytest
+
+from accompy import AccompanimentConfig, Score, generate_accompaniment, main
+from accompy.patterns import get_pattern_registry, register_style
+
+
+def mma_lines(chords="| C | Am |", *, time_signature=(4, 4), **config):
+    score = Score.from_string(chords, time_signature=time_signature)
+    return main._score_to_mma(score, AccompanimentConfig(**config)).splitlines()
+
+
+@pytest.fixture
+def engine_of(monkeypatch, tmp_path):
+    """The engine that plays a chart when MMA is installed."""
+    played = []
+
+    def fake(name):
+        def generate(score, config, **_):
+            played.append(name)
+            path = tmp_path / f"{len(played)}-{name}.mid"
+            path.write_bytes(b"")
+            return path
+
+        return generate
+
+    monkeypatch.setattr(main, "_mma_available", lambda: True)
+    monkeypatch.setattr(main, "_generate_via_mma", fake("mma"))
+    monkeypatch.setattr(main, "generate_builtin_midi", fake("builtin"))
+
+    def engine_of(chords="| C | Am |", **kwargs):
+        out = tmp_path / "out.mid"
+        generate_accompaniment(chords, output_path=out, **kwargs)
+        return played[-1]
+
+    return engine_of
+
+
+@pytest.fixture
+def registry(monkeypatch):
+    """The global pattern registry, put back afterwards."""
+    registry = get_pattern_registry()
+    monkeypatch.setattr(registry, "_patterns", dict(registry._patterns))
+    return registry
+
+
+@pytest.mark.parametrize(
+    "instruments, silenced",
+    [
+        ({"drums": False}, ["Drum"]),
+        ({"bass": False}, ["Bass Walk"]),
+        ({"piano": False}, ["Chord Arpeggio Scale Plectrum Aria Melody"]),
+        ({"piano": False, "guitar": True}, []),
+        ({}, []),
+    ],
+)
+def test_a_disabled_instrument_is_silenced(instruments, silenced):
+    lines = mma_lines(instruments=instruments)
+    off = [line for line in lines if line.endswith(" Off")]
+    assert off == [f"AllTracks {tracks} Off" for tracks in silenced]
+    groove = lines.index("Groove Swing")
+    assert all(lines.index(line) > groove for line in off)  # a groove turns tracks on
+
+
+def test_the_volume_of_a_disabled_instrument_is_not_written():
+    lines = mma_lines(instruments={"drums": False}, volumes={"drums": 0.5, "bass": 0.6})
+    assert "Bass Volume 60" in lines
+    assert not any(line.startswith("Drum Volume") for line in lines)
+
+
+def test_the_time_signature_is_written_and_longer_grooves_are_cut():
+    lines = mma_lines(time_signature=(3, 4), style="swing", repeats=2)
+    assert "TimeSig 3/4" in lines and "Truncate 3 Count=4" in lines
+    assert lines.index("TimeSig 3/4") > lines.index("Groove Swing")
+    waltz = mma_lines(time_signature=(3, 4), style="waltz")
+    assert "TimeSig 3/4" in waltz
+    assert not any(line.startswith("Truncate") for line in waltz)
+
+
+@pytest.mark.parametrize(
+    "chords, time_signature, style",
+    [
+        ("| C | Am |", (4, 4), "waltz"),  # longer than the groove's bar
+        ("| C | Am |", (6, 8), "swing"),  # accompy's own beat there is the eighth
+        ("| C D E F | G |", (3, 4), "swing"),  # more chords than beats
+    ],
+)
+def test_a_meter_the_groove_cannot_have_leaves_it_as_it_is(
+    chords, time_signature, style, engine_of
+):
+    lines = mma_lines(chords, time_signature=time_signature, style=style)
+    assert not any(line.startswith(("TimeSig", "Truncate")) for line in lines)
+    chart = Score.from_string(chords, time_signature=time_signature)
+    assert engine_of(chart, style=style) == "builtin"
+    assert engine_of(chart, style=style, backend="mma") == "mma"
+
+
+def test_a_groove_the_user_chose_keeps_its_own_meter(monkeypatch, engine_of):
+    grooves = {**main._get_groove_map(), "swing": "Jazz54", "mine": "Bebop"}
+    monkeypatch.setattr(main, "_get_groove_map", lambda: grooves)
+    lines = mma_lines(time_signature=(5, 4), style="swing")
+    assert "Groove Jazz54" in lines
+    assert not any(line.startswith(("TimeSig", "Truncate")) for line in lines)
+    chart = Score.from_string("| C | Am |", time_signature=(5, 4))
+    assert engine_of(chart, style="swing") == "mma"
+    assert "Groove Bebop" in mma_lines(style="mine")
+
+
+def test_patterns_registered_for_a_style_do_not_change_its_groove(registry):
+    before = mma_lines(time_signature=(3, 4), style="waltz")
+    register_style("waltz", **registry["swing"])
+    assert mma_lines(time_signature=(3, 4), style="waltz") == before
+
+
+def test_what_mma_fails_on_is_played_by_the_builtin_engine(engine_of, monkeypatch):
+    def fail(score, config):
+        raise RuntimeError("MMA failed: Illegal/Unknown chord name")
+
+    monkeypatch.setattr(main, "_generate_via_mma", fail)
+    with pytest.warns(UserWarning, match="Unknown chord name"):
+        assert engine_of() == "builtin"
+    with pytest.raises(RuntimeError, match="Unknown chord name"):
+        engine_of(backend="mma")
+
+
+def test_a_style_with_no_groove_is_swing_when_mma_is_asked_for():
+    lines = mma_lines(style="mine", time_signature=(3, 4))
+    assert "Groove Swing" in lines and "Truncate 3 Count=4" in lines
+
+
+def test_a_stock_style_is_played_by_mma(engine_of):
+    assert engine_of() == "mma"
+    assert engine_of(use_mma=False) == "builtin"
+    assert engine_of(backend="builtin") == "builtin"
+
+
+@pytest.mark.parametrize("backend", [None, "auto"])
+def test_the_builtin_engine_plays_what_mma_cannot(engine_of, registry, backend):
+    from accompy.patterns import get_patterns
+
+    rock = get_patterns("rock")
+    register_style("mine", **rock)
+    assert engine_of(style="mine", backend=backend) == "builtin"
+
+    chart = Score.from_string("| C | Am |", time_signature=(5, 4))
+    assert engine_of(chart, backend=backend) == "builtin"
+
+    config = AccompanimentConfig(pattern_source=registry)
+    assert engine_of(config=config, backend=backend) == "builtin"
+    config = AccompanimentConfig(chord_resolver=lambda symbol: [60])
+    assert engine_of(config=config, backend=backend) == "builtin"
+    config = AccompanimentConfig(
+        instruments=dict.fromkeys(["drums", "bass", "piano"], False)
+    )
+    assert engine_of(config=config, backend=backend) == "builtin"
+
+    assert engine_of(style="swing", backend=backend) == "mma"
+    register_style("swing", **rock)
+    assert engine_of(style="swing", backend=backend) == "builtin"
+
+
+def test_a_resolver_set_for_everything_is_heard(engine_of):
+    from accompy.chord_resolution import get_chord_resolver, set_chord_resolver
+
+    previous = get_chord_resolver()
+    set_chord_resolver(lambda symbol: [60])
+    try:
+        assert engine_of() == "builtin"
+        assert engine_of(backend="mma") == "mma"
+    finally:
+        set_chord_resolver(previous)
+    assert engine_of() == "mma"
