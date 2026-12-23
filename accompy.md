@@ -1,4 +1,4 @@
-> built 2026-12-23 20:17 UTC from 02ac4eb (main) · accompy 0.3.39. Details: build_info.json
+> built 2026-12-23 20:20 UTC from 084222f (main) · accompy 0.3.40. Details: build_info.json
 
 # index.html.md
 
@@ -7057,8 +7057,16 @@ Parse time signature string like ‘4/4’ into tuple.
 
 Create a `Score` from `(chord, beats)` pairs.
 
-Durations that are multiples of the bar length map cleanly to repeated bars.
-Other durations are approximated by grouping chords into bars.
+A chord that is still sounding at the end of a bar goes on in the next one. A bar has
+no beats of its own, only chords in their order, so a bar of `C` for one beat and
+`G` for three reads as `C G`.
+
+### Example
+
+```pycon
+>>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
+[['C', 'G'], ['G', 'A-'], ['F'], ['F']]
+```
 
 ### accompy.util.split_symbols(text)
 
@@ -7268,18 +7276,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 20:17 UTC** from commit 02ac4eb on branch main, for **accompy 0.3.39** (from pyproject.toml).
+This documentation was built on **2026-12-23 20:20 UTC** from commit 084222f on branch main, for **accompy 0.3.40** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.39) is behind the latest release on PyPI (0.3.40): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.40) is behind the latest release on PyPI (0.3.41): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 02ac4ebad1fc1f06245033fc10b29f11de5f9c80 |
+| Commit              | 084222fd3e393c2aa3de5a83580c7c98b21a7702 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7290,9 +7298,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51428429678                                                                   |
+| Run          | 51428963192                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 02ac4ebad1fc1f06245033fc10b29f11de5f9c80 (in the history of the built commit) |
+| Event commit | 084222fd3e393c2aa3de5a83580c7c98b21a7702 (in the history of the built commit) |
 
 ## Tools
 
@@ -7317,13 +7325,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.40, newer than the documented version (0.3.39).
+Latest release: 0.3.41, newer than the documented version (0.3.40).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 02ac4ebad1fc1f06245033fc10b29f11de5f9c80
+git checkout 084222fd3e393c2aa3de5a83580c7c98b21a7702
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -145,8 +145,16 @@ Parse time signature string like ‘4/4’ into tuple.
 
 Create a `Score` from `(chord, beats)` pairs.
 
-Durations that are multiples of the bar length map cleanly to repeated bars.
-Other durations are approximated by grouping chords into bars.
+A chord that is still sounding at the end of a bar goes on in the next one. A bar has
+no beats of its own, only chords in their order, so a bar of `C` for one beat and
+`G` for three reads as `C G`.
+
+### Example
+
+```pycon
+>>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
+[['C', 'G'], ['G', 'A-'], ['F'], ['F']]
+```
 
 ### accompy.util.split_symbols(text)
 

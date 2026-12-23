@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=d102b19a"></script>
+    <script src="../../_static/documentation_options.js?v=b3f73111"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.39" />
+  <meta name="docsearch:version" content="0.3.40" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -988,6 +988,11 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1">#: By how many beats durations may miss a bar line and still end on it: more than what</span>
+<span class="c1">#: times rounded to a millisecond are off, and too short for a chord.</span>
+<span class="n">_BAR_TOLERANCE</span> <span class="o">=</span> <span class="mf">0.02</span>
+
+
 <div class="viewcode-block" id="score_from_chord_specs">
 <a class="viewcode-back" href="../../_autosummary/accompy.util.html#accompy.score_from_chord_specs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">score_from_chord_specs</span><span class="p">(</span>
@@ -1000,8 +1005,13 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a `Score` from `(chord, beats)` pairs.</span>
 
-<span class="sd">    Durations that are multiples of the bar length map cleanly to repeated bars.</span>
-<span class="sd">    Other durations are approximated by grouping chords into bars.</span>
+<span class="sd">    A chord that is still sounding at the end of a bar goes on in the next one. A bar has</span>
+<span class="sd">    no beats of its own, only chords in their order, so a bar of ``C`` for one beat and</span>
+<span class="sd">    ``G`` for three reads as ``C G``.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures</span>
+<span class="sd">        [['C', 'G'], ['G', 'A-'], ['F'], ['F']]</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Score</span>
 
@@ -1019,20 +1029,24 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">beats</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">continue</span>
 
-        <span class="n">beats_f</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats</span><span class="p">)</span>
-        <span class="n">full_bars</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">beats_f</span> <span class="o">//</span> <span class="n">beats_per_bar</span><span class="p">)</span>
-        <span class="n">rem</span> <span class="o">=</span> <span class="n">beats_f</span> <span class="o">-</span> <span class="p">(</span><span class="n">full_bars</span> <span class="o">*</span> <span class="n">beats_per_bar</span><span class="p">)</span>
-
-        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">full_bars</span><span class="p">):</span>
-            <span class="n">measures</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">chord</span><span class="p">])</span>
-
-        <span class="k">if</span> <span class="n">rem</span><span class="p">:</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">current_bar</span><span class="p">:</span>
+            <span class="n">room</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">-</span> <span class="n">current_beats</span>
             <span class="n">current_bar</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span>
-            <span class="n">current_beats</span> <span class="o">+=</span> <span class="n">rem</span>
-            <span class="k">if</span> <span class="n">current_beats</span> <span class="o">&gt;=</span> <span class="n">beats_per_bar</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">:</span>
+            <span class="n">current_beats</span> <span class="o">+=</span> <span class="nb">min</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">room</span><span class="p">)</span>
+            <span class="n">left</span> <span class="o">-=</span> <span class="n">room</span>
+            <span class="k">if</span> <span class="n">current_beats</span> <span class="o">&gt;=</span> <span class="n">beats_per_bar</span> <span class="o">-</span> <span class="n">_BAR_TOLERANCE</span><span class="p">:</span>
                 <span class="n">measures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_bar</span><span class="p">)</span>
                 <span class="n">current_bar</span> <span class="o">=</span> <span class="p">[]</span>
-                <span class="n">current_beats</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">if</span> <span class="n">left</span> <span class="o">&lt;=</span> <span class="n">_BAR_TOLERANCE</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+        <span class="n">full_bars</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">left</span> <span class="o">+</span> <span class="n">_BAR_TOLERANCE</span><span class="p">)</span> <span class="o">//</span> <span class="n">beats_per_bar</span><span class="p">)</span>
+        <span class="n">measures</span> <span class="o">+=</span> <span class="p">[[</span><span class="n">chord</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">full_bars</span><span class="p">)]</span>
+        <span class="n">left</span> <span class="o">-=</span> <span class="n">full_bars</span> <span class="o">*</span> <span class="n">beats_per_bar</span>
+        <span class="k">if</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="n">_BAR_TOLERANCE</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">full_bars</span> <span class="ow">and</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">current_bar</span> <span class="o">=</span> <span class="p">[</span><span class="n">chord</span><span class="p">]</span>
+            <span class="n">current_beats</span> <span class="o">=</span> <span class="n">left</span>
 
     <span class="k">if</span> <span class="n">current_bar</span><span class="p">:</span>
         <span class="n">measures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_bar</span><span class="p">)</span>

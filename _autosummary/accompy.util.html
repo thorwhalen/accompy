@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=d102b19a"></script>
+    <script src="../_static/documentation_options.js?v=b3f73111"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.39" />
+  <meta name="docsearch:version" content="0.3.40" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -619,8 +619,14 @@ notation). Raises <code class="docutils literal notranslate"><span class="pre">V
 <dt class="sig sig-object py" id="accompy.util.score_from_chord_specs">
 <span class="sig-prename descclassname"><span class="pre">accompy.util.</span></span><span class="sig-name descname"><span class="pre">score_from_chord_specs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chords</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Untitled'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(4,</span> <span class="pre">4)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/util.html#score_from_chord_specs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.util.score_from_chord_specs" title="Link to this definition">#</a></dt>
 <dd><p>Create a <code class="code docutils literal notranslate"><span class="pre">Score</span></code> from <code class="code docutils literal notranslate"><span class="pre">(chord,</span> <span class="pre">beats)</span></code> pairs.</p>
-<p>Durations that are multiples of the bar length map cleanly to repeated bars.
-Other durations are approximated by grouping chords into bars.</p>
+<p>A chord that is still sounding at the end of a bar goes on in the next one. A bar has
+no beats of its own, only chords in their order, so a bar of <code class="docutils literal notranslate"><span class="pre">C</span></code> for one beat and
+<code class="docutils literal notranslate"><span class="pre">G</span></code> for three reads as <code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">G</span></code>.</p>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">score_from_chord_specs</span><span class="p">([(</span><span class="s2">"C"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"G"</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Am"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"F"</span><span class="p">,</span> <span class="mi">8</span><span class="p">)])</span><span class="o">.</span><span class="n">measures</span>
+<span class="go">[['C', 'G'], ['G', 'A-'], ['F'], ['F']]</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
