@@ -1,5 +1,6 @@
 """FluidSynthBackend.render_to_file writes the file it is asked for and no other (no FluidSynth needed)."""
 
+import errno
 import subprocess
 import sys
 import types
@@ -141,6 +142,54 @@ def test_an_output_that_is_a_link_stays_one(backend, song, tmp_path):
     assert link.is_symlink() and song.read_bytes() == b".mp3:w"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="hard links and modes of POSIX")
+def test_the_output_is_the_same_file_as_before(backend, song, tmp_path):
+    other = tmp_path / "other.mp3"
+    other.hardlink_to(song)
+    folder = song.parent
+    folder.chmod(0o555)  # the file may be written, the folder not
+    before = song.stat()
+    try:
+        fluidsynth.convert_audio(tmp_path / "in.wav", song)
+    finally:
+        folder.chmod(0o755)
+    after = song.stat()
+    assert (after.st_ino, after.st_uid, after.st_mode) == (before.st_ino, before.st_uid, before.st_mode)
+    assert other.read_bytes() == b".mp3:w"
+
+
+def test_an_output_that_may_not_be_written_is_named(backend, song, tmp_path, monkeypatch):
+    def refuse(*_):
+        raise PermissionError("read-only")
+
+    monkeypatch.setattr(fluidsynth.shutil, "copyfile", refuse)
+    with pytest.raises(RuntimeError, match="Could not write song.mp3: read-only"):
+        fluidsynth.convert_audio(tmp_path / "in.wav", song)
+    assert song.read_bytes() == b"mine"
+
+
+def test_a_render_that_fails_leaves_the_old_wav(backend, tmp_path, monkeypatch):
+    def run(cmd, **_):
+        Path(cmd[cmd.index("-F") + 1]).write_bytes(b"ha")
+        raise subprocess.CalledProcessError(1, cmd, b"", b"no space left")
+
+    take = tmp_path / "take.wav"
+    take.write_bytes(b"mine")
+    monkeypatch.setattr(fluidsynth.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="no space left"):
+        backend.render_to_file(tmp_path / "in.mid", take)
+    assert take.read_bytes() == b"mine"
+
+
+def test_an_error_of_the_system_is_not_a_missing_ffmpeg(tmp_path, monkeypatch):
+    def run(cmd, **_):
+        raise OSError(errno.ENOMEM, "Cannot allocate memory")
+
+    monkeypatch.setattr(fluidsynth.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="song.mp3: .*Cannot allocate memory"):
+        fluidsynth.convert_audio(tmp_path / "in.wav", tmp_path / "song.mp3")
+
+
 def test_without_a_converter_the_output_is_named(tmp_path, monkeypatch):
     def missing(*_, **__):
         raise FileNotFoundError("ffmpeg")
@@ -153,12 +202,11 @@ def test_without_a_converter_the_output_is_named(tmp_path, monkeypatch):
 
 def test_a_dash_is_a_file_name_for_fluidsynth_too(backend, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    assert backend.render_to_file(Path("-in.mid"), Path("-")) == Path("-")
     asked = []
     run = fluidsynth.subprocess.run
     monkeypatch.setattr(
         fluidsynth.subprocess, "run", lambda cmd, **k: (asked.extend(cmd), run(cmd, **k))[1]
     )
-    backend.render_to_file(Path("-in.mid"), Path("-"))
+    assert backend.render_to_file(Path("-in.mid"), Path("-")) == Path("-")
     assert str(Path("-").absolute()) in asked and str(Path("-in.mid").absolute()) in asked
     assert (tmp_path / "-").read_bytes() == b"rendered"
