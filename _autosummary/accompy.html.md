@@ -1325,7 +1325,8 @@ shortest sequences).  Useful for creating practice backing-track
 collections.
 
 * **Parameters:**
-  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – Base [`Score`](#accompy.Score) (will be transposed per key).
+  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – Base [`Score`](#accompy.Score) (will be transposed per key). For MMA, its time
+    signature needs as many beats as each groove’s (see [`mma_score_to_wav()`](#accompy.mma_score_to_wav)).
   * **output_dir** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Directory for output files.
   * **keys** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Keys to transpose to.
   * **tempos** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Tempos in BPM to cycle through.
@@ -1372,7 +1373,8 @@ By default uses MMA (Musical MIDI Accompaniment).  Pass a custom
 built with [`make_converter_engine()`](#accompy.make_converter_engine).
 
 * **Parameters:**
-  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – A [`Score`](#accompy.Score) with chord measures.
+  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – A [`Score`](#accompy.Score) with chord measures. For MMA, its time signature needs
+    as many beats as the groove’s (see [`mma_score_to_wav()`](#accompy.mma_score_to_wav)).
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Groove / style name (interpretation depends on the engine).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=757a3583"></script>
+    <script src="../../_static/documentation_options.js?v=d102b19a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.38" />
+  <meta name="docsearch:version" content="0.3.39" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -731,6 +731,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
 
 <span class="n">_NO_CHORD</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:n|n\.?\s?c\.?|no\s?chord)?"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
 <span class="n">_CHORD</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
@@ -747,9 +748,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    | (?P&lt;add&gt; add(?P&lt;add_sign&gt;[#b]?)(?P&lt;add_degree&gt;\d+) )</span>
 <span class="sd">    | (?P&lt;alt&gt; alt )</span>
 <span class="sd">    | (?P&lt;sus&gt; sus(?P&lt;sus_degree&gt;[24]?) )</span>
-<span class="sd">    | (?P&lt;major&gt; major | maj | ma(?!dd) | M | \^ )</span>
+<span class="sd">    | (?P&lt;major&gt; [Mm][Aa][Jj](?:or|OR)? | [Mm][Aa](?![DdUu]) | M(?![Ii]) | \^ )</span>
 <span class="sd">    | (?P&lt;triangle&gt; [\u0394\u25b3\u2206]7? )</span>
-<span class="sd">    | (?P&lt;minor&gt; minor | min | mi | m )</span>
+<span class="sd">    | (?P&lt;minor&gt; [Mm][Ii][Nn](?:or|OR)? | [Mm][Ii] | m )</span>
 <span class="sd">    | (?P&lt;aug&gt; aug )</span>
 <span class="sd">    | (?P&lt;sign&gt; dim | [#b+-] | )(?P&lt;degree&gt; 1[13] | [2-79] )(?P&lt;after&gt; [+#b-](?!\d) )?</span>
 <span class="sd">    """</span><span class="p">,</span>
@@ -777,13 +778,23 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: The qualities a library reads as another chord than the one written.</span>
 <span class="n">_MISREAD_QUALITIES</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"pychord"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">".*/\d.*"</span><span class="p">),</span>  <span class="c1"># a number after a slash is an octave to it</span>
-    <span class="s2">"music21"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"-.*|(?:m|min)?6/?9.*|1[13][b#].*"</span><span class="p">),</span>
+    <span class="s2">"music21"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"-.*|(?:m|min)?6/?9.*|1[13][b#].*|8.*"</span><span class="p">),</span>
     <span class="s2">"mingus"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">".*7\+5?|m?6/9"</span><span class="p">),</span>
-    <span class="c1"># it drops what is altered over a ninth or more, but in m11b5</span>
-    <span class="s2">"tonal"</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-        <span class="sa">r</span><span class="s2">"(?:maj|M)add.*|.*/\d.*|(?!m11b5$)(?:m|maj|M|-|\^)*(?:9|1[13])[b#].*"</span>
-    <span class="p">),</span>
 <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_misread</span><span class="p">(</span><span class="n">quality</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">library</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``library`` reads ``quality`` as another chord than the one written.</span>
+
+<span class="sd">    &gt;&gt;&gt; _is_misread("m7b5", "tonal"), _is_misread("-7b5", "tonal")</span>
+<span class="sd">    (False, True)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">library</span> <span class="o">==</span> <span class="s2">"tonal"</span><span class="p">:</span>  <span class="c1"># it drops the alterations of what is not in its table</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">tonal.notes</span><span class="w"> </span><span class="kn">import</span> <span class="n">chord_quality</span>
+
+        <span class="k">return</span> <span class="n">quality</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">chord_quality</span>
+    <span class="n">misread</span> <span class="o">=</span> <span class="n">_MISREAD_QUALITIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">library</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">misread</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">misread</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">quality</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 
 
 <div class="viewcode-block" id="is_no_chord">
@@ -823,8 +834,12 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">added</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">added</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">added</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
         <span class="n">fifths</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">altered</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"b5"</span><span class="p">,</span> <span class="s2">"#5"</span><span class="p">))</span>
+        <span class="n">to_ninth</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">altered</span> <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"11"</span><span class="p">,</span> <span class="s2">"13"</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">fifths</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">altered</span> <span class="ow">and</span> <span class="mi">7</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">extension</span> <span class="o">&lt;</span> <span class="mi">69</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>  <span class="c1"># 13b9 has no natural ninth, 13 has</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extension</span> <span class="o">&gt;</span> <span class="mi">9</span> <span class="ow">or</span> <span class="n">to_ninth</span> <span class="o">!=</span> <span class="n">fifths</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>  <span class="c1"># 13b9 has no natural ninth, 13 has</span>
+        <span class="k">if</span> <span class="n">to_ninth</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">altered</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">altered</span><span class="o">=</span><span class="n">to_ninth</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">fifths</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">altered</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">altered</span><span class="o">=</span><span class="n">fifths</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extension</span> <span class="o">&gt;</span> <span class="mi">7</span><span class="p">:</span>
@@ -836,9 +851,25 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">altered</span><span class="o">=</span><span class="p">())</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extension</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">major</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sus</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">triad</span><span class="p">:</span>  <span class="c1"># sus4#5</span>
+            <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">triad</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sus</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">triad</span> <span class="o">==</span> <span class="s2">"aug"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">_Quality</span><span class="p">()</span>
         <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_simpler_chords</span><span class="p">(</span><span class="n">quality</span><span class="p">:</span> <span class="n">_Quality</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">_Quality</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""``quality``, then simpler and simpler chords of its family.</span>
+
+<span class="sd">    &gt;&gt;&gt; [str(q) for q in _simpler_chords(_read_quality("9#11"))]</span>
+<span class="sd">    ['9#11', '7#11', '9', '7', '']</span>
+<span class="sd">    """</span>
+    <span class="k">while</span> <span class="n">quality</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">quality</span>
+        <span class="n">simpler</span> <span class="o">=</span> <span class="n">quality</span><span class="o">.</span><span class="n">simpler</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">simpler</span> <span class="ow">and</span> <span class="n">quality</span><span class="o">.</span><span class="n">extension</span> <span class="o">==</span> <span class="n">simpler</span><span class="o">.</span><span class="n">extension</span> <span class="o">==</span> <span class="mi">9</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">replace</span><span class="p">(</span><span class="n">quality</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>  <span class="c1"># what is altered says more than the 9</span>
+        <span class="n">quality</span> <span class="o">=</span> <span class="n">simpler</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_quality</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Quality</span><span class="p">:</span>
@@ -910,8 +941,10 @@ window.runMermaid = runMermaid;</script>
     <span class="n">stack</span> <span class="o">=</span> <span class="p">{</span><span class="n">degree</span> <span class="k">for</span> <span class="n">degree</span> <span class="ow">in</span> <span class="n">natural</span> <span class="k">if</span> <span class="n">degree</span> <span class="o">&gt;=</span> <span class="mi">6</span><span class="p">}</span>
     <span class="k">if</span> <span class="s2">"alt"</span> <span class="ow">in</span> <span class="n">altered</span><span class="p">:</span>
         <span class="n">stack</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
-    <span class="k">if</span> <span class="mi">6</span> <span class="ow">in</span> <span class="n">stack</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stack</span> <span class="o">&amp;</span> <span class="p">{</span><span class="mi">7</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">13</span><span class="p">}:</span>
+    <span class="k">if</span> <span class="mi">6</span> <span class="ow">in</span> <span class="n">stack</span> <span class="ow">and</span> <span class="nb">next</span><span class="p">(</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">natural</span> <span class="k">if</span> <span class="n">d</span> <span class="o">&gt;=</span> <span class="mi">6</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span> <span class="ow">and</span> <span class="mi">7</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stack</span><span class="p">:</span>
         <span class="n">extension</span> <span class="o">=</span> <span class="mi">69</span> <span class="k">if</span> <span class="mi">9</span> <span class="ow">in</span> <span class="n">stack</span> <span class="k">else</span> <span class="mi">6</span>
+        <span class="k">if</span> <span class="mi">11</span> <span class="ow">in</span> <span class="n">stack</span><span class="p">:</span>
+            <span class="n">added</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"add11"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">extension</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">triad</span> <span class="o">==</span> <span class="s2">"aug"</span> <span class="ow">and</span> <span class="n">extension</span><span class="p">:</span>
@@ -951,18 +984,12 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">library</span> <span class="o">==</span> <span class="s2">"music21"</span><span class="p">:</span>  <span class="c1"># a "b" after the note is read as part of the quality</span>
         <span class="n">root</span><span class="p">,</span> <span class="n">bass</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span> <span class="n">bass</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)</span>
     <span class="n">own</span> <span class="o">=</span> <span class="n">_LIBRARY_QUALITIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">library</span><span class="p">,</span> <span class="p">{})</span>
-    <span class="n">misread</span> <span class="o">=</span> <span class="n">_MISREAD_QUALITIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">library</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">is_misread</span><span class="p">(</span><span class="n">quality</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">misread</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">misread</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">quality</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-
-    <span class="n">qualities</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">is_misread</span><span class="p">(</span><span class="n">written</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">written</span><span class="p">]</span>
-    <span class="n">quality</span> <span class="o">=</span> <span class="n">_read_quality</span><span class="p">(</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFKC"</span><span class="p">,</span> <span class="n">written</span><span class="p">))</span>  <span class="c1"># C\u2077 is C7</span>
-    <span class="k">while</span> <span class="n">quality</span><span class="p">:</span>
+    <span class="n">qualities</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">_is_misread</span><span class="p">(</span><span class="n">written</span><span class="p">,</span> <span class="n">library</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">written</span><span class="p">]</span>
+    <span class="n">read</span> <span class="o">=</span> <span class="n">_read_quality</span><span class="p">(</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFKC"</span><span class="p">,</span> <span class="n">written</span><span class="p">))</span>  <span class="c1"># C\u2077 is C7</span>
+    <span class="k">for</span> <span class="n">quality</span> <span class="ow">in</span> <span class="n">_simpler_chords</span><span class="p">(</span><span class="n">read</span><span class="p">):</span>
         <span class="n">standard</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">quality</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">standard</span> <span class="ow">in</span> <span class="n">own</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_misread</span><span class="p">(</span><span class="n">standard</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">standard</span> <span class="ow">in</span> <span class="n">own</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_is_misread</span><span class="p">(</span><span class="n">standard</span><span class="p">,</span> <span class="n">library</span><span class="p">):</span>
             <span class="n">qualities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">own</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">standard</span><span class="p">,</span> <span class="n">standard</span><span class="p">))</span>
-        <span class="n">quality</span> <span class="o">=</span> <span class="n">quality</span><span class="o">.</span><span class="n">simpler</span><span class="p">()</span>
     <span class="n">end</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/</span><span class="si">{</span><span class="n">bass</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">bass</span> <span class="k">else</span> <span class="s2">""</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">root</span> <span class="o">+</span> <span class="n">quality</span> <span class="o">+</span> <span class="n">end</span> <span class="k">for</span> <span class="n">quality</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">qualities</span><span class="p">)]</span></div>
 

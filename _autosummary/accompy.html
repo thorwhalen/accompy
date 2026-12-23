@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=757a3583"></script>
+    <script src="../_static/documentation_options.js?v=d102b19a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.38" />
+  <meta name="docsearch:version" content="0.3.39" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -2203,7 +2203,8 @@ collections.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>score</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="accompy.base.html#accompy.base.Score" title="accompy.base.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a></span>) – Base <a class="reference internal" href="#accompy.Score" title="accompy.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a> (will be transposed per key).</p></li>
+<li><p><strong>score</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="accompy.base.html#accompy.base.Score" title="accompy.base.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a></span>) – Base <a class="reference internal" href="#accompy.Score" title="accompy.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a> (will be transposed per key). For MMA, its time
+signature needs as many beats as each groove’s (see <a class="reference internal" href="#accompy.mma_score_to_wav" title="accompy.mma_score_to_wav"><code class="xref py py-func docutils literal notranslate"><span class="pre">mma_score_to_wav()</span></code></a>).</p></li>
 <li><p><strong>output_dir</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span>) – Directory for output files.</p></li>
 <li><p><strong>keys</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Keys to transpose to.</p></li>
 <li><p><strong>tempos</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span>) – Tempos in BPM to cycle through.</p></li>
@@ -2255,7 +2256,8 @@ built with <a class="reference internal" href="#accompy.make_converter_engine" t
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>score</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="accompy.base.html#accompy.base.Score" title="accompy.base.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a></span>) – A <a class="reference internal" href="#accompy.Score" title="accompy.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a> with chord measures.</p></li>
+<li><p><strong>score</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="accompy.base.html#accompy.base.Score" title="accompy.base.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a></span>) – A <a class="reference internal" href="#accompy.Score" title="accompy.Score"><code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code></a> with chord measures. For MMA, its time signature needs
+as many beats as the groove’s (see <a class="reference internal" href="#accompy.mma_score_to_wav" title="accompy.mma_score_to_wav"><code class="xref py py-func docutils literal notranslate"><span class="pre">mma_score_to_wav()</span></code></a>).</p></li>
 <li><p><strong>output_path</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span>) – Destination WAV file path.</p></li>
 <li><p><strong>groove</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Groove / style name (interpretation depends on the engine).</p></li>
 <li><p><strong>tempo</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Tempo in BPM.</p></li>

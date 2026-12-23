@@ -1,4 +1,4 @@
-> built 2026-12-23 20:14 UTC from c67a944 (main) · accompy 0.3.38. Details: build_info.json
+> built 2026-12-23 20:17 UTC from 02ac4eb (main) · accompy 0.3.39. Details: build_info.json
 
 # index.html.md
 
@@ -2147,7 +2147,8 @@ shortest sequences).  Useful for creating practice backing-track
 collections.
 
 * **Parameters:**
-  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – Base [`Score`](_autosummary/accompy.html.md#accompy.Score) (will be transposed per key).
+  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – Base [`Score`](_autosummary/accompy.html.md#accompy.Score) (will be transposed per key). For MMA, its time
+    signature needs as many beats as each groove’s (see [`mma_score_to_wav()`](_autosummary/accompy.html.md#accompy.mma_score_to_wav)).
   * **output_dir** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Directory for output files.
   * **keys** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Keys to transpose to.
   * **tempos** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Tempos in BPM to cycle through.
@@ -2194,7 +2195,8 @@ By default uses MMA (Musical MIDI Accompaniment).  Pass a custom
 built with [`make_converter_engine()`](_autosummary/accompy.html.md#accompy.make_converter_engine).
 
 * **Parameters:**
-  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A [`Score`](_autosummary/accompy.html.md#accompy.Score) with chord measures.
+  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A [`Score`](_autosummary/accompy.html.md#accompy.Score) with chord measures. For MMA, its time signature needs
+    as many beats as the groove’s (see [`mma_score_to_wav()`](_autosummary/accompy.html.md#accompy.mma_score_to_wav)).
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Groove / style name (interpretation depends on the engine).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.
@@ -6783,7 +6785,8 @@ shortest sequences).  Useful for creating practice backing-track
 collections.
 
 * **Parameters:**
-  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – Base `Score` (will be transposed per key).
+  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – Base `Score` (will be transposed per key). For MMA, its time
+    signature needs as many beats as each groove’s (see [`mma_score_to_wav()`](_autosummary/accompy.tools.html.md#accompy.tools.mma_score_to_wav)).
   * **output_dir** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Directory for output files.
   * **keys** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Keys to transpose to.
   * **tempos** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Tempos in BPM to cycle through.
@@ -6830,7 +6833,8 @@ By default uses MMA (Musical MIDI Accompaniment).  Pass a custom
 built with [`make_converter_engine()`](_autosummary/accompy.tools.html.md#accompy.tools.make_converter_engine).
 
 * **Parameters:**
-  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A `Score` with chord measures.
+  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A `Score` with chord measures. For MMA, its time signature needs
+    as many beats as the groove’s (see [`mma_score_to_wav()`](_autosummary/accompy.tools.html.md#accompy.tools.mma_score_to_wav)).
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Groove / style name (interpretation depends on the engine).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.
@@ -7264,18 +7268,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 20:14 UTC** from commit c67a944 on branch main, for **accompy 0.3.38** (from pyproject.toml).
+This documentation was built on **2026-12-23 20:17 UTC** from commit 02ac4eb on branch main, for **accompy 0.3.39** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.38) is behind the latest release on PyPI (0.3.39): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.39) is behind the latest release on PyPI (0.3.40): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | c67a944985075f3330ce71e46887ef851aa850c4 |
+| Commit              | 02ac4ebad1fc1f06245033fc10b29f11de5f9c80 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7286,9 +7290,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51427792291                                                                   |
+| Run          | 51428429678                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | c67a944985075f3330ce71e46887ef851aa850c4 (in the history of the built commit) |
+| Event commit | 02ac4ebad1fc1f06245033fc10b29f11de5f9c80 (in the history of the built commit) |
 
 ## Tools
 
@@ -7313,13 +7317,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.39, newer than the documented version (0.3.38).
+Latest release: 0.3.40, newer than the documented version (0.3.39).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout c67a944985075f3330ce71e46887ef851aa850c4
+git checkout 02ac4ebad1fc1f06245033fc10b29f11de5f9c80
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
