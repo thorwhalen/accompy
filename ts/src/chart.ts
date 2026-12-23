@@ -135,9 +135,15 @@ export function parseTimeSig(ts: string | [number, number] | null | undefined): 
 }
 
 /**
- * A Score from `[chord, beats]` pairs: whole bars become bars, shorter chords are grouped
- * into bars (durations that do not fill bars exactly are approximated). No-chord symbols
- * and non-positive durations are dropped.
+ * By how many beats durations may miss a bar line and still end on it: more than what
+ * times rounded to a millisecond are off, and too short for a chord.
+ */
+const BAR_TOLERANCE = 0.02;
+
+/**
+ * A Score from `[chord, beats]` pairs. A chord that is still sounding at the end of a bar
+ * goes on in the next one; a bar has no beats of its own, only chords in their order.
+ * No-chord symbols and non-positive durations are dropped.
  */
 export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOptions = {}): Score {
   const beatsPerBar = (opts.timeSignature ?? [4, 4])[0];
@@ -148,17 +154,24 @@ export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOpti
     const chord = normalizeChordSymbol(raw);
     if (chord === "" || chord === "n" || chord === "N.C." || chord === "NC") continue;
     if (beats <= 0) continue;
-    const fullBars = pyFloorDiv(beats, beatsPerBar);
-    const rem = beats - fullBars * beatsPerBar;
-    for (let i = 0; i < fullBars; i++) measures.push([chord]);
-    if (rem) {
+    let left = Number(beats);
+    if (bar.length) {
+      const room = beatsPerBar - barBeats;
       bar.push(chord);
-      barBeats += rem;
-      if (barBeats >= beatsPerBar - 1e-9) {
+      barBeats += Math.min(left, room);
+      left -= room;
+      if (barBeats >= beatsPerBar - BAR_TOLERANCE) {
         measures.push(bar);
         bar = [];
-        barBeats = 0;
       }
+      if (left <= BAR_TOLERANCE) continue;
+    }
+    const fullBars = pyFloorDiv(left + BAR_TOLERANCE, beatsPerBar);
+    for (let i = 0; i < fullBars; i++) measures.push([chord]);
+    left -= fullBars * beatsPerBar;
+    if (left > BAR_TOLERANCE || (!fullBars && left > 0)) {
+      bar = [chord];
+      barBeats = left;
     }
   }
   if (bar.length) measures.push(bar);

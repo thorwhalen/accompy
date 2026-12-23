@@ -570,3 +570,23 @@ def test_waltz_style_implies_three_four_and_plays_oom_pah_pah():
         generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time
         >= 6
     )
+
+
+@pytest.mark.parametrize(
+    "specs, measures",
+    [
+        ([("C", 2), ("G", 4), ("Am", 2)], [["C", "G"], ["G", "A-"]]),
+        ([("C", 2), ("G", 6), ("F", 4)], [["C", "G"], ["G"], ["F"]]),
+        ([("C", 2), ("G", 6), ("F", 2)], [["C", "G"], ["G"], ["F"]]),
+        ([("C", 2), ("G", 2), ("Am", 4)], [["C", "G"], ["A-"]]),
+        ([("C", 1), ("G", 9), ("F", 3)], [["C", "G"], ["G"], ["G", "F"], ["F"]]),
+        # A bar that a rounded duration misses by a hair is full, and no more than full.
+        ([("C", 4.000000000000001), ("G", 4)] * 2, [["C"], ["G"], ["C"], ["G"]]),
+        ([("C", 2), ("G", 3.99), ("Am", 2)], [["C", "G"], ["G", "A-"]]),
+        ([("C", 1.99), ("G", 2), ("Am", 4.01), ("F", 4)], [["C", "G"], ["A-"], ["F"]]),
+        ([("C", 0.01), ("G", 4)], [["C", "G"]]),
+    ],
+)
+def test_chords_given_with_their_beats_stay_in_order(specs, measures):
+    """A chord that goes past the end of its bar goes on in the next one."""
+    assert ensure_score(specs).measures == measures
