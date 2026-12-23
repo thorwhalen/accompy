@@ -372,6 +372,10 @@ class ConverterRegistry:
         """List all registered (source, target) type name pairs."""
         return [(s.__name__, t.__name__) for s, t in self._converters.keys()]
 
+    def default_name(self, source_type: type, target_type: type) -> str:
+        """The name of the default converter for a type pair."""
+        return self._defaults[(source_type, target_type)]
+
     def set_default(self, source_type: type, target_type: type, name: str) -> None:
         """Change the default converter for a type pair."""
         key = (source_type, target_type)

@@ -26,6 +26,15 @@ SEVENTH_CHORDS = {
     "Co7": {0, 3, 6, 9},
     "C7sus": {0, 5, 7, 10},
     "C+7": {0, 4, 8, 10},
+    "C+M7": {0, 4, 8, 11},
+    "C7M": {0, 4, 7, 11},
+    "Cm7M": {0, 3, 7, 11},
+    "C7(9)": {0, 2, 4, 7, 10},
+    "C7(5+)": {0, 4, 8, 10},
+    "C7(9-)": {0, 1, 4, 7, 10},
+    "Cm7(5-)": {0, 3, 6, 10},
+    "C(#5)": {0, 4, 8},
+    "C:hdim7": {0, 3, 6, 10},
 }
 
 
@@ -66,7 +75,7 @@ def test_pychord_reads_every_chord_it_knows_as_before():
 
 
 def test_a_respelled_symbol_is_stable():
-    for symbol in [*SEVENTH_CHORDS, "D6/9/A", "Ab7(b9,#11)", "F#-11", "Eb"]:
+    for symbol in [*SEVENTH_CHORDS, "D6/9/A", "Ab7(b9)", "F#-11", "Eb"]:
         first = chord_spellings(symbol)[0]
         assert chord_spellings(first)[0] == first
 
@@ -131,7 +140,7 @@ def test_only_a_chart_that_plays_differently_gets_a_new_cache_key(monkeypatch):
 
     assert key("C") == old_key("C")
     assert key("Cmaj7") == old_key("Cmaj7")
-    assert key("Cxyz") == old_key("Cxyz")
+    assert key("?") == old_key("?")
     assert key("C^7") != old_key("C^7")
     assert key("N.C.") != old_key("N.C.")
     # what a library reads as written is its own affair

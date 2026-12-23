@@ -1,13 +1,13 @@
 """Chord symbols in the spelling each chord library reads.
 
-Charts spell one chord many ways (``C^7``, ``CM7``, ``Cmaj7``, ``CΔ``), and each chord
+Charts spell one chord many ways (``C^7``, ``CM7``, ``C7M``, ``CΔ``), and each chord
 library reads its own few: what it cannot read is an error, or, worse, another chord
 (music21 takes ``Bb7`` for a B chord and ``B-7`` for a B flat one). :func:`chord_spellings`
-rewrites a symbol into one standard spelling, then into a library's own, and adds simpler
-spellings of the same chord to fall back on.
+gives the spellings to try for a symbol, in order: as it is written, unless the library is
+known to misread it; in one standard spelling; then as simpler chords of the same family.
 
 >>> chord_spellings("C^7"), chord_spellings("Eh7/Bb")
-(['Cmaj7', 'Cmaj'], ['Em7b5/Bb', 'Edim/Bb'])
+(['C^7', 'Cmaj7', 'C'], ['Eh7/Bb', 'Em7b5/Bb', 'Edim/Bb'])
 >>> chord_spellings("Bb-7", library="music21")
 ['B-m7', 'B-m']
 """
@@ -15,148 +15,227 @@ spellings of the same chord to fall back on.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, replace
 
 _NO_CHORD = re.compile(r"(?:n|n\.?\s?c\.?|no\s?chord)?", re.IGNORECASE)
-
 _CHORD = re.compile(
     r"(?P<root>[A-G][#b]?)(?P<quality>.*?)(?:/(?P<bass>[A-G][#b]?))?", re.DOTALL
 )
 
-#: How a quality starts -> its standard spelling, tried in order; the first that fits is
-#: applied. What follows the match is kept.
-_STANDARD_STARTS = tuple(
-    (re.compile(pattern), standard)
-    for pattern, standard in (
-        (r"(?:hdim|ø|Ø|h(?![a-z]))7?", "m7b5"),
-        (r"(?:°|º|o(?![a-z]))7", "dim7"),
-        (r"(?:°|º|o(?![a-z]))", "dim"),
-        (r"(?:\+|aug)(7|9)", r"\1#5"),
-        (r"\+", "aug"),
-        (r"(?:minor|min|mi|-|m(?!a(?!dd|ug)))", "m"),
-        (r"7M", "maj7"),
-    )
+#: What a quality is made of, tried in this order at each point of it. (A ``-`` or ``+``
+#: that starts one is a minor or augmented triad; further on it is a flat or a sharp.)
+_TOKEN = re.compile(
+    r"""
+    (?P<gap> [\s,:()/]+ )
+    | (?P<half> hdim7? | [øØ]7? | h(?![a-z])7? )
+    | (?P<dim> dim | [°º] | o(?![a-z]) )
+    | (?P<add> add(?P<add_sign>[#b]?)(?P<add_degree>\d+) )
+    | (?P<alt> alt )
+    | (?P<sus> sus(?P<sus_degree>[24]?) )
+    | (?P<major> major | maj | ma(?!dd) | M | \^ )
+    | (?P<triangle> [\u0394\u25b3\u2206]7? )
+    | (?P<minor> minor | min | mi | m )
+    | (?P<aug> aug )
+    | (?P<sign> [#b+-]? )(?P<degree> 1[13] | [2-9] )(?P<after> [+-](?!\d) )?
+    """,
+    re.VERBOSE,
 )
-#: The major-seventh signs, after an optional minor ``m`` (``CmM7``).
-_MAJOR_SIGN = re.compile(r"(m(?!a))?(?:Major|major|Maj|maj|Ma(?!dd)|ma(?!dd)|M|\^)")
-_TRIANGLE = re.compile(r"(m(?!a))?[\u0394\u25b3\u2206]7?")
-
-#: Rewrites anywhere in a quality, after its start is standard.
-_STANDARD_PARTS = tuple(
-    (re.compile(pattern), standard)
-    for pattern, standard in (
-        (r"(?<=\d)-(?=\d)", "b"),  # 7-5
-        (r"(?<=\d)\+(?=\d)", "#"),  # 7+5
-        (r"^7\+$", "7#5"),
-        (r"^sus7$", "7sus4"),
-        (r"sus$", "sus4"),
-        (r"^(m?)(?:6/9|6add9)$", r"\g<1>69"),
-        (r"^maj(6|69|add\d+)$", r"\1"),
-    )
-)
+_SIGNS = {"+": "#", "-": "b"}
 
 #: A library's own spelling of a standard quality it does not read, or misreads.
 _LIBRARY_QUALITIES = {
-    "pychord": {"maj7#5": "maj7+5", "7alt": "7#9#5", "add2": "2"},
+    "pychord": {"maj7#5": "maj7+5", "7alt": "7#9#5"},
     "music21": {
         "maj9": "M9",
+        "maj11": "M11",
         "maj13": "M13",
         "mmaj7": "mM7",
-        "mmaj7add11": "mM7add11",
         "mmaj9": "minmaj9",
         "69": "6add9",
         "m69": "m6add9",
         "7alt": "7#9#5",
     },
-    "mingus": {
-        "mmaj7": "mM7",
-        "maj7#5": "7+",
-        "7sus4": "sus47",
+    "mingus": {"mmaj7": "mM7", "maj7#5": "7+", "7sus4": "sus47"},
+    "tonal": {
+        "69": "6add9",
+        "m69": "m6add9",
+        # it reads these too, but without the changed fifth
+        "9#5": "7#5",
+        "m9b5": "m7b5",
+        "m13b5": "m7b5",
     },
-    "tonal": {"69": "6add9", "m69": "m6add9"},
 }
 
-#: The last part of a quality: an alteration, an addition, a suspension.
-_LAST_PART = re.compile(r"(?:(?:add|no|omit)?[#b]?\d+|sus[24]?|alt|[^\w#])$")
-#: Simpler chords that are not the quality with its last part dropped.
-_SIMPLER = {"m7b5": "dim", "mmaj7": "m", "69": "6", "m69": "m6"}
-_EXTENDED = re.compile(r"(m?(?:maj)?)(13|11|9)(sus4)?")
-_LOWER_EXTENSION = {"13": "11", "11": "9", "9": "7"}
-_ALTERED_SUS = re.compile(r"\d+[#b].*sus4")
+#: The qualities a library reads as another chord than the one written.
+_MISREAD_QUALITIES = {
+    "pychord": re.compile(r"6/9"),
+    "music21": re.compile(r"-.*|(?:m|min)?6/?9"),
+    "mingus": re.compile(r".*7\+5?|m?6/9"),
+    "tonal": re.compile(r"(?:maj|M)add.*|m?6/9"),
+}
 
 
 def is_no_chord(symbol: str) -> bool:
     """Whether a chart's symbol says that no chord sounds.
 
-    >>> [is_no_chord(symbol) for symbol in ("N.C.", "NC", "n", "", "C", "?")]
+    >>> [is_no_chord(symbol) for symbol in ("N.C.", "(NC)", "n", "", "C", "?")]
     [True, True, True, True, False, False]
     """
-    return _NO_CHORD.fullmatch(symbol.strip()) is not None
+    return _NO_CHORD.fullmatch(symbol.strip(" ()")) is not None
 
 
-def _standard_quality(quality: str) -> str:
-    """A chord's quality in the standard spelling (``-7`` is ``m7``, ``^`` is ``maj``).
+@dataclass(frozen=True)
+class _Quality:
+    """What a chord's quality says: its triad, and what is stacked on it or changed."""
 
-    >>> [_standard_quality(q) for q in ("-^7", "h7", "o7", "7(b9,#11)", "9sus", "+7", "min7")]
-    ['mmaj7', 'm7b5', 'dim7', '7b9#11', '9sus4', '7#5', 'm7']
+    triad: str = ""  # "" (major), "m", "dim", "aug"
+    major: bool = False  # a major seventh
+    extension: int = 0  # 6, 7, 9, 11 or 13; 69 is a sixth with a ninth
+    altered: tuple = ()  # "b9", "#5", "alt"
+    sus: str = ""
+    added: tuple = ()  # "add9"
+
+    def __str__(self):
+        """The standard spelling (``m7b5``, ``maj9``, ``7b9sus4``, ``madd9``)."""
+        extension = str(self.extension or "")
+        altered = "".join(self.altered)
+        if altered and not extension:
+            altered = f"({altered})"  # C(#5) is not C# with a fifth
+        major = "maj" if self.major and extension else ""
+        return self.triad + major + extension + altered + self.sus + "".join(self.added)
+
+    def simpler(self) -> _Quality | None:
+        """The next simpler chord of the same family; None for a plain triad."""
+        if self.added:
+            return replace(self, added=self.added[:-1])
+        fifths = tuple(a for a in self.altered if a in ("b5", "#5"))
+        if fifths != self.altered:
+            return replace(self, altered=fifths)
+        if self.extension > 7:
+            lower = {69: 6, 13: 11, 11: 9, 9: 7}[self.extension]
+            return replace(self, extension=lower)
+        if self.triad == "m" and "b5" in fifths:
+            return _Quality("dim")
+        if self.altered:
+            return replace(self, altered=())
+        if self.extension:
+            return replace(self, extension=0, major=False)
+        if self.sus or self.triad == "aug":
+            return _Quality()
+        return None
+
+
+def _read_quality(text: str) -> _Quality:
+    """What a chord's quality says, up to the first thing that means nothing here.
+
+    >>> [str(_read_quality(q)) for q in ("-^7", "h7", "o7", "7(b9)", "9sus", "+7", "7M(9)")]
+    ['mmaj7', 'm7b5', 'dim7', '7b9', '9sus4', '7#5', 'maj9']
+    >>> [str(_read_quality(q)) for q in ("(#5)", "(9)", "7(13)", "7(4)", "6/9", "m7(5-)")]
+    ['aug', 'add9', '13', '7sus4', '69', 'm7b5']
     """
-    quality = quality.strip().removeprefix(":")  # "D:min", as MusicGen writes it
-    if quality != "(b5)":  # the one alteration with nothing before it to join
-        quality = re.sub(r"\((?!no|omit)([^()]*)\)", r"\1", quality)
-    quality = re.sub(r"[,\s]", "", quality)
-    for start, standard in _STANDARD_STARTS:
-        match = start.match(quality)
-        if match:
-            quality = match.expand(standard) + quality[match.end() :]
-            break
-    quality = _TRIANGLE.sub(r"\g<1>maj7", quality, count=1)
-    match = _MAJOR_SIGN.match(quality)
-    if match:
-        quality = (match.group(1) or "") + "maj" + quality[match.end() :]
-    for part, standard in _STANDARD_PARTS:
-        quality = part.sub(standard, quality)
-    return quality
+    text = text.strip().removeprefix(":")  # "D:min", as MusicGen writes it
+    triad, at = {"-": ("m", 1), "+": ("aug", 1)}.get(text[:1], ("", 0))
+    major, sus, grouped = False, "", False
+    natural, altered, added = [], [], []
+    while at < len(text) and (match := _TOKEN.match(text, at)):
+        at = match.end()
+        if match["gap"]:
+            grouped = grouped or "(" in match["gap"]
+        elif match["half"]:
+            triad = "m"
+            altered.append("b5")
+            natural.append(7)
+        elif match["dim"]:
+            triad = "dim"
+        elif match["add"]:
+            degree = {"2": "9", "4": "11"}.get(match["add_degree"], match["add_degree"])
+            added.append(f"add{match['add_sign']}{degree}")
+        elif match["alt"]:
+            altered.append("alt")
+        elif match["sus"]:
+            sus = "sus" + (match["sus_degree"] or "4")
+        elif match["major"]:
+            major = True
+        elif match["triangle"]:
+            major = True
+            natural.append(7)
+        elif match["minor"]:
+            triad = "m"
+        elif match["aug"]:
+            triad = "aug"
+        else:
+            degree, sign = int(match["degree"]), match["sign"] or match["after"]
+            if degree == 7:
+                natural.append(7)
+                major = major or match["sign"] == "#"
+                if match["after"] == "+":
+                    altered.append("#5")
+            elif sign:
+                altered.append(_SIGNS.get(sign, sign) + str(degree))
+            elif degree > 7 and grouped and max(natural, default=0) < 6:
+                added.append(f"add{degree}")  # C(9) has no seventh, C9 has one
+            else:
+                natural.append(degree)
+    return _stacked(triad, major, sus, natural, altered, added)
 
 
-def _simpler_quality(quality: str) -> str:
-    """The next simpler chord of a standard quality; ``""`` when there is none.
-
-    >>> [_simpler_quality(q) for q in ("7b9#11", "7b9", "13sus4", "m7b5", "m7", "7", "m")]
-    ['7b9', '7', '11sus4', 'dim', 'm', '', '']
-    """
-    if quality in _SIMPLER:
-        return _SIMPLER[quality]
-    if match := _EXTENDED.fullmatch(quality):
-        family, extension, sus = match.groups()
-        return family + _LOWER_EXTENSION[extension] + (sus or "")
-    if _ALTERED_SUS.fullmatch(quality):
-        return "7sus4"
-    simpler = _LAST_PART.sub("", quality)
-    return "" if simpler == quality else simpler
+def _stacked(triad, major, sus, natural, altered, added) -> _Quality:
+    """The quality whose parts were read, each put where it belongs in the stack."""
+    if natural == [5] and not triad:
+        return _Quality(sus="5")  # a power chord
+    if 2 in natural:
+        added.append("add9")
+    if 4 in natural and triad == "m":
+        added.append("add11")
+    elif 4 in natural:
+        sus = sus or "sus4"
+    stack = {degree for degree in natural if degree >= 6}
+    if "alt" in altered:
+        stack.add(7)
+    if 6 in stack and not stack & {7, 11, 13}:
+        extension = 69 if 9 in stack else 6
+    else:
+        extension = max(stack, default=0)
+    if triad == "aug" and extension:
+        triad, altered = "", ["#5", *altered]
+    elif not (triad or extension) and altered == ["#5"]:
+        triad, altered = "aug", []
+    elif triad == "m" and not extension and altered == ["b5"]:
+        triad, altered = "dim", []
+    return _Quality(
+        triad,
+        major and extension not in (0, 6, 69),
+        extension,
+        tuple(dict.fromkeys(altered)),
+        sus,
+        tuple(dict.fromkeys(added)),
+    )
 
 
 def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
-    """``symbol`` respelled for ``library``, the most faithful spelling first.
+    """The spellings of ``symbol`` to try on ``library``, the most faithful first.
 
-    The first is the whole chord; the others are simpler chords of the same family, for
-    a library that does not know the whole one (``C13(b9)``: ``C13b9``, ``C13``, ...,
-    ``C7``). A symbol that does not start with a note name comes back as it is.
+    The last ones are simpler chords of the same family, for a library that does not know
+    the whole one. A symbol that does not start with a note name comes back as it is.
 
     >>> chord_spellings("C-11"), chord_spellings("?")
-    (['Cm11', 'Cm9', 'Cm7', 'Cm'], ['?'])
+    (['C-11', 'Cm11', 'Cm9', 'Cm7', 'Cm'], ['?'])
     >>> chord_spellings("D6/9"), chord_spellings("D6/9/A", library="tonal")
-    (['D69', 'D6'], ['D6add9/A', 'D6/A'])
+    (['D6/9', 'D69', 'D6', 'D'], ['D6add9/A', 'D6/A', 'D/A'])
     """
     symbol = symbol.strip().replace("\u266f", "#").replace("\u266d", "b")
     match = _CHORD.fullmatch(symbol)
-    if match is None:
+    if match is None or "," in symbol:
         return [symbol]
-    root, bass = match["root"], match["bass"] or ""
+    root, written, bass = match["root"], match["quality"], match["bass"] or ""
     if library == "music21":  # a "b" after the note is read as part of the quality
         root, bass = root.replace("b", "-"), bass.replace("b", "-")
     own = _LIBRARY_QUALITIES.get(library, {})
+    misread = _MISREAD_QUALITIES.get(library)
+    qualities = [] if misread and misread.fullmatch(written) else [written]
+    quality = _read_quality(written)
+    while quality:
+        qualities.append(own.get(str(quality), str(quality)))
+        quality = quality.simpler()
     end = f"/{bass}" if bass else ""
-    quality = _standard_quality(match["quality"])
-    spellings = [root + own.get(quality, quality) + end]
-    while quality := _simpler_quality(quality):
-        spellings.append(root + own.get(quality, quality) + end)
-    return spellings
+    return [root + quality + end for quality in dict.fromkeys(qualities)]

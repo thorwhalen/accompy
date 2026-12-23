@@ -175,13 +175,21 @@ def resolve_chord(symbol: str, name: str = DFLT_RESOLVER) -> list[int]:
     return _fallback_notes(symbol)
 
 
+def _tonal_unaided(symbol: str) -> list[int]:
+    """What tonal reads by itself: ``Do7`` as solfege do (C) + 7, not as D diminished."""
+    from tonal.chords import chord_to_notes
+
+    return [n - 12 for n in chord_to_notes(symbol)]
+
+
 def reads_as_written(symbol: str, name: str = DFLT_RESOLVER) -> bool:
     """Whether the library plays ``symbol`` the same with no respelling.
 
     >>> reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")
     (True, False, False)
     """
-    as_written = _try_resolver(CHORD_RESOLVERS[name], symbol)
+    reader = _tonal_unaided if name == "tonal" else CHORD_RESOLVERS[name]
+    as_written = _try_resolver(reader, symbol)
     return (as_written or _fallback_notes(symbol)) == resolve_chord(symbol, name)
 
 

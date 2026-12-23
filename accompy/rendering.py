@@ -277,9 +277,10 @@ def _spelling_version(cs, resolver: str | None) -> int | None:
     always had; one with a respelled or silent symbol gets a key of its own, so that a
     render made before the respelling is not reused.
     """
-    from .chord_resolvers import CHORD_RESOLVERS, DFLT_RESOLVER, reads_as_written
+    from .chord_resolvers import CHORD_RESOLVERS, reads_as_written
+    from .converters import ChordSequence, NoteSequence, converter
 
-    name = resolver or DFLT_RESOLVER
+    name = resolver or converter.default_name(ChordSequence, NoteSequence)
     if name not in CHORD_RESOLVERS:  # a converter registered by the caller
         return None
     symbols = dict.fromkeys(symbol for symbol, _ in cs.chords)
