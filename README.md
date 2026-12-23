@@ -189,7 +189,8 @@ Choose which generator to use:
 ```python
 from accompy import generate_accompaniment
 
-# Auto: use MMA if available, else builtin
+# Auto: use MMA if available, else builtin. Patterns, styles or a chord resolver of
+# your own always go to the builtin generator: MMA only knows its own grooves
 generate_accompaniment("| Dm7 | G7 | Cmaj7 | Am7 |", backend="auto")
 
 # Force builtin generator
