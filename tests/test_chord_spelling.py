@@ -199,3 +199,8 @@ def test_only_a_chart_that_plays_differently_gets_a_new_cache_key(monkeypatch):
     # what a library reads as written is its own affair
     assert key("C^7", resolver="tonal") == old_key("C^7", resolver="tonal")
     assert not reads_as_written("Bb7", "music21") and reads_as_written("Bb7", "tonal")
+    # A chart that was respelled before too may play differently since.
+    now = key("C6/9#11", resolver="music21")
+    for earlier in (1,):
+        monkeypatch.setattr("accompy.rendering._SPELLING_VERSION", earlier)
+        assert key("C6/9#11", resolver="music21") != now
