@@ -189,6 +189,10 @@ def _read_wav(path: str) -> np.ndarray:
 
     if sampwidth == 2:
         samples = np.frombuffer(raw, dtype=np.int16).astype(np.float64)
+    elif sampwidth == 3:  # no such type in numpy: the high bytes of 32-bit samples
+        padded = np.zeros((len(raw) // 3, 4), dtype=np.uint8)
+        padded[:, 1:] = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 3)
+        samples = padded.view("<i4")[:, 0].astype(np.float64) / 2**8
     elif sampwidth == 4:
         samples = np.frombuffer(raw, dtype=np.int32).astype(np.float64)
     else:

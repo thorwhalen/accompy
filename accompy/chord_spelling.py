@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, replace
+from typing import Iterator
 
 _NO_CHORD = re.compile(r"(?:n|n\.?\s?c\.?|no\s?chord)?", re.IGNORECASE)
 _CHORD = re.compile(
@@ -33,9 +34,9 @@ _TOKEN = re.compile(
     | (?P<add> add(?P<add_sign>[#b]?)(?P<add_degree>\d+) )
     | (?P<alt> alt )
     | (?P<sus> sus(?P<sus_degree>[24]?) )
-    | (?P<major> major | maj | ma(?!dd) | M | \^ )
+    | (?P<major> [Mm][Aa][Jj](?:or|OR)? | [Mm][Aa](?![DdUu]) | M(?![Ii]) | \^ )
     | (?P<triangle> [\u0394\u25b3\u2206]7? )
-    | (?P<minor> minor | min | mi | m )
+    | (?P<minor> [Mm][Ii][Nn](?:or|OR)? | [Mm][Ii] | m )
     | (?P<aug> aug )
     | (?P<sign> dim | [#b+-] | )(?P<degree> 1[13] | [2-79] )(?P<after> [+#b-](?!\d) )?
     """,
@@ -63,13 +64,23 @@ _LIBRARY_QUALITIES = {
 #: The qualities a library reads as another chord than the one written.
 _MISREAD_QUALITIES = {
     "pychord": re.compile(r".*/\d.*"),  # a number after a slash is an octave to it
-    "music21": re.compile(r"-.*|(?:m|min)?6/?9.*|1[13][b#].*"),
+    "music21": re.compile(r"-.*|(?:m|min)?6/?9.*|1[13][b#].*|8.*"),
     "mingus": re.compile(r".*7\+5?|m?6/9"),
-    # it drops what is altered over a ninth or more, but in m11b5
-    "tonal": re.compile(
-        r"(?:maj|M)add.*|.*/\d.*|(?!m11b5$)(?:m|maj|M|-|\^)*(?:9|1[13])[b#].*"
-    ),
 }
+
+
+def _is_misread(quality: str, library: str | None) -> bool:
+    """Whether ``library`` reads ``quality`` as another chord than the one written.
+
+    >>> _is_misread("m7b5", "tonal"), _is_misread("-7b5", "tonal")
+    (False, True)
+    """
+    if library == "tonal":  # it drops the alterations of what is not in its table
+        from tonal.notes import chord_quality
+
+        return quality not in chord_quality
+    misread = _MISREAD_QUALITIES.get(library)
+    return misread is not None and misread.fullmatch(quality) is not None
 
 
 def is_no_chord(symbol: str) -> bool:
@@ -106,8 +117,12 @@ class _Quality:
         if self.added:
             return replace(self, added=self.added[:-1])
         fifths = tuple(a for a in self.altered if a in ("b5", "#5"))
+        to_ninth = tuple(a for a in self.altered if a[1:] not in ("11", "13"))
         if fifths != self.altered and 7 < self.extension < 69:
-            return replace(self, extension=7)  # 13b9 has no natural ninth, 13 has
+            if self.extension > 9 or to_ninth != fifths:
+                return replace(self, extension=7)  # 13b9 has no natural ninth, 13 has
+        if to_ninth != self.altered:
+            return replace(self, altered=to_ninth)
         if fifths != self.altered:
             return replace(self, altered=fifths)
         if self.extension > 7:
@@ -119,9 +134,25 @@ class _Quality:
             return replace(self, altered=())
         if self.extension:
             return replace(self, extension=0, major=False)
+        if self.sus and self.triad:  # sus4#5
+            return replace(self, triad="")
         if self.sus or self.triad == "aug":
             return _Quality()
         return None
+
+
+def _simpler_chords(quality: _Quality) -> Iterator[_Quality]:
+    """``quality``, then simpler and simpler chords of its family.
+
+    >>> [str(q) for q in _simpler_chords(_read_quality("9#11"))]
+    ['9#11', '7#11', '9', '7', '']
+    """
+    while quality:
+        yield quality
+        simpler = quality.simpler()
+        if simpler and quality.extension == simpler.extension == 9:
+            yield replace(quality, extension=7)  # what is altered says more than the 9
+        quality = simpler
 
 
 def _read_quality(text: str) -> _Quality:
@@ -193,8 +224,10 @@ def _stacked(triad, major, sus, natural, altered, added) -> _Quality:
     stack = {degree for degree in natural if degree >= 6}
     if "alt" in altered:
         stack.add(7)
-    if 6 in stack and not stack & {7, 11, 13}:
+    if 6 in stack and next(d for d in natural if d >= 6) == 6 and 7 not in stack:
         extension = 69 if 9 in stack else 6
+        if 11 in stack:
+            added.append("add11")
     else:
         extension = max(stack, default=0)
     if triad == "aug" and extension:
@@ -232,17 +265,11 @@ def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
     if library == "music21":  # a "b" after the note is read as part of the quality
         root, bass = root.replace("b", "-"), bass.replace("b", "-")
     own = _LIBRARY_QUALITIES.get(library, {})
-    misread = _MISREAD_QUALITIES.get(library)
-
-    def is_misread(quality):
-        return misread is not None and misread.fullmatch(quality) is not None
-
-    qualities = [] if is_misread(written) else [written]
-    quality = _read_quality(unicodedata.normalize("NFKC", written))  # C\u2077 is C7
-    while quality:
+    qualities = [] if _is_misread(written, library) else [written]
+    read = _read_quality(unicodedata.normalize("NFKC", written))  # C\u2077 is C7
+    for quality in _simpler_chords(read):
         standard = str(quality)
-        if standard in own or not is_misread(standard):
+        if standard in own or not _is_misread(standard, library):
             qualities.append(own.get(standard, standard))
-        quality = quality.simpler()
     end = f"/{bass}" if bass else ""
     return [root + quality + end for quality in dict.fromkeys(qualities)]
