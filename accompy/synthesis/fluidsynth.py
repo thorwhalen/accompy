@@ -8,6 +8,7 @@ FluidSynth is the default and most widely-supported backend for accompy.
 from __future__ import annotations
 
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -19,7 +20,7 @@ class FluidSynthBackend(SynthesizerBackend):
     FluidSynth-based synthesis.
 
     Uses SoundFont files (.sf2) to render MIDI with realistic instrument sounds.
-    Supports both Python wrapper (midi2audio) and command-line FluidSynth.
+    Runs the FluidSynth command, and converts its WAV when another format is asked for.
 
     Example:
         >>> backend = FluidSynthBackend()  # doctest: +SKIP
@@ -51,23 +52,27 @@ class FluidSynthBackend(SynthesizerBackend):
         """
         Render MIDI file to audio using FluidSynth.
 
-        Tries Python wrapper (midi2audio) first, then falls back to command-line FluidSynth.
-
         Args:
             midi_path: Input MIDI file
-            output_path: Output audio file (.wav, .mp3, .flac)
+            output_path: Output audio file (.wav, .mp3, .flac), the only file written:
+                it is a WAV when it has no suffix, and any other format is converted
+                from a temporary WAV
             sample_rate: Sample rate in Hz
 
         Returns:
             Path to created audio file
         """
-        # Render to WAV first
-        wav_path = (
-            output_path.with_suffix(".wav")
-            if output_path.suffix != ".wav"
-            else output_path
-        )
+        if output_path.suffix.lower() in ("", ".wav"):
+            self._render_wav(midi_path, output_path, sample_rate=sample_rate)
+        else:
+            with tempfile.TemporaryDirectory(prefix="accompy-") as tmp:
+                wav_path = Path(tmp) / "render.wav"
+                self._render_wav(midi_path, wav_path, sample_rate=sample_rate)
+                convert_audio(wav_path, output_path)
+        return output_path
 
+    def _render_wav(self, midi_path: Path, wav_path: Path, *, sample_rate: int) -> None:
+        """Render ``midi_path`` to ``wav_path`` with the FluidSynth command."""
         # Use command-line FluidSynth directly (midi2audio has argument
         # ordering issues with FluidSynth 2.x).
         try:
@@ -94,13 +99,6 @@ class FluidSynthBackend(SynthesizerBackend):
             )
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"FluidSynth failed: {(e.stderr or b'').decode()}")
-
-        # Convert to final format if needed
-        if output_path.suffix.lower() in (".mp3", ".flac") and wav_path != output_path:
-            convert_audio(wav_path, output_path)
-            wav_path.unlink()  # Clean up temp WAV
-
-        return output_path
 
     @classmethod
     def is_available(cls) -> bool:
@@ -147,14 +145,20 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
         output_path: Output audio file
 
     Raises:
-        RuntimeError: If neither ffmpeg nor pydub is available
+        RuntimeError: If the conversion fails, or neither ffmpeg nor pydub is available
     """
+    output_path = Path(output_path).absolute()  # a name may start with a dash
     try:
         subprocess.run(
             ["ffmpeg", "-y", "-i", str(input_path), str(output_path)],
             check=True,
             capture_output=True,
         )
+    except subprocess.CalledProcessError as e:
+        raise RuntimeError(
+            f"ffmpeg could not write {output_path.name}: "
+            f"{(e.stderr or b'').decode(errors='replace').strip()[-500:]}"
+        ) from e
     except FileNotFoundError:
         try:
             from pydub import AudioSegment
@@ -166,3 +170,5 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
                 "Neither ffmpeg nor pydub available for audio conversion.\n"
                 "Install with: brew install ffmpeg OR pip install pydub"
             )
+        except Exception as e:  # pydub needs ffmpeg itself for anything but WAV
+            raise RuntimeError(f"pydub could not write {output_path.name}: {e}") from e
