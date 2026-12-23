@@ -107,6 +107,23 @@ def test_a_groove_the_user_chose_keeps_its_own_meter(monkeypatch, engine_of):
     assert "Groove Bebop" in mma_lines(style="mine")
 
 
+def test_patterns_registered_for_a_style_do_not_change_its_groove(registry):
+    before = mma_lines(time_signature=(3, 4), style="waltz")
+    register_style("waltz", **registry["swing"])
+    assert mma_lines(time_signature=(3, 4), style="waltz") == before
+
+
+def test_what_mma_fails_on_is_played_by_the_builtin_engine(engine_of, monkeypatch):
+    def fail(score, config):
+        raise RuntimeError("MMA failed: Illegal/Unknown chord name")
+
+    monkeypatch.setattr(main, "_generate_via_mma", fail)
+    with pytest.warns(UserWarning, match="Unknown chord name"):
+        assert engine_of() == "builtin"
+    with pytest.raises(RuntimeError, match="Unknown chord name"):
+        engine_of(backend="mma")
+
+
 def test_a_style_with_no_groove_is_swing_when_mma_is_asked_for():
     lines = mma_lines(style="mine", time_signature=(3, 4))
     assert "Groove Swing" in lines and "Truncate 3 Count=4" in lines

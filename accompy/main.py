@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 from typing import Any, Optional, Union, Literal
 
@@ -73,7 +74,7 @@ def generate_accompaniment(
         use_mma: If True and MMA available, use MMA backend
         backend: Explicitly select backend ('auto', 'mma', 'builtin'). 'auto', the
             default, is MMA when it is installed and can play what is asked. The built-in
-            engine plays the rest: patterns or a chord resolver of your own, a style with
+            engine plays the rest, and what MMA fails on: patterns or a chord resolver of your own, a style with
             no MMA groove, a meter the groove cannot be cut to. 'mma' always plays MMA's
             own grooves and chords (Swing for a style with no groove).
         autoplay: If True, automatically play the generated audio
@@ -165,9 +166,15 @@ def generate_accompaniment(
         )
 
     # Generate MIDI
+    midi_path = None
     if selected_backend == "mma":
-        midi_path = _generate_via_mma(score, config)
-    else:
+        try:
+            midi_path = _generate_via_mma(score, config)
+        except RuntimeError as error:  # a chord or groove MMA does not know
+            if backend != "auto":
+                raise
+            warnings.warn(f"{error}\nUsing the built-in engine instead.", stacklevel=2)
+    if midi_path is None:
         # Use new modular renderer
         pattern_source = config.pattern_source or get_pattern_registry()
         chord_resolver = config.chord_resolver or get_chord_resolver()
@@ -414,18 +421,24 @@ def _instruments_on(config: AccompanimentConfig) -> list[str]:
     return [inst for inst in _PART_OF_INSTRUMENT if enabled[inst]]
 
 
+def _stock_patterns():
+    """The patterns accompy ships, whatever has been registered since."""
+    from .patterns import PatternRegistry
+
+    stock = PatternRegistry()
+    stock.register_builtin_patterns()
+    return stock
+
+
 def _is_customized(config: AccompanimentConfig) -> bool:
     """Whether the caller has patterns or a chord resolver that only the built-in engine plays."""
     from .chord_resolution import tonal_resolver
-    from .patterns import PatternRegistry
 
     if config.pattern_source or config.chord_resolver:
         return True
     if get_chord_resolver() is not tonal_resolver:
         return True
-    stock = PatternRegistry()
-    stock.register_builtin_patterns()
-    style = config.style
+    stock, style = _stock_patterns(), config.style
     return style in stock and get_pattern_registry().get(style) != stock[style]
 
 
@@ -437,7 +450,7 @@ def _groove_bar(style: StyleName) -> int | None:
         style
     ):
         return None
-    return style_time_signature(get_pattern_registry(), style)[0]
+    return style_time_signature(_stock_patterns(), style)[0]
 
 
 def _groove_fits(score: Score, style: StyleName) -> bool:
