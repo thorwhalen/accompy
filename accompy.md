@@ -1,4 +1,4 @@
-> built 2026-12-23 10:24 UTC from 62671b7 (main) · accompy 0.3.34. Details: build_info.json
+> built 2026-12-23 13:14 UTC from c414d1d (main) · accompy 0.3.35. Details: build_info.json
 
 # index.html.md
 
@@ -6680,6 +6680,8 @@ Render MIDI file to audio using FluidSynth.
 
 Convert audio between formats using ffmpeg or pydub.
 
+An output file that exists stays as it was when the conversion fails.
+
 * **Parameters:**
   * **input_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Input audio file
   * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file
@@ -7226,18 +7228,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 10:24 UTC** from commit 62671b7 on branch main, for **accompy 0.3.34** (from pyproject.toml).
+This documentation was built on **2026-12-23 13:14 UTC** from commit c414d1d on branch main, for **accompy 0.3.35** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.34) is behind the latest release on PyPI (0.3.35): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.35) is behind the latest release on PyPI (0.3.36): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 62671b7e1b604a437fd853252a5ab6e9e2a713e2 |
+| Commit              | c414d1d3f555f0fa7d8c9b8944b15840a702c7ce |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7248,9 +7250,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51308310974                                                                   |
+| Run          | 51340667877                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 62671b7e1b604a437fd853252a5ab6e9e2a713e2 (in the history of the built commit) |
+| Event commit | c414d1d3f555f0fa7d8c9b8944b15840a702c7ce (in the history of the built commit) |
 
 ## Tools
 
@@ -7275,13 +7277,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.35, newer than the documented version (0.3.34).
+Latest release: 0.3.36, newer than the documented version (0.3.35).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 62671b7e1b604a437fd853252a5ab6e9e2a713e2
+git checkout c414d1d3f555f0fa7d8c9b8944b15840a702c7ce
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=aa981c2b"></script>
+    <script src="../_static/documentation_options.js?v=0ee09832"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.34" />
+  <meta name="docsearch:version" content="0.3.35" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -510,6 +510,7 @@ from a temporary WAV</p></li>
 <dt class="sig sig-object py" id="accompy.synthesis.fluidsynth.convert_audio">
 <span class="sig-prename descclassname"><span class="pre">accompy.synthesis.fluidsynth.</span></span><span class="sig-name descname"><span class="pre">convert_audio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/synthesis/fluidsynth.html#convert_audio"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.synthesis.fluidsynth.convert_audio" title="Link to this definition">#</a></dt>
 <dd><p>Convert audio between formats using ffmpeg or pydub.</p>
+<p>An output file that exists stays as it was when the conversion fails.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

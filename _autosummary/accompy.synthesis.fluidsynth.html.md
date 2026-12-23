@@ -58,6 +58,8 @@ Render MIDI file to audio using FluidSynth.
 
 Convert audio between formats using ffmpeg or pydub.
 
+An output file that exists stays as it was when the conversion fails.
+
 * **Parameters:**
   * **input_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Input audio file
   * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file
