@@ -58,6 +58,12 @@ def test_a_flat_root_is_that_root(library):
 
 
 @pytest.mark.parametrize("library", LIBRARIES)
+def test_a_sixth_with_altered_degrees_keeps_its_triad(library):
+    for symbol in ("C6(9,#11)", "C69#11"):
+        assert {0, 4, 7, 9} <= {n % 12 for n in resolve_chord(symbol, library)}
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
 def test_a_symbol_nothing_reads_still_plays(library):
     for symbol in ("?", "Cxyz", "Hm", "%"):
         assert len(resolve_chord(symbol, library)) == 3
