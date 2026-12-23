@@ -1,4 +1,4 @@
-> built 2026-12-23 10:14 UTC from 0b5eb8f (main) · accompy 0.3.33. Details: build_info.json
+> built 2026-12-23 10:24 UTC from 62671b7 (main) · accompy 0.3.34. Details: build_info.json
 
 # index.html.md
 
@@ -1220,6 +1220,13 @@ The first registered converter becomes the default.
 >>> reg.list_converters(str, int)
 ['builtin']
 ```
+
+#### default_name(source_type, target_type)
+
+The name of the default converter for a type pair.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 #### get(source_type, target_type, name=None)
 
@@ -2918,6 +2925,7 @@ Verify all dependencies and optionally auto-configure.
 | [`chord_parsers`](_autosummary/accompy.chord_parsers.html.md#module-accompy.chord_parsers)           | Chord sheet parsers — convert various text formats to ChordSequence.                        |
 | [`chord_resolution`](_autosummary/accompy.chord_resolution.html.md#module-accompy.chord_resolution)     | Chord symbol to MIDI notes resolution.                                                      |
 | [`chord_resolvers`](_autosummary/accompy.chord_resolvers.html.md#module-accompy.chord_resolvers)       | Chord resolvers — convert chord symbols to MIDI note numbers.                               |
+| [`chord_spelling`](_autosummary/accompy.chord_spelling.html.md#module-accompy.chord_spelling)         | Chord symbols in the spelling each chord library reads.                                     |
 | [`converters`](_autosummary/accompy.converters.html.md#module-accompy.converters)                 | Core types for the chord-to-audio pipeline.                                                 |
 | [`data_access`](_autosummary/accompy.data_access.html.md#module-accompy.data_access)               | Per-user data directory management for accompy.                                             |
 | [`ireal`](_autosummary/accompy.ireal.html.md#module-accompy.ireal)                           | Decode iReal Pro URLs (`irealb://` and `irealbook://`) into tunes and bars.                 |
@@ -3792,20 +3800,33 @@ Multiple backends, each wrapping a different music theory library:
 - mingus: pure Python music theory, no C dependencies
 - tonal: the existing accompy dependency (thorwhalen/tonal)
 
-Each resolver is a function: chord_symbol (str) -> list[int] (MIDI notes).
-We also provide converters that operate on whole ChordSequences.
+Each resolver is a function: chord_symbol (str) -> list[int] (MIDI notes), and reads what
+its library reads. We also provide converters that operate on whole ChordSequences: they
+give each library the symbol in its own spelling ([`accompy.chord_spelling`](_autosummary/accompy.chord_spelling.html.md#module-accompy.chord_spelling)), and leave
+the beats of a no-chord symbol (`N.C.`) silent.
+
+### Module Attributes
+
+| [`CHORD_RESOLVERS`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.CHORD_RESOLVERS)   | Resolver name -> its function.   |
+|--------------------------------------------------------------------|----------------------------------|
 
 ### Functions
 
-| [`chordseq_to_noteseq_mingus`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_mingus)(cs)                  | Convert ChordSequence to NoteSequence using mingus.           |
-|--------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| [`chordseq_to_noteseq_music21`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_music21)(cs)                 | Convert ChordSequence to NoteSequence using music21.          |
-| [`chordseq_to_noteseq_pychord`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_pychord)(cs)                 | Convert ChordSequence to NoteSequence using pychord.          |
-| [`chordseq_to_noteseq_tonal`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_tonal)(cs)                   | Convert ChordSequence to NoteSequence using tonal.            |
-| [`resolve_with_mingus`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_mingus)(symbol, \*[, root_octave])  | Resolve a chord symbol to MIDI notes using mingus.            |
-| [`resolve_with_music21`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_music21)(symbol, \*[, root_octave]) | Resolve a chord symbol to MIDI notes using music21.           |
-| [`resolve_with_pychord`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_pychord)(symbol, \*[, root_octave]) | Resolve a chord symbol to MIDI notes using pychord.           |
-| [`resolve_with_tonal`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_tonal)(symbol, \*[, transpose])     | Resolve a chord symbol to MIDI notes using the tonal package. |
+| [`chordseq_to_noteseq_mingus`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_mingus)(cs)                  | Convert ChordSequence to NoteSequence using mingus.                       |
+|--------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`chordseq_to_noteseq_music21`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_music21)(cs)                 | Convert ChordSequence to NoteSequence using music21.                      |
+| [`chordseq_to_noteseq_pychord`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_pychord)(cs)                 | Convert ChordSequence to NoteSequence using pychord.                      |
+| [`chordseq_to_noteseq_tonal`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_tonal)(cs)                   | Convert ChordSequence to NoteSequence using tonal.                        |
+| [`reads_as_written`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.reads_as_written)(symbol[, name])                | Whether the library plays `symbol` the same with no respelling.           |
+| [`resolve_chord`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_chord)(symbol[, name])                   | The MIDI notes of a chart's `symbol`, read by the resolver called `name`. |
+| [`resolve_with_mingus`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_mingus)(symbol, \*[, root_octave])  | Resolve a chord symbol to MIDI notes using mingus.                        |
+| [`resolve_with_music21`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_music21)(symbol, \*[, root_octave]) | Resolve a chord symbol to MIDI notes using music21.                       |
+| [`resolve_with_pychord`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_pychord)(symbol, \*[, root_octave]) | Resolve a chord symbol to MIDI notes using pychord.                       |
+| [`resolve_with_tonal`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_tonal)(symbol, \*[, transpose])     | Resolve a chord symbol to MIDI notes using the tonal package.             |
+
+### accompy.chord_resolvers.CHORD_RESOLVERS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Callable](https://docs.python.org/3/library/typing.html#typing.Callable)[[[str](https://docs.python.org/3/builtins/stdtypes.html#str)], [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[int](https://docs.python.org/3/builtins/functions.html#int)]]]* *= {'mingus': <function resolve_with_mingus>, 'music21': <function resolve_with_music21>, 'pychord': <function resolve_with_pychord>, 'tonal': <function resolve_with_tonal>}*
+
+Resolver name -> its function. The names are also the libraries’ in `chord_spelling`.
 
 ### accompy.chord_resolvers.chordseq_to_noteseq_mingus(cs)
 
@@ -3834,6 +3855,33 @@ Convert ChordSequence to NoteSequence using tonal.
 
 * **Return type:**
   [`NoteSequence`](_autosummary/accompy.converters.html.md#accompy.converters.NoteSequence)
+
+### accompy.chord_resolvers.reads_as_written(symbol, name='pychord')
+
+Whether the library plays `symbol` the same with no respelling.
+
+```pycon
+>>> reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")
+(True, False, False)
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### accompy.chord_resolvers.resolve_chord(symbol, name='pychord')
+
+The MIDI notes of a chart’s `symbol`, read by the resolver called `name`.
+
+The symbol may be in any chart’s spelling. `N.C.` and its like give no notes; a
+symbol the library cannot read gives a simpler chord, or a triad on its root.
+
+```pycon
+>>> resolve_chord("C^7"), resolve_chord("Eh7"), resolve_chord("N.C.")
+([48, 52, 55, 59], [52, 55, 58, 62], [])
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
 ### accompy.chord_resolvers.resolve_with_mingus(symbol, `*`, root_octave=3)
 
@@ -3888,6 +3936,61 @@ This is accompy’s existing default resolver.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
+
+
+# _autosummary/accompy.chord_spelling.html.md
+
+# accompy.chord_spelling
+
+Chord symbols in the spelling each chord library reads.
+
+Charts spell one chord many ways (`C^7`, `CM7`, `C7M`, `CΔ`), and each chord
+library reads its own few: what it cannot read is an error, or, worse, another chord
+(music21 takes `Bb7` for a B chord and `B-7` for a B flat one). [`chord_spellings()`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.chord_spellings)
+gives the spellings to try for a symbol, in order: as it is written, unless the library is
+known to misread it; in one standard spelling; then as simpler chords of the same family.
+
+```pycon
+>>> chord_spellings("C^7"), chord_spellings("Eh7/Bb")
+(['C^7', 'Cmaj7', 'C'], ['Eh7/Bb', 'Em7b5/Bb', 'Edim/Bb'])
+>>> chord_spellings("Bb-7", library="music21")
+['B-m7', 'B-m']
+```
+
+### Functions
+
+| [`chord_spellings`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.chord_spellings)(symbol, \*[, library])   | The spellings of `symbol` to try on `library`, the most faithful first.   |
+|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`is_no_chord`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.is_no_chord)(symbol)                      | Whether a chart's symbol says that no chord sounds.                       |
+
+### accompy.chord_spelling.chord_spellings(symbol, `*`, library=None)
+
+The spellings of `symbol` to try on `library`, the most faithful first.
+
+The last ones are simpler chords of the same family, for a library that does not know
+the whole one. A symbol that does not start with a note name comes back as it is.
+
+```pycon
+>>> chord_spellings("C-11"), chord_spellings("?")
+(['C-11', 'Cm11', 'Cm9', 'Cm7', 'Cm'], ['?'])
+>>> chord_spellings("D6/9"), chord_spellings("D6/9/A", library="tonal")
+(['D6/9', 'D69', 'D6', 'D'], ['D6add9/A', 'D6/A', 'D/A'])
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### accompy.chord_spelling.is_no_chord(symbol)
+
+Whether a chart’s symbol says that no chord sounds.
+
+```pycon
+>>> [is_no_chord(symbol) for symbol in ("N.C.", "(NC)", "n", "", "C", "?")]
+[True, True, True, True, False, False]
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 
 # _autosummary/accompy.converters.html.md
@@ -4035,6 +4138,13 @@ The first registered converter becomes the default.
 >>> reg.list_converters(str, int)
 ['builtin']
 ```
+
+#### default_name(source_type, target_type)
+
+The name of the default converter for a type pair.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 #### get(source_type, target_type, name=None)
 
@@ -7116,18 +7226,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 10:14 UTC** from commit 0b5eb8f on branch main, for **accompy 0.3.33** (from pyproject.toml).
+This documentation was built on **2026-12-23 10:24 UTC** from commit 62671b7 on branch main, for **accompy 0.3.34** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.33) is behind the latest release on PyPI (0.3.34): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.34) is behind the latest release on PyPI (0.3.35): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d |
+| Commit              | 62671b7e1b604a437fd853252a5ab6e9e2a713e2 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7138,9 +7248,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51306432246                                                                   |
+| Run          | 51308310974                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d (in the history of the built commit) |
+| Event commit | 62671b7e1b604a437fd853252a5ab6e9e2a713e2 (in the history of the built commit) |
 
 ## Tools
 
@@ -7165,13 +7275,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.34, newer than the documented version (0.3.33).
+Latest release: 0.3.35, newer than the documented version (0.3.34).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 0b5eb8f5f5caf69f62a587f85e79a36bf8abbf6d
+git checkout 62671b7e1b604a437fd853252a5ab6e9e2a713e2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

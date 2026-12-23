@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=61118ce6"></script>
+    <script src="../../_static/documentation_options.js?v=aa981c2b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.33" />
+  <meta name="docsearch:version" content="0.3.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -735,6 +735,20 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span><span class="p">,</span> <span class="n">MidiData</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">,</span> <span class="n">converter</span>
 
 
+<span class="c1">#: The text event that marks the end of a sequence whose last beats are silent, since a</span>
+<span class="c1">#: MIDI file otherwise ends with its last note.</span>
+<span class="n">_END_MARK</span> <span class="o">=</span> <span class="s2">"end"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">:</span> <span class="n">NoteSequence</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the last chord of ``ns`` has no notes (``N.C.``).</span>
+
+<span class="sd">    &gt;&gt;&gt; _ends_silent(NoteSequence([([60], 4.0), ([], 4.0)])), _ends_silent(NoteSequence([]))</span>
+<span class="sd">    (True, False)</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">ns</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">ns</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+
+
 <span class="c1"># ---------------------------------------------------------------------------</span>
 <span class="c1"># NoteSequence -&gt; MidiData via pretty_midi</span>
 <span class="c1"># ---------------------------------------------------------------------------</span>
@@ -779,6 +793,8 @@ window.runMermaid = runMermaid;</script>
             <span class="n">inst</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
         <span class="n">current_beat</span> <span class="o">+=</span> <span class="n">duration_beats</span>
 
+    <span class="k">if</span> <span class="n">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">):</span>
+        <span class="n">pm</span><span class="o">.</span><span class="n">text_events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pretty_midi</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="n">_END_MARK</span><span class="p">,</span> <span class="n">current_beat</span> <span class="o">*</span> <span class="n">beat_duration</span><span class="p">))</span>
     <span class="n">pm</span><span class="o">.</span><span class="n">instruments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inst</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">MidiData</span><span class="p">(</span>
         <span class="n">pretty_midi_obj</span><span class="o">=</span><span class="n">pm</span><span class="p">,</span>
@@ -819,6 +835,8 @@ window.runMermaid = runMermaid;</script>
         <span class="k">for</span> <span class="n">pitch</span> <span class="ow">in</span> <span class="n">midi_notes</span><span class="p">:</span>
             <span class="n">midi</span><span class="o">.</span><span class="n">addNote</span><span class="p">(</span><span class="n">track</span><span class="p">,</span> <span class="n">channel</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">current_beat</span><span class="p">,</span> <span class="n">duration_beats</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
         <span class="n">current_beat</span> <span class="o">+=</span> <span class="n">duration_beats</span>
+    <span class="k">if</span> <span class="n">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">):</span>
+        <span class="n">midi</span><span class="o">.</span><span class="n">addText</span><span class="p">(</span><span class="n">track</span><span class="p">,</span> <span class="n">current_beat</span><span class="p">,</span> <span class="n">_END_MARK</span><span class="p">)</span>
 
     <span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
     <span class="n">midi</span><span class="o">.</span><span class="n">writeFile</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span>
@@ -876,6 +894,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">delta</span> <span class="o">=</span> <span class="n">tick</span> <span class="o">-</span> <span class="n">prev_tick</span>
         <span class="n">track</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mido</span><span class="o">.</span><span class="n">Message</span><span class="p">(</span><span class="n">msg_type</span><span class="p">,</span> <span class="n">note</span><span class="o">=</span><span class="n">pitch</span><span class="p">,</span> <span class="n">velocity</span><span class="o">=</span><span class="n">vel</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="n">delta</span><span class="p">))</span>
         <span class="n">prev_tick</span> <span class="o">=</span> <span class="n">tick</span>
+    <span class="k">if</span> <span class="n">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">):</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">beat_pos</span> <span class="o">*</span> <span class="n">ticks_per_beat</span><span class="p">)</span> <span class="o">-</span> <span class="n">prev_tick</span>
+        <span class="n">track</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mido</span><span class="o">.</span><span class="n">MetaMessage</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="n">_END_MARK</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="n">delta</span><span class="p">))</span>
 
     <span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
     <span class="n">mid</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">buf</span><span class="p">)</span>

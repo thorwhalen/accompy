@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=61118ce6"></script>
+    <script src="../../_static/documentation_options.js?v=aa981c2b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.33" />
+  <meta name="docsearch:version" content="0.3.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -838,6 +838,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; # audio = midi_to_audio_pretty_midi(md)</span>
 <span class="sd">    """</span>
     <span class="n">pm</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">to_pretty_midi</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">instrument</span><span class="o">.</span><span class="n">notes</span> <span class="k">for</span> <span class="n">instrument</span> <span class="ow">in</span> <span class="n">pm</span><span class="o">.</span><span class="n">instruments</span><span class="p">):</span>
+        <span class="c1"># a chart of no-chords only: silence, which pretty_midi cannot synthesize</span>
+        <span class="k">return</span> <span class="n">AudioData</span><span class="p">(</span><span class="n">waveform</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">pm</span><span class="o">.</span><span class="n">get_end_time</span><span class="p">()</span> <span class="o">*</span> <span class="n">sr</span><span class="p">)),</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">soundfont</span><span class="p">:</span>
         <span class="n">waveform</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">fluidsynth</span><span class="p">(</span><span class="n">fs</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">sf2_path</span><span class="o">=</span><span class="n">soundfont</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
@@ -893,8 +896,12 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># ---------------------------------------------------------------------------</span>
 
 
+<span class="c1">#: The peak, as a part of full scale, under which a file is silent (-60 dB).</span>
+<span class="n">_SILENT_PEAK</span> <span class="o">=</span> <span class="mf">0.001</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_wav</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Read a WAV file into a numpy float64 array (mono)."""</span>
+<span class="w">    </span><span class="sd">"""Read a WAV file into a numpy float64 array (mono), its peak at 1 unless silent."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">wave</span>
 
     <span class="k">with</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">wf</span><span class="p">:</span>
@@ -914,12 +921,11 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">n_channels</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="n">samples</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_channels</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
-    <span class="c1"># Normalize to [-1, 1]</span>
-    <span class="n">peak</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">samples</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">peak</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">samples</span> <span class="o">=</span> <span class="n">samples</span> <span class="o">/</span> <span class="n">peak</span>
-
-    <span class="k">return</span> <span class="n">samples</span>
+    <span class="c1"># Normalize to [-1, 1]; what a synthesizer leaves in a silent file is not music</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">samples</span><span class="p">),</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">peak</span> <span class="o">&lt;=</span> <span class="n">_SILENT_PEAK</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">sampwidth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">samples</span> <span class="o">/</span> <span class="n">peak</span>
 
 
 <span class="c1"># ---------------------------------------------------------------------------</span>

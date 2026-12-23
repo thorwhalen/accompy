@@ -142,6 +142,13 @@ The first registered converter becomes the default.
 ['builtin']
 ```
 
+#### default_name(source_type, target_type)
+
+The name of the default converter for a type pair.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 #### get(source_type, target_type, name=None)
 
 Get a specific named converter, or the default if name is None.

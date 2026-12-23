@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=61118ce6"></script>
+    <script src="../_static/documentation_options.js?v=aa981c2b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -54,11 +54,11 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="accompy.data_access" href="accompy.data_access.html" />
-    <link rel="prev" title="accompy.chord_resolvers" href="accompy.chord_resolvers.html" />
+    <link rel="prev" title="accompy.chord_spelling" href="accompy.chord_spelling.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.33" />
+  <meta name="docsearch:version" content="0.3.34" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -325,6 +325,7 @@
 <li class="toctree-l2"><a class="reference internal" href="accompy.chord_parsers.html">accompy.chord_parsers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="accompy.chord_resolution.html">accompy.chord_resolution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="accompy.chord_resolvers.html">accompy.chord_resolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="accompy.chord_spelling.html">accompy.chord_spelling</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">accompy.converters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="accompy.data_access.html">accompy.data_access</a></li>
 <li class="toctree-l2"><a class="reference internal" href="accompy.ireal.html">accompy.ireal</a></li>
@@ -600,6 +601,17 @@ The first registered converter becomes the default.</p>
 </pre></div>
 </div>
 <dl class="py method">
+<dt class="sig sig-object py" id="accompy.converters.ConverterRegistry.default_name">
+<span class="sig-name descname"><span class="pre">default_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_type</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/converters.html#ConverterRegistry.default_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.converters.ConverterRegistry.default_name" title="Link to this definition">#</a></dt>
+<dd><p>The name of the default converter for a type pair.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="accompy.converters.ConverterRegistry.get">
 <span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/converters.html#ConverterRegistry.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.converters.ConverterRegistry.get" title="Link to this definition">#</a></dt>
 <dd><p>Get a specific named converter, or the default if name is None.</p>
@@ -765,12 +777,12 @@ concrete MIDI note numbers.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="accompy.chord_resolvers.html"
+       href="accompy.chord_spelling.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">accompy.chord_resolvers</p>
+        <p class="prev-next-title">accompy.chord_spelling</p>
       </div>
     </a>
     <a class="right-next"
@@ -815,6 +827,7 @@ concrete MIDI note numbers.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.converters.ConverterRegistry"><code class="docutils literal notranslate"><span class="pre">ConverterRegistry</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.converters.ConverterRegistry.default_name"><code class="docutils literal notranslate"><span class="pre">ConverterRegistry.default_name()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.converters.ConverterRegistry.get"><code class="docutils literal notranslate"><span class="pre">ConverterRegistry.get()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.converters.ConverterRegistry.list_converters"><code class="docutils literal notranslate"><span class="pre">ConverterRegistry.list_converters()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.converters.ConverterRegistry.list_pairs"><code class="docutils literal notranslate"><span class="pre">ConverterRegistry.list_pairs()</span></code></a></li>

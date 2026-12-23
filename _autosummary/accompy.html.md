@@ -399,6 +399,13 @@ The first registered converter becomes the default.
 ['builtin']
 ```
 
+#### default_name(source_type, target_type)
+
+The name of the default converter for a type pair.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 #### get(source_type, target_type, name=None)
 
 Get a specific named converter, or the default if name is None.
@@ -2096,6 +2103,7 @@ Verify all dependencies and optionally auto-configure.
 | [`chord_parsers`](accompy.chord_parsers.html.md#module-accompy.chord_parsers)           | Chord sheet parsers — convert various text formats to ChordSequence.                        |
 | [`chord_resolution`](accompy.chord_resolution.html.md#module-accompy.chord_resolution)     | Chord symbol to MIDI notes resolution.                                                      |
 | [`chord_resolvers`](accompy.chord_resolvers.html.md#module-accompy.chord_resolvers)       | Chord resolvers — convert chord symbols to MIDI note numbers.                               |
+| [`chord_spelling`](accompy.chord_spelling.html.md#module-accompy.chord_spelling)         | Chord symbols in the spelling each chord library reads.                                     |
 | [`converters`](accompy.converters.html.md#module-accompy.converters)                 | Core types for the chord-to-audio pipeline.                                                 |
 | [`data_access`](accompy.data_access.html.md#module-accompy.data_access)               | Per-user data directory management for accompy.                                             |
 | [`ireal`](accompy.ireal.html.md#module-accompy.ireal)                           | Decode iReal Pro URLs (`irealb://` and `irealbook://`) into tunes and bars.                 |

@@ -1,0 +1,13 @@
+accompy.chord\_spelling
+=======================
+
+.. automodule:: accompy.chord_spelling
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      chord_spellings
+      is_no_chord
+   

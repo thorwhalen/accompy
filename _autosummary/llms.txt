@@ -10,6 +10,7 @@
 - [accompy.chord_parsers](accompy.chord_parsers.html.md): Chord sheet parsers — convert various text formats to ChordSequence.
 - [accompy.chord_resolution](accompy.chord_resolution.html.md): Chord symbol to MIDI notes resolution.
 - [accompy.chord_resolvers](accompy.chord_resolvers.html.md): Chord resolvers — convert chord symbols to MIDI note numbers.
+- [accompy.chord_spelling](accompy.chord_spelling.html.md): Chord symbols in the spelling each chord library reads.
 - [accompy.converters](accompy.converters.html.md): Core types for the chord-to-audio pipeline.
 - [accompy.data_access](accompy.data_access.html.md): Per-user data directory management for accompy.
 - [accompy.ireal](accompy.ireal.html.md): Decode iReal Pro URLs (irealb:// and irealbook://) into tunes and bars.

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=61118ce6"></script>
+    <script src="../../_static/documentation_options.js?v=aa981c2b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.33" />
+  <meta name="docsearch:version" content="0.3.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -723,14 +723,17 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">- mingus: pure Python music theory, no C dependencies</span>
 <span class="sd">- tonal: the existing accompy dependency (thorwhalen/tonal)</span>
 
-<span class="sd">Each resolver is a function: chord_symbol (str) -&gt; list[int] (MIDI notes).</span>
-<span class="sd">We also provide converters that operate on whole ChordSequences.</span>
+<span class="sd">Each resolver is a function: chord_symbol (str) -&gt; list[int] (MIDI notes), and reads what</span>
+<span class="sd">its library reads. We also provide converters that operate on whole ChordSequences: they</span>
+<span class="sd">give each library the symbol in its own spelling (:mod:`accompy.chord_spelling`), and leave</span>
+<span class="sd">the beats of a no-chord symbol (``N.C.``) silent.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.chord_spelling</span><span class="w"> </span><span class="kn">import</span> <span class="n">chord_spellings</span><span class="p">,</span> <span class="n">is_no_chord</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">,</span> <span class="n">converter</span>
 
 <span class="c1"># Type alias: a single-chord resolver</span>
@@ -803,12 +806,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; resolve_with_tonal("Cmaj7")</span>
 <span class="sd">    [48, 52, 55, 59]</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">tonal.chords</span><span class="w"> </span><span class="kn">import</span> <span class="n">chord_to_notes</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_resolution</span><span class="w"> </span><span class="kn">import</span> <span class="n">tonal_resolver</span>
 
-    <span class="n">notes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">chord_to_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">transpose</span><span class="p">:</span>
-        <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">+</span> <span class="n">transpose</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">notes</span></div>
+    <span class="k">return</span> <span class="n">tonal_resolver</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">transpose</span><span class="o">=</span><span class="n">transpose</span><span class="p">)</span></div>
 
 
 
@@ -858,24 +858,82 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># ---------------------------------------------------------------------------</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_make_sequence_converter</span><span class="p">(</span>
-    <span class="n">resolver</span><span class="p">:</span> <span class="n">ChordResolver</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ChordSequence</span><span class="p">],</span> <span class="n">NoteSequence</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Factory: wrap a single-chord resolver into a ChordSequence converter."""</span>
+<span class="c1">#: Resolver name -&gt; its function. The names are also the libraries' in ``chord_spelling``.</span>
+<span class="n">CHORD_RESOLVERS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ChordResolver</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"pychord"</span><span class="p">:</span> <span class="n">resolve_with_pychord</span><span class="p">,</span>
+    <span class="s2">"music21"</span><span class="p">:</span> <span class="n">resolve_with_music21</span><span class="p">,</span>
+    <span class="s2">"mingus"</span><span class="p">:</span> <span class="n">resolve_with_mingus</span><span class="p">,</span>
+    <span class="s2">"tonal"</span><span class="p">:</span> <span class="n">resolve_with_tonal</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">DFLT_RESOLVER</span> <span class="o">=</span> <span class="s2">"pychord"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_try_resolver</span><span class="p">(</span><span class="n">resolver</span><span class="p">:</span> <span class="n">ChordResolver</span><span class="p">,</span> <span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The notes ``resolver`` reads in ``symbol``; ``[]`` when it cannot read it."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">resolver</span><span class="p">(</span><span class="n">symbol</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># each library has its own errors for an unknown chord</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fallback_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The triad played for a symbol nothing reads, an octave above the renderer's."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.renderers.midi</span><span class="w"> </span><span class="kn">import</span> <span class="n">fallback_chord_notes</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="n">n</span> <span class="o">+</span> <span class="mi">12</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">fallback_chord_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">)]</span>
+
+
+<div class="viewcode-block" id="resolve_chord">
+<a class="viewcode-back" href="../../_autosummary/accompy.chord_resolvers.html#accompy.chord_resolvers.resolve_chord">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_RESOLVER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The MIDI notes of a chart's ``symbol``, read by the resolver called ``name``.</span>
+
+<span class="sd">    The symbol may be in any chart's spelling. ``N.C.`` and its like give no notes; a</span>
+<span class="sd">    symbol the library cannot read gives a simpler chord, or a triad on its root.</span>
+
+<span class="sd">    &gt;&gt;&gt; resolve_chord("C^7"), resolve_chord("Eh7"), resolve_chord("N.C.")</span>
+<span class="sd">    ([48, 52, 55, 59], [52, 55, 58, 62], [])</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">is_no_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">resolver</span> <span class="o">=</span> <span class="n">CHORD_RESOLVERS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">spelling</span> <span class="ow">in</span> <span class="n">chord_spellings</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">library</span><span class="o">=</span><span class="n">name</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">notes</span> <span class="o">:=</span> <span class="n">_try_resolver</span><span class="p">(</span><span class="n">resolver</span><span class="p">,</span> <span class="n">spelling</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">notes</span>
+    <span class="k">return</span> <span class="n">_fallback_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tonal_unaided</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""What tonal reads by itself: ``Do7`` as solfege do (C) + 7, not as D diminished."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">tonal.chords</span><span class="w"> </span><span class="kn">import</span> <span class="n">chord_to_notes</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="n">n</span> <span class="o">-</span> <span class="mi">12</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">chord_to_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">)]</span>
+
+
+<div class="viewcode-block" id="reads_as_written">
+<a class="viewcode-back" href="../../_autosummary/accompy.chord_resolvers.html#accompy.chord_resolvers.reads_as_written">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">reads_as_written</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_RESOLVER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the library plays ``symbol`` the same with no respelling.</span>
+
+<span class="sd">    &gt;&gt;&gt; reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")</span>
+<span class="sd">    (True, False, False)</span>
+<span class="sd">    """</span>
+    <span class="n">reader</span> <span class="o">=</span> <span class="n">_tonal_unaided</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"tonal"</span> <span class="k">else</span> <span class="n">CHORD_RESOLVERS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">as_written</span> <span class="o">=</span> <span class="n">_try_resolver</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">symbol</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">as_written</span> <span class="ow">or</span> <span class="n">_fallback_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">))</span> <span class="o">==</span> <span class="n">resolve_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_sequence_converter</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ChordSequence</span><span class="p">],</span> <span class="n">NoteSequence</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Factory: a ChordSequence converter from the resolver called ``name``."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">convert_sequence</span><span class="p">(</span><span class="n">cs</span><span class="p">:</span> <span class="n">ChordSequence</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NoteSequence</span><span class="p">:</span>
-        <span class="n">notes</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">duration</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span><span class="p">:</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">midi_notes</span> <span class="o">=</span> <span class="n">resolver</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-                <span class="kn">from</span><span class="w"> </span><span class="nn">.renderers.midi</span><span class="w"> </span><span class="kn">import</span> <span class="n">fallback_chord_notes</span>
-
-                <span class="c1"># A major triad on the symbol's root, an octave above the renderer's.</span>
-                <span class="n">midi_notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">+</span> <span class="mi">12</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">fallback_chord_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">)]</span>
-            <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">midi_notes</span><span class="p">,</span> <span class="n">duration</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">NoteSequence</span><span class="p">(</span>
-            <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span>
+            <span class="n">notes</span><span class="o">=</span><span class="p">[</span>
+                <span class="p">(</span><span class="n">resolve_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="n">duration</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">duration</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span>
+            <span class="p">],</span>
             <span class="n">tempo</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">tempo</span><span class="p">,</span>
             <span class="n">time_signature</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
         <span class="p">)</span>
@@ -886,10 +944,10 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="c1"># Create the sequence-level converters</span>
-<span class="n">chordseq_to_noteseq_pychord</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="n">resolve_with_pychord</span><span class="p">,</span> <span class="s2">"pychord"</span><span class="p">)</span>
-<span class="n">chordseq_to_noteseq_music21</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="n">resolve_with_music21</span><span class="p">,</span> <span class="s2">"music21"</span><span class="p">)</span>
-<span class="n">chordseq_to_noteseq_mingus</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="n">resolve_with_mingus</span><span class="p">,</span> <span class="s2">"mingus"</span><span class="p">)</span>
-<span class="n">chordseq_to_noteseq_tonal</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="n">resolve_with_tonal</span><span class="p">,</span> <span class="s2">"tonal"</span><span class="p">)</span>
+<span class="n">chordseq_to_noteseq_pychord</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="s2">"pychord"</span><span class="p">)</span>
+<span class="n">chordseq_to_noteseq_music21</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="s2">"music21"</span><span class="p">)</span>
+<span class="n">chordseq_to_noteseq_mingus</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="s2">"mingus"</span><span class="p">)</span>
+<span class="n">chordseq_to_noteseq_tonal</span> <span class="o">=</span> <span class="n">_make_sequence_converter</span><span class="p">(</span><span class="s2">"tonal"</span><span class="p">)</span>
 
 
 <span class="c1"># ---------------------------------------------------------------------------</span>

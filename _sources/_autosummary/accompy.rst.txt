@@ -103,6 +103,7 @@
    chord_parsers
    chord_resolution
    chord_resolvers
+   chord_spelling
    converters
    data_access
    ireal

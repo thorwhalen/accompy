@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=61118ce6"></script>
+    <script src="../../_static/documentation_options.js?v=aa981c2b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.33" />
+  <meta name="docsearch:version" content="0.3.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -980,6 +980,29 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="s2">"_"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="n">suffix</span>
 
 
+<span class="c1">#: Raised when :mod:`accompy.chord_spelling` changes what a respelled chord plays.</span>
+<span class="n">_SPELLING_VERSION</span> <span class="o">=</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_spelling_version</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a render's key says of chord spelling: ``None`` when it makes no difference.</span>
+
+<span class="sd">    A chart whose every symbol the resolver's library reads as written keeps the key it</span>
+<span class="sd">    always had; one with a respelled or silent symbol gets a key of its own, so that a</span>
+<span class="sd">    render made before the respelling is not reused.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_resolvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CHORD_RESOLVERS</span><span class="p">,</span> <span class="n">reads_as_written</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">,</span> <span class="n">converter</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="n">resolver</span> <span class="ow">or</span> <span class="n">converter</span><span class="o">.</span><span class="n">default_name</span><span class="p">(</span><span class="n">ChordSequence</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">CHORD_RESOLVERS</span><span class="p">:</span>  <span class="c1"># a converter registered by the caller</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">symbols</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">symbol</span> <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">reads_as_written</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">_SPELLING_VERSION</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_chord_sequence</span><span class="p">(</span>
     <span class="n">chords</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">bpm</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">time_signature</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">):</span>
@@ -1368,6 +1391,9 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">sr</span> <span class="o">==</span> <span class="mi">44100</span>
         <span class="k">else</span> <span class="n">sr</span><span class="p">,</span>  <span class="c1"># 44100 is the default: its keys stay as they were</span>
         <span class="n">chords_to_midi_audio</span><span class="o">=</span><span class="n">_callable_id</span><span class="p">(</span><span class="n">chords_to_midi_audio</span><span class="p">),</span>
+        <span class="n">spelling</span><span class="o">=</span><span class="kc">None</span>
+        <span class="k">if</span> <span class="n">chords_to_midi_audio</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">else</span> <span class="n">_spelling_version</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">resolver</span><span class="p">),</span>
     <span class="p">)</span>
     <span class="n">midi_audio_key</span> <span class="o">=</span> <span class="n">_make_artifact_key</span><span class="p">(</span>
         <span class="n">chords_repr</span><span class="p">,</span>
