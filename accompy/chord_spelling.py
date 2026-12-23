@@ -226,7 +226,7 @@ def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
     """
     symbol = symbol.strip().replace("\u266f", "#").replace("\u266d", "b")
     match = _CHORD.fullmatch(symbol)
-    if match is None or "," in symbol:
+    if match is None:
         return [symbol]
     root, written, bass = match["root"], match["quality"], match["bass"] or ""
     if library == "music21":  # a "b" after the note is read as part of the quality
