@@ -66,11 +66,16 @@ export function normalizeChordSymbol(symbol: string): string {
   return s.split("/").map(rewriteSuffix).join("/");
 }
 
+/** A part of a group that names a chord by its degree: `(IV`, `bVII)`. */
+const ROMAN_NUMERAL = /^\(?[b#]*[iIvV]/;
+
 /** `(b9, #5)` or `(b9 #5)` as `(b9,#5)`, and `(add 9)` as `(add9)`. */
 function withoutSpaces(alterations: string): string {
+  const parts = pySplit(alterations);
+  if (parts.some((part) => ROMAN_NUMERAL.test(part))) return alterations;
   let joined = "";
-  for (const part of pySplit(alterations)) {
-    const parted = /[0-9]$/.test(joined) && part[0] !== "," && part[0] !== ")";
+  for (const part of parts) {
+    const parted = /[0-9]/.test(joined.slice(-1)) && part[0] !== "," && part[0] !== ")";
     joined += (parted ? "," : "") + part;
   }
   return joined;
@@ -128,9 +133,15 @@ export function parseTimeSig(ts: string | [number, number] | null | undefined): 
 }
 
 /**
- * A Score from `[chord, beats]` pairs: whole bars become bars, shorter chords are grouped
- * into bars (durations that do not fill bars exactly are approximated, in order). No-chord symbols
- * and non-positive durations are dropped.
+ * By how many beats durations may miss a bar line and still end on it: more than what
+ * times rounded to a millisecond are off, and too short for a chord.
+ */
+const BAR_TOLERANCE = 0.02;
+
+/**
+ * A Score from `[chord, beats]` pairs. A chord that is still sounding at the end of a bar
+ * goes on in the next one; a bar has no beats of its own, only chords in their order.
+ * No-chord symbols and non-positive durations are dropped.
  */
 export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOptions = {}): Score {
   const beatsPerBar = (opts.timeSignature ?? [4, 4])[0];
@@ -141,22 +152,24 @@ export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOpti
     const chord = normalizeChordSymbol(raw);
     if (chord === "" || chord === "n" || chord === "N.C." || chord === "NC") continue;
     if (beats <= 0) continue;
-    const fullBars = pyFloorDiv(beats, beatsPerBar);
-    const rem = beats - fullBars * beatsPerBar;
-    if (fullBars > 0 && bar.length) { // what came before stays before
-      measures.push(bar);
-      bar = [];
-      barBeats = 0;
-    }
-    for (let i = 0; i < fullBars; i++) measures.push([chord]);
-    if (rem) {
+    let left = Number(beats);
+    if (bar.length) {
+      const room = beatsPerBar - barBeats;
       bar.push(chord);
-      barBeats += rem;
-      if (barBeats >= beatsPerBar - 1e-9) {
+      barBeats += Math.min(left, room);
+      left -= room;
+      if (barBeats >= beatsPerBar - BAR_TOLERANCE) {
         measures.push(bar);
         bar = [];
-        barBeats = 0;
       }
+      if (left <= BAR_TOLERANCE) continue;
+    }
+    const fullBars = pyFloorDiv(left + BAR_TOLERANCE, beatsPerBar);
+    for (let i = 0; i < fullBars; i++) measures.push([chord]);
+    left -= fullBars * beatsPerBar;
+    if (left > BAR_TOLERANCE || (!fullBars && left > 0)) {
+      bar = [chord];
+      barBeats = left;
     }
   }
   if (bar.length) measures.push(bar);

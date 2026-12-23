@@ -97,21 +97,31 @@ def split_symbols(text: str) -> list[str]:
     """The whitespace-separated symbols of ``text``.
 
     A space inside the parentheses of a symbol does not end it, and is left out (or is a
-    comma, when it parts two alterations).
+    comma, when it parts two alterations). A group of roman numerals is one of chords; a
+    group right after a Nashville number is read as its alterations.
 
     Example:
         >>> split_symbols("Dm7 G7(b9, #5) C7(9 13)")
         ['Dm7', 'G7(b9,#5)', 'C7(9,13)']
         >>> split_symbols("C (Am D)")  # a group of chords, not a part of C
         ['C', '(Am', 'D)']
+        >>> split_symbols("I(IV V)")
+        ['I(IV', 'V)']
     """
     return _SYMBOL_PARENTHESES.sub(lambda m: _without_spaces(m[0]), text).split()
 
 
+#: A part of a group that names a chord by its degree: ``(IV``, ``bVII)``.
+_ROMAN_NUMERAL = re.compile(r"\(?[b#]*[iIvV]")
+
+
 def _without_spaces(alterations: str) -> str:
     """``(b9, #5)`` or ``(b9 #5)`` as ``(b9,#5)``, and ``(add 9)`` as ``(add9)``."""
+    parts = alterations.split()
+    if any(map(_ROMAN_NUMERAL.match, parts)):
+        return alterations
     joined = ""
-    for part in alterations.split():
+    for part in parts:
         parted = joined[-1:] in {*"0123456789"} and part[0] not in ",)"
         joined += ("," if parted else "") + part
     return joined
@@ -246,6 +256,11 @@ def parse_ireal_html(html_path: str) -> "Score":
     return parse_ireal_url(match.group(1))
 
 
+#: By how many beats durations may miss a bar line and still end on it: more than what
+#: times rounded to a millisecond are off, and too short for a chord.
+_BAR_TOLERANCE = 0.02
+
+
 def score_from_chord_specs(
     chords: Iterable,  # ChordSpec
     *,
@@ -256,9 +271,13 @@ def score_from_chord_specs(
     """
     Create a `Score` from `(chord, beats)` pairs.
 
-    Durations that are multiples of the bar length map cleanly to repeated bars.
-    Other durations are approximated by grouping chords into bars; a bar still open when
-    a chord of a bar or more starts ends there, so the chords stay in order.
+    A chord that is still sounding at the end of a bar goes on in the next one. A bar has
+    no beats of its own, only chords in their order, so a bar of ``C`` for one beat and
+    ``G`` for three reads as ``C G``.
+
+    Example:
+        >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
+        [['C', 'G'], ['G', 'A-'], ['F'], ['F']]
     """
     from .base import Score
 
@@ -276,25 +295,24 @@ def score_from_chord_specs(
         if beats <= 0:
             continue
 
-        beats_f = float(beats)
-        full_bars = int(beats_f // beats_per_bar)
-        rem = beats_f - (full_bars * beats_per_bar)
-
-        if full_bars and current_bar:  # what came before stays before
-            measures.append(current_bar)
-            current_bar = []
-            current_beats = 0.0
-
-        for _ in range(full_bars):
-            measures.append([chord])
-
-        if rem:
+        left = float(beats)
+        if current_bar:
+            room = beats_per_bar - current_beats
             current_bar.append(chord)
-            current_beats += rem
-            if current_beats >= beats_per_bar - 1e-9:
+            current_beats += min(left, room)
+            left -= room
+            if current_beats >= beats_per_bar - _BAR_TOLERANCE:
                 measures.append(current_bar)
                 current_bar = []
-                current_beats = 0.0
+            if left <= _BAR_TOLERANCE:
+                continue
+
+        full_bars = int((left + _BAR_TOLERANCE) // beats_per_bar)
+        measures += [[chord] for _ in range(full_bars)]
+        left -= full_bars * beats_per_bar
+        if left > _BAR_TOLERANCE or not full_bars and left > 0:
+            current_bar = [chord]
+            current_beats = left
 
     if current_bar:
         measures.append(current_bar)

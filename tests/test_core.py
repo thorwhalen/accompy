@@ -115,6 +115,7 @@ class TestChordStringParsing:
             ("| C (Am D) |", [["C", "(A-", "D)"]]),
             ("| C(Am D) |", [["C(A-", "D)"]]),
             ("| C (b9, #5 |", [["C", "(b9,", "#5"]]),
+            ("| I(IV V) i7(bVII iv) |", [["I(IV", "V)", "i7(bVII", "iv)"]]),
             ("| C(b9 | #5) |", [["C(b9"], ["#5)"]]),
         ],
     )
@@ -529,7 +530,9 @@ def test_unreadable_chord_falls_back_to_a_triad_on_its_root():
     assert fallback_chord_notes("G#13(b9,#11)") == [56, 60, 63]
     assert fallback_chord_notes("?") == [48, 52, 55]
     ((notes, _),) = chords_to_notes("| G#13(b9,#11) |", resolver="tonal").notes
-    assert notes == [68, 72, 75]
+    assert notes == [56, 60, 63, 66]  # G#7: tonal does not know the whole chord
+    ((notes, _),) = chords_to_notes("| G#xyz |", resolver="tonal").notes
+    assert notes == [56, 60, 63]
     bass = [e.note for e in generate_events("| Ddim |", style="rock") if e.channel == 0]
     assert bass and all(n % 12 == 2 for n in bass)  # D diminished, not C
 
@@ -542,7 +545,10 @@ def test_midi_time_signature_denominator_is_a_power_of_two_exponent(tmp_path):
 
     for chart_style, expected in (("swing", (4, 4)), ("waltz", (3, 4))):
         path = generate_accompaniment(
-            "| G | D7 |", style=chart_style, output_path=tmp_path / f"{chart_style}.mid", use_mma=False
+            "| G | D7 |",
+            style=chart_style,
+            output_path=tmp_path / f"{chart_style}.mid",
+            use_mma=False,
         )
         signatures = [
             (m.numerator, m.denominator)
@@ -560,18 +566,28 @@ def test_waltz_style_implies_three_four_and_plays_oom_pah_pah():
     assert max(e.time for e in events) < 6
     assert {e.time for e in events if e.channel == 0} == {0, 1, 2, 3, 4, 5}
     assert {e.time for e in events if e.channel == 1} == {1, 2, 4, 5}
+    assert (
+        generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time
+        >= 6
+    )
     assert generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time >= 6
 
 
 @pytest.mark.parametrize(
     "specs, measures",
     [
-        ([("C", 2), ("G", 4), ("Am", 2)], [["C"], ["G"], ["A-"]]),
-        ([("C", 2), ("G", 6), ("F", 4)], [["C"], ["G"], ["G"], ["F"]]),
+        ([("C", 2), ("G", 4), ("Am", 2)], [["C", "G"], ["G", "A-"]]),
+        ([("C", 2), ("G", 6), ("F", 4)], [["C", "G"], ["G"], ["F"]]),
+        ([("C", 2), ("G", 6), ("F", 2)], [["C", "G"], ["G"], ["F"]]),
         ([("C", 2), ("G", 2), ("Am", 4)], [["C", "G"], ["A-"]]),
-        ([("C", 1), ("G", 9), ("F", 3)], [["C"], ["G"], ["G"], ["G", "F"]]),
+        ([("C", 1), ("G", 9), ("F", 3)], [["C", "G"], ["G"], ["G", "F"], ["F"]]),
+        # A bar that a rounded duration misses by a hair is full, and no more than full.
+        ([("C", 4.000000000000001), ("G", 4)] * 2, [["C"], ["G"], ["C"], ["G"]]),
+        ([("C", 2), ("G", 3.99), ("Am", 2)], [["C", "G"], ["G", "A-"]]),
+        ([("C", 1.99), ("G", 2), ("Am", 4.01), ("F", 4)], [["C", "G"], ["A-"], ["F"]]),
+        ([("C", 0.01), ("G", 4)], [["C", "G"]]),
     ],
 )
 def test_chords_given_with_their_beats_stay_in_order(specs, measures):
-    """A bar begun by a shorter chord ends where a chord of a bar or more starts."""
+    """A chord that goes past the end of its bar goes on in the next one."""
     assert ensure_score(specs).measures == measures

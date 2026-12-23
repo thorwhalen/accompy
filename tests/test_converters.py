@@ -86,6 +86,8 @@ class TestMusicGenChordParser:
         "chart, chords",
         [
             ("Dm7(9,11) G:7", [("Dm7(9,11)", 4.0), ("G:7", 4.0)]),
+            ("(C:maj,N) D,", [("(C:maj", 2.0), ("N)", 2.0), ("D", 2.0), ("", 2.0)]),
+            ("C,b) D(9", [("C", 2.0), ("b)", 2.0), ("D(9", 4.0)]),
             (
                 "Dm7(9, 11),G:7(b9,#5) C",
                 [("Dm7(9,11)", 2.0), ("G:7(b9,#5)", 2.0), ("C", 4.0)],
@@ -97,6 +99,15 @@ class TestMusicGenChordParser:
         from accompy.chord_parsers import parse_musicgen_chord_format
 
         assert parse_musicgen_chord_format(chart).chords == chords
+
+    def test_such_a_symbol_is_played_as_written(self):
+        from accompy.pipeline import chords_to_notes
+
+        played = chords_to_notes("D:min7(9,11) C:min(9,11) G:7(b9,#5)").notes
+        kinds = [{(n - 48) % 12 for n in notes} for notes, _ in played]
+        assert {2, 5, 9, 0} <= kinds[0] and 6 not in kinds[0]
+        assert {0, 3, 7} <= kinds[1] and 4 not in kinds[1]
+        assert {7, 11, 5} <= kinds[2]
 
 
 @pytest.mark.parametrize(
