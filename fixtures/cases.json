@@ -722,7 +722,7 @@
   {"fn": "generate_events", "args": ["| C | G |"], "kwargs": {"style": "rock", "time_signature": [0, 4]}, "expected": []},
   {"fn": "generate_events", "args": ["| C | G |"], "kwargs": {"style": "rock", "repeats": 2.5}, "expected": {"$raises": "TypeError"}},
   {"fn": "score_from_chord_specs", "args": [[["C", 0.3333333333333333], ["G", 0.6666666666666666], ["Am", 3], ["F", 1.3333333333333333], ["G", 2.6666666666666665]]], "expected": {"measures": [["C", "G", "A-"], ["F", "G"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
-  {"fn": "score_from_chord_specs", "args": [[["C", 0.1], ["G", 3.9], ["Am", 0.7], ["F", 7.3]]], "kwargs": {"time_signature": [3, 4]}, "expected": {"measures": [["G"], ["F"], ["F"], ["C", "G", "A-", "F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [3, 4]}},
+  {"fn": "score_from_chord_specs", "args": [[["C", 0.1], ["G", 3.9], ["Am", 0.7], ["F", 7.3]]], "kwargs": {"time_signature": [3, 4]}, "expected": {"measures": [["C"], ["G"], ["G", "A-"], ["F"], ["F"], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [3, 4]}},
   {"fn": "score_from_chord_specs", "args": [[["C", 4]]], "kwargs": {"time_signature": [0, 4]}, "expected": {"$raises": "ZeroDivisionError"}},
   {"fn": "score_to_chord_sequence", "args": [{"measures": [["C", "G", "F"], ["A", "B", "C", "D", "E", "F", "G"]], "time_signature": [5, 4]}], "expected": [["C", 1.6666666666666667], ["G", 1.6666666666666667], ["F", 1.6666666666666667], ["A", 0.7142857142857143], ["B", 0.7142857142857143], ["C", 0.7142857142857143], ["D", 0.7142857142857143], ["E", 0.7142857142857143], ["F", 0.7142857142857143], ["G", 0.7142857142857143]]},
   {"fn": "parse_time_sig", "args": ["３/4"], "expected": [3, 4]},
@@ -732,7 +732,7 @@
   {"fn": "parse_time_sig", "args": ["+3/4"], "expected": [3, 4]},
   {"fn": "parse_time_sig", "args": ["-3/4"], "expected": [-3, 4]},
   {"fn": "parse_time_sig", "args": ["3_0/4"], "expected": [30, 4]},
-  {"fn": "ensure_score", "args": [[["C", true], ["G", 4]]], "expected": {"measures": [["G"], ["C"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", true], ["G", 4]]], "expected": {"measures": [["C"], ["G"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
   {"fn": "ensure_score", "args": [[["C", false], ["G", 4]]], "expected": {"measures": [["G"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
   {"fn": "transpose_chord", "args": ["C\r7", 2], "expected": "D\r7"},
   {"fn": "transpose_chord", "args": ["C 7", 2], "expected": "D 7"},
@@ -1128,6 +1128,8 @@
   {"fn": "parse_chord_string", "args": ["| C(Am D) | (b9, #5) |"], "expected": [["C(A-", "D)"], ["(b9,", "#5)"]]},
   {"fn": "parse_chord_string", "args": ["| C (b9, x |"], "expected": [["C", "(b9,", "(b9,"]]},
   {"fn": "parse_chord_string", "args": ["C7(b9)(#5 , 13)\t(9, 11)"], "expected": [["C7(b9)(#5,13)"], ["(9,"], ["11)"]]},
-  {"fn": "parse_chord_string", "args": ["| C7(9 13) C( add 9 ) | C7(٩ b9 sus) |"], "expected": [["C7(9,13)", "C(add9)"], ["C7(٩b9,sus)"]]}
+  {"fn": "parse_chord_string", "args": ["| C7(9 13) C( add 9 ) | C7(٩ b9 sus) |"], "expected": [["C7(9,13)", "C(add9)"], ["C7(٩b9,sus)"]]},
+  {"fn": "score_from_chord_specs", "args": [[["C", 2], ["G", 4], ["Am", 2]]], "expected": {"measures": [["C"], ["G"], ["A-"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "score_from_chord_specs", "args": [[["C", 1], ["G", 9], ["F", 3]]], "expected": {"measures": [["C"], ["G"], ["G"], ["G", "F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}}
  ]
 }

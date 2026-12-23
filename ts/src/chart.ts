@@ -129,7 +129,7 @@ export function parseTimeSig(ts: string | [number, number] | null | undefined): 
 
 /**
  * A Score from `[chord, beats]` pairs: whole bars become bars, shorter chords are grouped
- * into bars (durations that do not fill bars exactly are approximated). No-chord symbols
+ * into bars (durations that do not fill bars exactly are approximated, in order). No-chord symbols
  * and non-positive durations are dropped.
  */
 export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOptions = {}): Score {
@@ -143,6 +143,11 @@ export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOpti
     if (beats <= 0) continue;
     const fullBars = pyFloorDiv(beats, beatsPerBar);
     const rem = beats - fullBars * beatsPerBar;
+    if (fullBars > 0 && bar.length) { // what came before stays before
+      measures.push(bar);
+      bar = [];
+      barBeats = 0;
+    }
     for (let i = 0; i < fullBars; i++) measures.push([chord]);
     if (rem) {
       bar.push(chord);

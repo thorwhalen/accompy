@@ -561,3 +561,17 @@ def test_waltz_style_implies_three_four_and_plays_oom_pah_pah():
     assert {e.time for e in events if e.channel == 0} == {0, 1, 2, 3, 4, 5}
     assert {e.time for e in events if e.channel == 1} == {1, 2, 4, 5}
     assert generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time >= 6
+
+
+@pytest.mark.parametrize(
+    "specs, measures",
+    [
+        ([("C", 2), ("G", 4), ("Am", 2)], [["C"], ["G"], ["A-"]]),
+        ([("C", 2), ("G", 6), ("F", 4)], [["C"], ["G"], ["G"], ["F"]]),
+        ([("C", 2), ("G", 2), ("Am", 4)], [["C", "G"], ["A-"]]),
+        ([("C", 1), ("G", 9), ("F", 3)], [["C"], ["G"], ["G"], ["G", "F"]]),
+    ],
+)
+def test_chords_given_with_their_beats_stay_in_order(specs, measures):
+    """A bar begun by a shorter chord ends where a chord of a bar or more starts."""
+    assert ensure_score(specs).measures == measures

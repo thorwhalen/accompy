@@ -257,7 +257,8 @@ def score_from_chord_specs(
     Create a `Score` from `(chord, beats)` pairs.
 
     Durations that are multiples of the bar length map cleanly to repeated bars.
-    Other durations are approximated by grouping chords into bars.
+    Other durations are approximated by grouping chords into bars; a bar still open when
+    a chord of a bar or more starts ends there, so the chords stay in order.
     """
     from .base import Score
 
@@ -278,6 +279,11 @@ def score_from_chord_specs(
         beats_f = float(beats)
         full_bars = int(beats_f // beats_per_bar)
         rem = beats_f - (full_bars * beats_per_bar)
+
+        if full_bars and current_bar:  # what came before stays before
+            measures.append(current_bar)
+            current_bar = []
+            current_beats = 0.0
 
         for _ in range(full_bars):
             measures.append([chord])
