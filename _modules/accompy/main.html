@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=0ee09832"></script>
+    <script src="../../_static/documentation_options.js?v=39181258"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.35" />
+  <meta name="docsearch:version" content="0.3.36" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -732,7 +732,11 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Score</span><span class="p">,</span> <span class="n">AccompanimentConfig</span><span class="p">,</span> <span class="n">ensure_score</span><span class="p">,</span> <span class="n">BackendType</span><span class="p">,</span> <span class="n">StyleName</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.patterns</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_pattern_registry</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_resolution</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_chord_resolver</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.renderers.midi</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_builtin_midi</span><span class="p">,</span> <span class="n">style_time_signature</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.renderers.midi</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">bar_chord_spans</span><span class="p">,</span>
+    <span class="n">generate_builtin_midi</span><span class="p">,</span>
+    <span class="n">style_time_signature</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.synthesis</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_default_backend</span>
 
 
@@ -1238,19 +1242,39 @@ window.runMermaid = runMermaid;</script>
 
     <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
 
-    <span class="c1"># Add measures — convert iReal chord notation to MMA notation</span>
-    <span class="c1"># MMA's Repeat/RepeatEnd only doubles (no count argument),</span>
-    <span class="c1"># so we explicitly write out all repetitions.</span>
-    <span class="n">bar_num</span> <span class="o">=</span> <span class="mi">1</span>
-    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">repeats</span><span class="p">)):</span>
-        <span class="k">for</span> <span class="n">measure</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">measures</span><span class="p">:</span>
-            <span class="n">chords</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_ireal_chord_to_mma</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">measure</span><span class="p">)</span> <span class="k">if</span> <span class="n">measure</span> <span class="k">else</span> <span class="s2">"z"</span>
-            <span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">bar_num</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">chords</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">bar_num</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">style</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">style</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">style</span> <span class="ow">in</span> <span class="n">_get_groove_map</span><span class="p">()</span> <span class="k">else</span> <span class="n">DFLT_STYLE</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">_mma_bars</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">repeats</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">repeats</span><span class="p">,</span> <span class="n">groove_bar</span><span class="o">=</span><span class="n">_groove_bar</span><span class="p">(</span><span class="n">style</span><span class="p">))</span>
+    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="o">*</span><span class="n">lines</span><span class="p">,</span> <span class="o">*</span><span class="n">bars</span><span class="p">])</span>
 
-    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_mma_bars</span><span class="p">(</span>
+    <span class="n">score</span><span class="p">:</span> <span class="n">Score</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">repeats</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">groove_bar</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The numbered bars of a score for MMA, each chord on the beat where it starts: MMA</span>
+<span class="sd">    gives chords without one a beat each. The beats are those of the built-in engine, in</span>
+<span class="sd">    a bar no longer than the groove's (``groove_bar`` beats, when known): MMA refuses a</span>
+<span class="sd">    beat that its bar does not have.</span>
+
+<span class="sd">    MMA's Repeat/RepeatEnd only doubles (no count argument), so all repetitions are</span>
+<span class="sd">    written out.</span>
+
+<span class="sd">    &gt;&gt;&gt; _mma_bars(Score.from_string("| C A- | F | D-7 G7 C |"))</span>
+<span class="sd">    ['1 C@1 Am@3', '2 F', '3 Dm7@1 G7@3 C@4']</span>
+<span class="sd">    """</span>
+    <span class="n">beats</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signature</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">beats</span><span class="p">,</span> <span class="n">groove_bar</span> <span class="ow">or</span> <span class="n">beats</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">bar</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">chords</span> <span class="o">=</span> <span class="p">[</span><span class="n">_ireal_chord_to_mma</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"z"</span> <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">measure</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"z"</span>
+        <span class="n">spans</span> <span class="o">=</span> <span class="n">bar_chord_spans</span><span class="p">(</span><span class="n">beats_per_bar</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chords</span><span class="p">))</span>
+        <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">chord</span><span class="si">}</span><span class="s2">@</span><span class="si">{</span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">chord</span><span class="p">,</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">chords</span><span class="p">,</span> <span class="n">spans</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="n">bars</span> <span class="o">=</span> <span class="p">[</span><span class="n">bar</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span> <span class="k">for</span> <span class="n">measure</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">measures</span><span class="p">]</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">repeats</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">chords</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">chords</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ireal_chord_to_mma</span><span class="p">(</span><span class="n">chord</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>

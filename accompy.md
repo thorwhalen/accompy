@@ -1,4 +1,4 @@
-> built 2026-12-23 13:14 UTC from c414d1d (main) · accompy 0.3.35. Details: build_info.json
+> built 2026-12-23 18:00 UTC from bcb8d0a (main) · accompy 0.3.36. Details: build_info.json
 
 # index.html.md
 
@@ -28,7 +28,7 @@ print(f"Generated: {audio}")  # -> /tmp/xxx.wav
 
 ## In the browser (TypeScript twin)
 
-`ts/` holds `accompy` for JavaScript/TypeScript: the same chart parsing, chord resolution, styles and rhythmic skeletons, producing note events (no audio; the browser renders them). Both twins run the same golden cases. See [ts/README.md](ts/README.md).
+`ts/` holds `accompy` for JavaScript/TypeScript: the same chart parsing, chord resolution, styles and rhythmic skeletons, producing note events (no audio; the browser renders them). Both twins run the same golden cases. See [ts/README.md]().
 
 ```ts
 import { generateEvents } from "accompy";
@@ -603,7 +603,7 @@ curl -L -o ~/.fluidsynth/default_sound_font.sf2 \
   "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2"
 ```
 
-A proper SoundFont should be **30–200+ MB**. See the [SoundFont section](index.html.md#soundfont-important-for-sound-quality) above for more options, or browse [https://musical-artifacts.com/artifacts?formats=sf2](https://musical-artifacts.com/artifacts?formats=sf2).
+A proper SoundFont should be **30–200+ MB**. See the [SoundFont section]() above for more options, or browse [https://musical-artifacts.com/artifacts?formats=sf2](https://musical-artifacts.com/artifacts?formats=sf2).
 
 > **Tip:** If you’re using an AI coding agent (Claude Code, Cursor, etc.),
 > just tell it:  *“the accompy output sounds bad, find and install a good
@@ -2124,7 +2124,9 @@ Accepts any valid MMA groove name (e.g. `"Bebop"`, `"GypsyJazz"`).
 Run `mma -Dg` to list available grooves.
 
 * **Parameters:**
-  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A [`Score`](_autosummary/accompy.html.md#accompy.Score) with chord measures.
+  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A [`Score`](_autosummary/accompy.html.md#accompy.Score) with chord measures. Its time signature says on which
+    beats the chords of a bar change: give it as many beats as the groove’s MMA
+    `Time` (`(2, 4)` for `68March`), or MMA may refuse a beat.
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – MMA groove name (case-sensitive).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.
@@ -2408,7 +2410,9 @@ Accepts any valid MMA groove name (e.g. `"Bebop"`, `"GypsyJazz"`).
 Run `mma -Dg` to list available grooves.
 
 * **Parameters:**
-  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A [`Score`](_autosummary/accompy.html.md#accompy.Score) with chord measures.
+  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A [`Score`](_autosummary/accompy.html.md#accompy.Score) with chord measures. Its time signature says on which
+    beats the chords of a bar change: give it as many beats as the groove’s MMA
+    `Time` (`(2, 4)` for `68March`), or MMA may refuse a beat.
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – MMA groove name (case-sensitive).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.
@@ -6878,7 +6882,9 @@ Accepts any valid MMA groove name (e.g. `"Bebop"`, `"GypsyJazz"`).
 Run `mma -Dg` to list available grooves.
 
 * **Parameters:**
-  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A `Score` with chord measures.
+  * **score** ([`Score`](_autosummary/accompy.base.html.md#accompy.base.Score)) – A `Score` with chord measures. Its time signature says on which
+    beats the chords of a bar change: give it as many beats as the groove’s MMA
+    `Time` (`(2, 4)` for `68March`), or MMA may refuse a beat.
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – MMA groove name (case-sensitive).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.
@@ -7228,18 +7234,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 13:14 UTC** from commit c414d1d on branch main, for **accompy 0.3.35** (from pyproject.toml).
+This documentation was built on **2026-12-23 18:00 UTC** from commit bcb8d0a on branch main, for **accompy 0.3.36** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.35) is behind the latest release on PyPI (0.3.36): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.36) is behind the latest release on PyPI (0.3.37): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | c414d1d3f555f0fa7d8c9b8944b15840a702c7ce |
+| Commit              | bcb8d0a0d2332d52061c29ecd733a3ce6bb8a0f3 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7250,15 +7256,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51340667877                                                                   |
+| Run          | 51400757450                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | c414d1d3f555f0fa7d8c9b8944b15840a702c7ce (in the history of the built commit) |
+| Event commit | bcb8d0a0d2332d52061c29ecd733a3ce6bb8a0f3 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -7277,14 +7283,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.36, newer than the documented version (0.3.35).
+Latest release: 0.3.37, newer than the documented version (0.3.36).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout c414d1d3f555f0fa7d8c9b8944b15840a702c7ce
-pip install "epythet==0.2.26"
+git checkout bcb8d0a0d2332d52061c29ecd733a3ce6bb8a0f3
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

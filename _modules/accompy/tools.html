@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=0ee09832"></script>
+    <script src="../../_static/documentation_options.js?v=39181258"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.35" />
+  <meta name="docsearch:version" content="0.3.36" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -791,7 +791,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Run ``mma -Dg`` to list available grooves.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        score: A :class:`Score` with chord measures.</span>
+<span class="sd">        score: A :class:`Score` with chord measures. Its time signature says on which</span>
+<span class="sd">            beats the chords of a bar change: give it as many beats as the groove's MMA</span>
+<span class="sd">            ``Time`` (``(2, 4)`` for ``68March``), or MMA may refuse a beat.</span>
 <span class="sd">        output_path: Destination WAV file path.</span>
 <span class="sd">        groove: MMA groove name (case-sensitive).</span>
 <span class="sd">        tempo: Tempo in BPM.</span>
@@ -803,7 +805,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Raises:</span>
 <span class="sd">        RuntimeError: If MMA is not installed or the groove is invalid.</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">accompy.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">_find_mma</span><span class="p">,</span> <span class="n">_ensure_mma_grooves</span><span class="p">,</span> <span class="n">_ireal_chord_to_mma</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">accompy.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">_find_mma</span><span class="p">,</span> <span class="n">_ensure_mma_grooves</span><span class="p">,</span> <span class="n">_mma_bars</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">accompy.synthesis.fluidsynth</span><span class="w"> </span><span class="kn">import</span> <span class="n">FluidSynthBackend</span>
 
     <span class="n">_ensure_mma_grooves</span><span class="p">()</span>
@@ -816,14 +818,8 @@ window.runMermaid = runMermaid;</script>
         <span class="sa">f</span><span class="s2">"Tempo </span><span class="si">{</span><span class="n">tempo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"Groove </span><span class="si">{</span><span class="n">groove</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="s2">""</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">_mma_bars</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">repeats</span><span class="o">=</span><span class="n">repeats</span><span class="p">),</span>
     <span class="p">]</span>
-    <span class="n">bar_num</span> <span class="o">=</span> <span class="mi">1</span>
-    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">repeats</span><span class="p">)):</span>
-        <span class="k">for</span> <span class="n">measure</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">measures</span><span class="p">:</span>
-            <span class="n">chords_mma</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_ireal_chord_to_mma</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">measure</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">bar_num</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">chords_mma</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">bar_num</span> <span class="o">+=</span> <span class="mi">1</span>
-
     <span class="n">mma_content</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
 
     <span class="c1"># Write MMA file and run MMA → MIDI</span>

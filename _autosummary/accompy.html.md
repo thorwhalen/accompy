@@ -1302,7 +1302,9 @@ Accepts any valid MMA groove name (e.g. `"Bebop"`, `"GypsyJazz"`).
 Run `mma -Dg` to list available grooves.
 
 * **Parameters:**
-  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – A [`Score`](#accompy.Score) with chord measures.
+  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – A [`Score`](#accompy.Score) with chord measures. Its time signature says on which
+    beats the chords of a bar change: give it as many beats as the groove’s MMA
+    `Time` (`(2, 4)` for `68March`), or MMA may refuse a beat.
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – MMA groove name (case-sensitive).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.
@@ -1586,7 +1588,9 @@ Accepts any valid MMA groove name (e.g. `"Bebop"`, `"GypsyJazz"`).
 Run `mma -Dg` to list available grooves.
 
 * **Parameters:**
-  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – A [`Score`](#accompy.Score) with chord measures.
+  * **score** ([`Score`](accompy.base.html.md#accompy.base.Score)) – A [`Score`](#accompy.Score) with chord measures. Its time signature says on which
+    beats the chords of a bar change: give it as many beats as the groove’s MMA
+    `Time` (`(2, 4)` for `68March`), or MMA may refuse a beat.
   * **output_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Destination WAV file path.
   * **groove** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – MMA groove name (case-sensitive).
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM.

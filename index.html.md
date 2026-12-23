@@ -24,7 +24,7 @@ print(f"Generated: {audio}")  # -> /tmp/xxx.wav
 
 ## In the browser (TypeScript twin)
 
-`ts/` holds `accompy` for JavaScript/TypeScript: the same chart parsing, chord resolution, styles and rhythmic skeletons, producing note events (no audio; the browser renders them). Both twins run the same golden cases. See [ts/README.md](ts/README.md).
+`ts/` holds `accompy` for JavaScript/TypeScript: the same chart parsing, chord resolution, styles and rhythmic skeletons, producing note events (no audio; the browser renders them). Both twins run the same golden cases. See [ts/README.md]().
 
 ```ts
 import { generateEvents } from "accompy";
@@ -599,7 +599,7 @@ curl -L -o ~/.fluidsynth/default_sound_font.sf2 \
   "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2"
 ```
 
-A proper SoundFont should be **30–200+ MB**. See the [SoundFont section](#soundfont-important-for-sound-quality) above for more options, or browse [https://musical-artifacts.com/artifacts?formats=sf2](https://musical-artifacts.com/artifacts?formats=sf2).
+A proper SoundFont should be **30–200+ MB**. See the [SoundFont section]() above for more options, or browse [https://musical-artifacts.com/artifacts?formats=sf2](https://musical-artifacts.com/artifacts?formats=sf2).
 
 > **Tip:** If you’re using an AI coding agent (Claude Code, Cursor, etc.),
 > just tell it:  *“the accompy output sounds bad, find and install a good
