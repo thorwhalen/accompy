@@ -21,6 +21,7 @@ import numbers
 import re
 
 from .converters import ChordSequence, ChordSheet, converter
+from .util import split_symbols
 
 
 _SIGNATURE_RE = re.compile(r"([0-9]+)/([0-9]+)")
@@ -124,7 +125,7 @@ def parse_plain_text(
         bars = [b.strip() for b in sheet.split("|") if b.strip()]
         last_chord = "C"
         for bar in bars:
-            symbols = bar.split()
+            symbols = split_symbols(bar)
             beats_each = beats_per_bar / len(symbols) if symbols else beats_per_bar
             for sym in symbols:
                 if sym in ("%", "x"):
@@ -133,7 +134,7 @@ def parse_plain_text(
                 last_chord = sym
     else:
         # Space-separated, one chord per bar
-        symbols = sheet.split()
+        symbols = split_symbols(sheet)
         last_chord = "C"
         for sym in symbols:
             if sym in ("%", "x"):
@@ -338,6 +339,10 @@ def parse_chordpro(
 # ---------------------------------------------------------------------------
 
 
+#: A comma that is not inside the parentheses of a symbol, as in ``Dm7(9,11)``.
+_COMMA_BETWEEN_CHORDS = re.compile(r",(?![^()A-G]*\))")
+
+
 def parse_musicgen_chord_format(
     sheet: str | ChordSheet,
     *,
@@ -364,22 +369,24 @@ def parse_musicgen_chord_format(
     >>> cs = parse_musicgen_chord_format("C:maj,G:maj E:min")
     >>> len(cs)
     3
+
+    A comma inside the parentheses of a symbol is a part of it:
+
+    >>> parse_musicgen_chord_format("Dm7(9,11),G:7 C").symbols
+    ['Dm7(9,11)', 'G:7', 'C']
     """
     time_signature, beats_per_bar = _resolve_time_signature(
         time_signature, beats_per_bar
     )
     sheet = str(sheet).strip()
-    bars = sheet.split()
+    bars = split_symbols(sheet)
     chords: list[tuple[str, float]] = []
 
     for bar in bars:
-        if "," in bar:
-            sub_chords = bar.split(",")
-            beats_each = beats_per_bar / len(sub_chords)
-            for sc in sub_chords:
-                chords.append((sc.strip(), float(beats_each)))
-        else:
-            chords.append((bar, float(beats_per_bar)))
+        sub_chords = _COMMA_BETWEEN_CHORDS.split(bar)
+        beats_each = beats_per_bar / len(sub_chords)
+        for sc in sub_chords:
+            chords.append((sc.strip(), float(beats_each)))
 
     return ChordSequence(
         chords=chords,
@@ -535,7 +542,7 @@ def parse_roman_numeral(
         bars = [b.strip() for b in sheet.split("|") if b.strip()]
         last_chord = "C"
         for bar in bars:
-            tokens = bar.split()
+            tokens = split_symbols(bar)
             beats_each = beats_per_bar / len(tokens) if tokens else beats_per_bar
             for tok in tokens:
                 if tok in ("%", "x"):
@@ -545,7 +552,7 @@ def parse_roman_numeral(
                 chords.append((sym, float(beats_each)))
                 last_chord = sym
     else:
-        tokens = sheet.split()
+        tokens = split_symbols(sheet)
         last_chord = "C"
         for tok in tokens:
             if tok in ("%", "x"):
@@ -653,7 +660,7 @@ def parse_nashville(
         bars = [b.strip() for b in sheet.split("|") if b.strip()]
         last_chord = "C"
         for bar in bars:
-            tokens = bar.split()
+            tokens = split_symbols(bar)
             beats_each = beats_per_bar / len(tokens) if tokens else beats_per_bar
             for tok in tokens:
                 if tok in ("%", "x"):
@@ -663,7 +670,7 @@ def parse_nashville(
                 chords.append((sym, float(beats_each)))
                 last_chord = sym
     else:
-        tokens = sheet.split()
+        tokens = split_symbols(sheet)
         last_chord = "C"
         for tok in tokens:
             if tok in ("%", "x"):

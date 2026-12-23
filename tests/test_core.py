@@ -104,6 +104,23 @@ class TestChordStringParsing:
         assert result[0] == ["C"]
         assert result[1] == ["A-"]
 
+    @pytest.mark.parametrize(
+        "chart, measures",
+        [
+            ("| G7(b9, #5) | C |", [["G7(b9,#5)"], ["C"]]),
+            ("| Dm7( 9 , 11 )/G  C7(b9 #5) |", [["Dm7(9,11)/G", "C7(b9,#5)"]]),
+            ("G7(b9, #5) C", [["G7(b9,#5)"], ["C"]]),
+            ("| C7(9 13) C( add 9 ) |", [["C7(9,13)", "C(add9)"]]),
+            # What names a chord, stands alone or is not closed is no part of a symbol.
+            ("| C (Am D) |", [["C", "(A-", "D)"]]),
+            ("| C(Am D) |", [["C(A-", "D)"]]),
+            ("| C (b9, #5 |", [["C", "(b9,", "#5"]]),
+            ("| C(b9 | #5) |", [["C(b9"], ["#5)"]]),
+        ],
+    )
+    def test_a_space_inside_the_parentheses_of_a_symbol(self, chart, measures):
+        assert _parse_chord_string(chart) == measures
+
 
 # =============================================================================
 # Score Tests
