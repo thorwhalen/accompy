@@ -570,7 +570,6 @@ def test_waltz_style_implies_three_four_and_plays_oom_pah_pah():
         generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time
         >= 6
     )
-    assert generate_events("| G | D7 |", style="waltz", time_signature=(4, 4))[-1].time >= 6
 
 
 @pytest.mark.parametrize(
