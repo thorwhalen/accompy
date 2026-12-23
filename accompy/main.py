@@ -18,7 +18,11 @@ from typing import Any, Optional, Union, Literal
 from .base import Score, AccompanimentConfig, ensure_score, BackendType, StyleName
 from .patterns import get_pattern_registry
 from .chord_resolution import get_chord_resolver
-from .renderers.midi import generate_builtin_midi, style_time_signature
+from .renderers.midi import (
+    bar_chord_spans,
+    generate_builtin_midi,
+    style_time_signature,
+)
 from .synthesis import get_default_backend
 
 
@@ -512,19 +516,32 @@ def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
 
     lines.append("")
 
-    # Add measures — convert iReal chord notation to MMA notation
-    # MMA's Repeat/RepeatEnd only doubles (no count argument),
-    # so we explicitly write out all repetitions.
-    bar_num = 1
-    for _ in range(max(1, config.repeats)):
-        for measure in score.measures:
-            chords = (
-                " ".join(_ireal_chord_to_mma(c) for c in measure) if measure else "z"
-            )
-            lines.append(f"{bar_num} {chords}")
-            bar_num += 1
+    return "\n".join([*lines, *_mma_bars(score, repeats=config.repeats)])
 
-    return "\n".join(lines)
+
+def _mma_bars(score: Score, *, repeats: int = 1) -> list[str]:
+    """The numbered bars of a score for MMA, each chord on the beat where it starts: MMA
+    gives chords without one a beat each. The beats are those of the built-in engine.
+
+    MMA's Repeat/RepeatEnd only doubles (no count argument), so all repetitions are
+    written out.
+
+    >>> _mma_bars(Score.from_string("| C A- | F | D-7 G7 C |"))
+    ['1 C@1 Am@3', '2 F', '3 Dm7@1 G7@3 C@4']
+    """
+    beats_per_bar = score.time_signature[0]
+
+    def bar(measure) -> str:
+        chords = [_ireal_chord_to_mma(chord) for chord in measure]
+        if len(chords) < 2:
+            return "".join(chords) or "z"
+        spans = bar_chord_spans(beats_per_bar, len(chords))
+        return " ".join(
+            f"{chord}@{start + 1:g}" for chord, (start, _) in zip(chords, spans)
+        )
+
+    bars = [bar(measure) for measure in score.measures] * max(1, repeats)
+    return [f"{number} {chords}" for number, chords in enumerate(bars, 1)]
 
 
 def _ireal_chord_to_mma(chord: str) -> str:

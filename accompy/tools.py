@@ -72,7 +72,8 @@ def mma_score_to_wav(
     Run ``mma -Dg`` to list available grooves.
 
     Args:
-        score: A :class:`Score` with chord measures.
+        score: A :class:`Score` with chord measures. Its time signature says on which
+            beats the chords of a bar change: give it the groove's.
         output_path: Destination WAV file path.
         groove: MMA groove name (case-sensitive).
         tempo: Tempo in BPM.
@@ -84,7 +85,7 @@ def mma_score_to_wav(
     Raises:
         RuntimeError: If MMA is not installed or the groove is invalid.
     """
-    from accompy.main import _find_mma, _ensure_mma_grooves, _ireal_chord_to_mma
+    from accompy.main import _find_mma, _ensure_mma_grooves, _mma_bars
     from accompy.synthesis.fluidsynth import FluidSynthBackend
 
     _ensure_mma_grooves()
@@ -97,14 +98,8 @@ def mma_score_to_wav(
         f"Tempo {tempo}",
         f"Groove {groove}",
         "",
+        *_mma_bars(score, repeats=repeats),
     ]
-    bar_num = 1
-    for _ in range(max(1, repeats)):
-        for measure in score.measures:
-            chords_mma = " ".join(_ireal_chord_to_mma(c) for c in measure)
-            lines.append(f"{bar_num} {chords_mma}")
-            bar_num += 1
-
     mma_content = "\n".join(lines)
 
     # Write MMA file and run MMA → MIDI

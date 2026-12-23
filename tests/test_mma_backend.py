@@ -171,3 +171,63 @@ def test_a_resolver_set_for_everything_is_heard(engine_of):
     finally:
         set_chord_resolver(previous)
     assert engine_of() == "mma"
+
+
+def bars(lines):
+    """``{bar: what it plays}`` of the numbered lines."""
+    numbered = (line.partition(" ") for line in lines if line[:1].isdigit())
+    return {int(number): chords for number, _, chords in numbered}
+
+
+@pytest.mark.parametrize(
+    "chords, meter, expected",
+    [
+        ("| C Am | F |", (4, 4), ["C@1 Am@3", "F"]),
+        ("| C Am F | G |", (4, 4), ["C@1 Am@3 F@4", "G"]),
+        ("| C Am F G |", (4, 4), ["C@1 Am@2 F@3 G@4"]),
+        ("| C Am | F |", (3, 4), ["C@1 Am@3", "F"]),
+        ("| C Am F G Em |", (4, 4), ["C@1 Am@1.8 F@2.6 G@3.4 Em@4.2"]),
+    ],
+)
+def test_the_chords_of_a_bar_change_on_the_beats_of_the_builtin_engine(
+    chords, meter, expected
+):
+    from accompy.renderers.midi import bar_chord_spans
+
+    written = bars(mma_lines(chords, time_signature=meter, repeats=1))
+    assert list(written.values()) == expected
+    first = [c.partition("@")[2] for c in written[1].split()]
+    starts = [start for start, _ in bar_chord_spans(meter[0], len(first))]
+    assert [float(beat) - 1 for beat in first] == pytest.approx(starts)
+
+
+def test_every_repeat_is_written_and_an_empty_bar_is_silent():
+    score = Score(measures=[["C", "A-"], []])
+    lines = main._score_to_mma(score, AccompanimentConfig(repeats=2)).splitlines()
+    assert bars(lines) == {1: "C@1 Am@3", 2: "z", 3: "C@1 Am@3", 4: "z"}
+
+
+def test_a_wav_of_a_groove_changes_chords_on_the_same_beats(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from accompy import tools
+    from accompy.synthesis import fluidsynth
+
+    sent = []
+
+    def run(command, **_):
+        sent.extend(open(command[1]).read().splitlines())
+
+    monkeypatch.setattr(main, "_ensure_mma_grooves", lambda: None)
+    monkeypatch.setattr(tools.subprocess, "run", run)
+    synth = SimpleNamespace(render_to_file=lambda *a, **k: None)
+    monkeypatch.setattr(fluidsynth, "FluidSynthBackend", lambda: synth)
+    score = Score.from_string("| C Am | F G C |")
+    tools.mma_score_to_wav(score, tmp_path / "out.wav", groove="Bebop", repeats=2)
+    assert "Groove Bebop" in sent
+    assert bars(sent) == {
+        1: "C@1 Am@3",
+        2: "F@1 G@3 C@4",
+        3: "C@1 Am@3",
+        4: "F@1 G@3 C@4",
+    }
