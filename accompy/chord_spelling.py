@@ -15,6 +15,7 @@ known to misread it; in one standard spelling; then as simpler chords of the sam
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, replace
 
 _NO_CHORD = re.compile(r"(?:n|n\.?\s?c\.?|no\s?chord)?", re.IGNORECASE)
@@ -28,7 +29,7 @@ _TOKEN = re.compile(
     r"""
     (?P<gap> [\s,:()/]+ )
     | (?P<half> hdim7? | [øØ]7? | h(?![a-z])7? )
-    | (?P<dim> dim | [°º] | o(?![a-z]) )
+    | (?P<dim> dim(?!5) | [°º] | o(?![a-z]) )
     | (?P<add> add(?P<add_sign>[#b]?)(?P<add_degree>\d+) )
     | (?P<alt> alt )
     | (?P<sus> sus(?P<sus_degree>[24]?) )
@@ -36,11 +37,11 @@ _TOKEN = re.compile(
     | (?P<triangle> [\u0394\u25b3\u2206]7? )
     | (?P<minor> minor | min | mi | m )
     | (?P<aug> aug )
-    | (?P<sign> [#b+-]? )(?P<degree> 1[13] | [2-9] )(?P<after> [+-](?!\d) )?
+    | (?P<sign> dim | [#b+-] | )(?P<degree> 1[13] | [2-79] )(?P<after> [+#b-](?!\d) )?
     """,
     re.VERBOSE,
 )
-_SIGNS = {"+": "#", "-": "b"}
+_SIGNS = {"+": "#", "-": "b", "dim": "b"}
 
 #: A library's own spelling of a standard quality it does not read, or misreads.
 _LIBRARY_QUALITIES = {
@@ -56,22 +57,18 @@ _LIBRARY_QUALITIES = {
         "7alt": "7#9#5",
     },
     "mingus": {"mmaj7": "mM7", "maj7#5": "7+", "7sus4": "sus47"},
-    "tonal": {
-        "69": "6add9",
-        "m69": "m6add9",
-        # it reads these too, but without the changed fifth
-        "9#5": "7#5",
-        "m9b5": "m7b5",
-        "m13b5": "m7b5",
-    },
+    "tonal": {"69": "6add9", "m69": "m6add9"},
 }
 
 #: The qualities a library reads as another chord than the one written.
 _MISREAD_QUALITIES = {
-    "pychord": re.compile(r"6/9"),
-    "music21": re.compile(r"-.*|(?:m|min)?6/?9"),
+    "pychord": re.compile(r".*/\d.*"),  # a number after a slash is an octave to it
+    "music21": re.compile(r"-.*|(?:m|min)?6/?9|1[13][b#].*"),
     "mingus": re.compile(r".*7\+5?|m?6/9"),
-    "tonal": re.compile(r"(?:maj|M)add.*|m?6/9"),
+    # it drops what is altered over a ninth or more, but in m11b5
+    "tonal": re.compile(
+        r"(?:maj|M)add.*|.*/\d.*|(?!m11b5$)(?:m|maj|M|-|\^)*(?:9|1[13])[b#].*"
+    ),
 }
 
 
@@ -109,6 +106,8 @@ class _Quality:
         if self.added:
             return replace(self, added=self.added[:-1])
         fifths = tuple(a for a in self.altered if a in ("b5", "#5"))
+        if fifths != self.altered and 7 < self.extension < 69:
+            return replace(self, extension=7)  # 13b9 has no natural ninth, 13 has
         if fifths != self.altered:
             return replace(self, altered=fifths)
         if self.extension > 7:
@@ -140,7 +139,7 @@ def _read_quality(text: str) -> _Quality:
     while at < len(text) and (match := _TOKEN.match(text, at)):
         at = match.end()
         if match["gap"]:
-            grouped = grouped or "(" in match["gap"]
+            grouped = grouped or bool(set("(/") & set(match["gap"]))
         elif match["half"]:
             triad = "m"
             altered.append("b5")
@@ -168,7 +167,7 @@ def _read_quality(text: str) -> _Quality:
             if degree == 7:
                 natural.append(7)
                 major = major or match["sign"] == "#"
-                if match["after"] == "+":
+                if match["after"] in ("+", "#"):
                     altered.append("#5")
             elif sign:
                 altered.append(_SIGNS.get(sign, sign) + str(degree))
@@ -189,6 +188,8 @@ def _stacked(triad, major, sus, natural, altered, added) -> _Quality:
         added.append("add11")
     elif 4 in natural:
         sus = sus or "sus4"
+    if sus and triad == "m":
+        triad = ""  # what is suspended is the third
     stack = {degree for degree in natural if degree >= 6}
     if "alt" in altered:
         stack.add(7)
@@ -232,10 +233,16 @@ def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
         root, bass = root.replace("b", "-"), bass.replace("b", "-")
     own = _LIBRARY_QUALITIES.get(library, {})
     misread = _MISREAD_QUALITIES.get(library)
-    qualities = [] if misread and misread.fullmatch(written) else [written]
-    quality = _read_quality(written)
+
+    def is_misread(quality):
+        return misread is not None and misread.fullmatch(quality) is not None
+
+    qualities = [] if is_misread(written) else [written]
+    quality = _read_quality(unicodedata.normalize("NFKC", written))  # C\u2077 is C7
     while quality:
-        qualities.append(own.get(str(quality), str(quality)))
+        standard = str(quality)
+        if standard in own or not is_misread(standard):
+            qualities.append(own.get(standard, standard))
         quality = quality.simpler()
     end = f"/{bass}" if bass else ""
     return [root + quality + end for quality in dict.fromkeys(qualities)]

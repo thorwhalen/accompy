@@ -34,6 +34,11 @@ SEVENTH_CHORDS = {
     "C7(9-)": {0, 1, 4, 7, 10},
     "Cm7(5-)": {0, 3, 6, 10},
     "C(#5)": {0, 4, 8},
+    "C7(9b)": {0, 1, 4, 7, 10},
+    "C7/9": {0, 2, 4, 7, 10},
+    "Cm7(5b)": {0, 3, 6, 10},
+    "C-7sus": {0, 5, 7, 10},
+    "C\u2077": {0, 4, 7, 10},
     "C:hdim7": {0, 3, 6, 10},
 }
 
@@ -61,6 +66,39 @@ def test_a_symbol_nothing_reads_still_plays(library):
 def test_an_unknown_extension_plays_a_simpler_chord_not_a_triad(library):
     notes = resolve_chord("C13b9#11sus", library)
     assert {0, 5, 7, 10} <= {n % 12 for n in notes}
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+@pytest.mark.parametrize(
+    "symbol", ["C13(b9)", "C13(#9)", "C13b9sus", "C11b9", "C7(b9/13)"]
+)
+def test_a_simpler_chord_never_has_the_degree_that_was_altered(library, symbol):
+    assert 2 not in {n % 12 for n in resolve_chord(symbol, library)}
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+def test_no_symbol_is_an_error(library):
+    for symbol in ("C8", "Dm8", "C7(8)", "G5/8", "C/9", "C((", "C7 8vb"):
+        assert all(0 <= n <= 127 for n in resolve_chord(symbol, library))
+
+
+def test_a_silent_file_is_not_amplified(tmp_path):
+    import wave
+
+    import numpy as np
+
+    from accompy.audio_renderers import _read_wav
+
+    def peak_of(samples):
+        with wave.open(str(tmp_path / "a.wav"), "wb") as f:
+            f.setnchannels(1)
+            f.setsampwidth(2)
+            f.setframerate(8000)
+            f.writeframes(np.array(samples, dtype=np.int16).tobytes())
+        return np.abs(_read_wav(str(tmp_path / "a.wav"))).max()
+
+    assert peak_of([0, -1, 1, -1]) == 0
+    assert peak_of([0, -300, 600]) == 1
 
 
 def test_pychord_reads_every_chord_it_knows_as_before():
