@@ -55,7 +55,7 @@
       "testCommand": "npm test --if-present",
       "buildCommand": "npm run build --if-present",
       "publish": {
-        "enabled": false,
+        "enabled": true,
         "marker": "[publish-npm]",
         "registry": "https://registry.npmjs.org",
         "provenance": true,
