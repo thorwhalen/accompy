@@ -23,7 +23,7 @@ Bases: [`SynthesizerBackend`](accompy.synthesis.html.md#accompy.synthesis.Synthe
 FluidSynth-based synthesis.
 
 Uses SoundFont files (.sf2) to render MIDI with realistic instrument sounds.
-Supports both Python wrapper (midi2audio) and command-line FluidSynth.
+Runs the FluidSynth command, and converts its WAV when another format is asked for.
 
 ### Example
 
@@ -43,11 +43,11 @@ Check if FluidSynth is available.
 
 Render MIDI file to audio using FluidSynth.
 
-Tries Python wrapper (midi2audio) first, then falls back to command-line FluidSynth.
-
 * **Parameters:**
   * **midi_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Input MIDI file
-  * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file (.wav, .mp3, .flac)
+  * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file (.wav, .mp3, .flac), the only file written:
+    it is a WAV when it has no suffix, and any other format is converted
+    from a temporary WAV
   * **sample_rate** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Sample rate in Hz
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
@@ -62,7 +62,7 @@ Convert audio between formats using ffmpeg or pydub.
   * **input_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Input audio file
   * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file
 * **Raises:**
-  [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – If neither ffmpeg nor pydub is available
+  [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – If the conversion fails, or neither ffmpeg nor pydub is available
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 

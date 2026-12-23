@@ -1,4 +1,4 @@
-> built 2026-12-22 00:34 UTC from 1d9a142 (main) · accompy 0.3.31. Details: build_info.json
+> built 2026-12-23 06:29 UTC from c111478 (main) · accompy 0.3.32. Details: build_info.json
 
 # index.html.md
 
@@ -6521,7 +6521,7 @@ Bases: [`SynthesizerBackend`](_autosummary/accompy.synthesis.html.md#accompy.syn
 FluidSynth-based synthesis.
 
 Uses SoundFont files (.sf2) to render MIDI with realistic instrument sounds.
-Supports both Python wrapper (midi2audio) and command-line FluidSynth.
+Runs the FluidSynth command, and converts its WAV when another format is asked for.
 
 ### Example
 
@@ -6541,11 +6541,11 @@ Check if FluidSynth is available.
 
 Render MIDI file to audio using FluidSynth.
 
-Tries Python wrapper (midi2audio) first, then falls back to command-line FluidSynth.
-
 * **Parameters:**
   * **midi_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Input MIDI file
-  * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file (.wav, .mp3, .flac)
+  * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file (.wav, .mp3, .flac), the only file written:
+    it is a WAV when it has no suffix, and any other format is converted
+    from a temporary WAV
   * **sample_rate** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Sample rate in Hz
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
@@ -6560,7 +6560,7 @@ Convert audio between formats using ffmpeg or pydub.
   * **input_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Input audio file
   * **output_path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output audio file
 * **Raises:**
-  [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – If neither ffmpeg nor pydub is available
+  [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – If the conversion fails, or neither ffmpeg nor pydub is available
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
@@ -7102,18 +7102,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 00:34 UTC** from commit 1d9a142 on branch main, for **accompy 0.3.31** (from pyproject.toml).
+This documentation was built on **2026-12-23 06:29 UTC** from commit c111478 on branch main, for **accompy 0.3.32** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.31) is behind the latest release on PyPI (0.3.32): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.32) is behind the latest release on PyPI (0.3.33): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1d9a142e59395bf2bab819b2ce2a4ec1b331ba67 |
+| Commit              | c1114781e87db4c2582d0d3ba196bbf9325de113 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7124,9 +7124,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 50935900303                                                                   |
+| Run          | 51265974788                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 1d9a142e59395bf2bab819b2ce2a4ec1b331ba67 (in the history of the built commit) |
+| Event commit | c1114781e87db4c2582d0d3ba196bbf9325de113 (in the history of the built commit) |
 
 ## Tools
 
@@ -7151,13 +7151,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.32, newer than the documented version (0.3.31).
+Latest release: 0.3.33, newer than the documented version (0.3.32).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 1d9a142e59395bf2bab819b2ce2a4ec1b331ba67
+git checkout c1114781e87db4c2582d0d3ba196bbf9325de113
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

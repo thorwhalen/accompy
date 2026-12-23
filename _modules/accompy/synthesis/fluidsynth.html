@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=f2918295"></script>
+    <script src="../../../_static/documentation_options.js?v=c56908ff"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.31" />
+  <meta name="docsearch:version" content="0.3.32" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -725,6 +725,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
@@ -738,7 +739,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    FluidSynth-based synthesis.</span>
 
 <span class="sd">    Uses SoundFont files (.sf2) to render MIDI with realistic instrument sounds.</span>
-<span class="sd">    Supports both Python wrapper (midi2audio) and command-line FluidSynth.</span>
+<span class="sd">    Runs the FluidSynth command, and converts its WAV when another format is asked for.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; backend = FluidSynthBackend()  # doctest: +SKIP</span>
@@ -772,23 +773,28 @@ window.runMermaid = runMermaid;</script>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Render MIDI file to audio using FluidSynth.</span>
 
-<span class="sd">        Tries Python wrapper (midi2audio) first, then falls back to command-line FluidSynth.</span>
-
 <span class="sd">        Args:</span>
 <span class="sd">            midi_path: Input MIDI file</span>
-<span class="sd">            output_path: Output audio file (.wav, .mp3, .flac)</span>
+<span class="sd">            output_path: Output audio file (.wav, .mp3, .flac), the only file written:</span>
+<span class="sd">                it is a WAV when it has no suffix, and any other format is converted</span>
+<span class="sd">                from a temporary WAV</span>
 <span class="sd">            sample_rate: Sample rate in Hz</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Path to created audio file</span>
 <span class="sd">        """</span>
-        <span class="c1"># Render to WAV first</span>
-        <span class="n">wav_path</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">output_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".wav"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">!=</span> <span class="s2">".wav"</span>
-            <span class="k">else</span> <span class="n">output_path</span>
-        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">".wav"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_render_wav</span><span class="p">(</span><span class="n">midi_path</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"accompy-"</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+                <span class="n">wav_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"render.wav"</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_render_wav</span><span class="p">(</span><span class="n">midi_path</span><span class="p">,</span> <span class="n">wav_path</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span>
+                <span class="n">convert_audio</span><span class="p">(</span><span class="n">wav_path</span><span class="p">,</span> <span class="n">output_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">output_path</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_render_wav</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">midi_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">wav_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Render ``midi_path`` to ``wav_path`` with the FluidSynth command."""</span>
         <span class="c1"># Use command-line FluidSynth directly (midi2audio has argument</span>
         <span class="c1"># ordering issues with FluidSynth 2.x).</span>
         <span class="k">try</span><span class="p">:</span>
@@ -815,14 +821,6 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
         <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"FluidSynth failed: </span><span class="si">{</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">stderr</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="sa">b</span><span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-        <span class="c1"># Convert to final format if needed</span>
-        <span class="k">if</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">".mp3"</span><span class="p">,</span> <span class="s2">".flac"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">wav_path</span> <span class="o">!=</span> <span class="n">output_path</span><span class="p">:</span>
-            <span class="n">convert_audio</span><span class="p">(</span><span class="n">wav_path</span><span class="p">,</span> <span class="n">output_path</span><span class="p">)</span>
-            <span class="n">wav_path</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>  <span class="c1"># Clean up temp WAV</span>
-
-        <span class="k">return</span> <span class="n">output_path</span></div>
-
 
 <div class="viewcode-block" id="FluidSynthBackend.is_available">
 <a class="viewcode-back" href="../../../_autosummary/accompy.synthesis.fluidsynth.html#accompy.synthesis.fluidsynth.FluidSynthBackend.is_available">[docs]</a>
@@ -878,14 +876,20 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        output_path: Output audio file</span>
 
 <span class="sd">    Raises:</span>
-<span class="sd">        RuntimeError: If neither ffmpeg nor pydub is available</span>
+<span class="sd">        RuntimeError: If the conversion fails, or neither ffmpeg nor pydub is available</span>
 <span class="sd">    """</span>
+    <span class="n">output_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_path</span><span class="p">)</span><span class="o">.</span><span class="n">absolute</span><span class="p">()</span>  <span class="c1"># a name may start with a dash</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
             <span class="p">[</span><span class="s2">"ffmpeg"</span><span class="p">,</span> <span class="s2">"-y"</span><span class="p">,</span> <span class="s2">"-i"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">input_path</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">output_path</span><span class="p">)],</span>
             <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
+    <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"ffmpeg could not write </span><span class="si">{</span><span class="n">output_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">stderr</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="sa">b</span><span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s1">'replace'</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()[</span><span class="o">-</span><span class="mi">500</span><span class="p">:]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
     <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">pydub</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioSegment</span>
@@ -896,7 +900,9 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                 <span class="s2">"Neither ffmpeg nor pydub available for audio conversion.</span><span class="se">\n</span><span class="s2">"</span>
                 <span class="s2">"Install with: brew install ffmpeg OR pip install pydub"</span>
-            <span class="p">)</span></div>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># pydub needs ffmpeg itself for anything but WAV</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pydub could not write </span><span class="si">{</span><span class="n">output_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
 
 </pre></div>
 

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f2918295"></script>
+    <script src="../_static/documentation_options.js?v=c56908ff"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.31" />
+  <meta name="docsearch:version" content="0.3.32" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -461,7 +461,7 @@ FluidSynth is the default and most widely-supported backend for accompy.</p>
 <dd><p>Bases: <a class="reference internal" href="accompy.synthesis.html#accompy.synthesis.SynthesizerBackend" title="accompy.synthesis.SynthesizerBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">SynthesizerBackend</span></code></a></p>
 <p>FluidSynth-based synthesis.</p>
 <p>Uses SoundFont files (.sf2) to render MIDI with realistic instrument sounds.
-Supports both Python wrapper (midi2audio) and command-line FluidSynth.</p>
+Runs the FluidSynth command, and converts its WAV when another format is asked for.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">backend</span> <span class="o">=</span> <span class="n">FluidSynthBackend</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">backend</span><span class="o">.</span><span class="n">render_to_file</span><span class="p">(</span><span class="n">midi_path</span><span class="p">,</span> <span class="n">output_path</span><span class="p">)</span>
@@ -484,12 +484,13 @@ Supports both Python wrapper (midi2audio) and command-line FluidSynth.</p>
 <dt class="sig sig-object py" id="accompy.synthesis.fluidsynth.FluidSynthBackend.render_to_file">
 <span class="sig-name descname"><span class="pre">render_to_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">midi_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">44100</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/synthesis/fluidsynth.html#FluidSynthBackend.render_to_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.synthesis.fluidsynth.FluidSynthBackend.render_to_file" title="Link to this definition">#</a></dt>
 <dd><p>Render MIDI file to audio using FluidSynth.</p>
-<p>Tries Python wrapper (midi2audio) first, then falls back to command-line FluidSynth.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>midi_path</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></span>) – Input MIDI file</p></li>
-<li><p><strong>output_path</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></span>) – Output audio file (.wav, .mp3, .flac)</p></li>
+<li><p><strong>output_path</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></span>) – Output audio file (.wav, .mp3, .flac), the only file written:
+it is a WAV when it has no suffix, and any other format is converted
+from a temporary WAV</p></li>
 <li><p><strong>sample_rate</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sample rate in Hz</p></li>
 </ul>
 </dd>
@@ -516,7 +517,7 @@ Supports both Python wrapper (midi2audio) and command-line FluidSynth.</p>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If neither ffmpeg nor pydub is available</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If the conversion fails, or neither ffmpeg nor pydub is available</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
