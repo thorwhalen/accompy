@@ -74,9 +74,11 @@ function withoutSpaces(alterations: string): string {
   const parts = pySplit(alterations);
   if (parts.some((part) => ROMAN_NUMERAL.test(part))) return alterations;
   let joined = "";
+  let before = "";
   for (const part of parts) {
-    const parted = /[0-9]/.test(joined.slice(-1)) && part[0] !== "," && part[0] !== ")";
+    const parted = /[0-9]/.test(before.slice(-1)) && part[0] !== "," && part[0] !== ")";
     joined += (parted ? "," : "") + part;
+    before = part;
   }
   return joined;
 }
