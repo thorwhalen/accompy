@@ -147,6 +147,7 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
     Raises:
         RuntimeError: If the conversion fails, or neither ffmpeg nor pydub is available
     """
+    output_path = Path(output_path).absolute()  # a name may start with a dash
     try:
         subprocess.run(
             ["ffmpeg", "-y", "-i", str(input_path), str(output_path)],
@@ -169,3 +170,5 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
                 "Neither ffmpeg nor pydub available for audio conversion.\n"
                 "Install with: brew install ffmpeg OR pip install pydub"
             )
+        except Exception as e:  # pydub needs ffmpeg itself for anything but WAV
+            raise RuntimeError(f"pydub could not write {output_path.name}: {e}") from e

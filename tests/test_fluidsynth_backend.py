@@ -1,6 +1,8 @@
 """FluidSynthBackend.render_to_file writes the file it is asked for and no other (no FluidSynth needed)."""
 
 import subprocess
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -66,3 +68,26 @@ def test_a_failed_conversion_leaves_the_folder_as_it_was(backend, tmp_path, monk
     with pytest.raises(RuntimeError, match="no converter"):
         backend.render_to_file(tmp_path / "in.mid", folder / "song.mp3")
     assert [(p.name, p.read_bytes()) for p in folder.iterdir()] == [("song.wav", b"mine")]
+
+
+def test_a_failed_conversion_without_ffmpeg_is_named_too(tmp_path, monkeypatch):
+    def missing(*_, **__):
+        raise FileNotFoundError("ffmpeg")
+
+    segment = types.SimpleNamespace(from_wav=lambda _: types.SimpleNamespace(export=missing))
+    monkeypatch.setitem(sys.modules, "pydub", types.SimpleNamespace(AudioSegment=segment))
+    monkeypatch.setattr(fluidsynth.subprocess, "run", missing)
+    with pytest.raises(RuntimeError, match="could not write song.mp3"):
+        fluidsynth.convert_audio(tmp_path / "in.wav", tmp_path / "song.mp3")
+
+
+def test_a_name_that_starts_with_a_dash_is_a_file(backend, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    asked = []
+    run = fluidsynth.subprocess.run
+    monkeypatch.setattr(
+        fluidsynth.subprocess, "run", lambda cmd, **k: (asked.append(cmd[-1]), run(cmd, **k))[1]
+    )
+    (tmp_path / "in.wav").write_bytes(b"w")
+    fluidsynth.convert_audio(Path("in.wav"), Path("-x.mp3"))
+    assert asked == [str(tmp_path / "-x.mp3")]
