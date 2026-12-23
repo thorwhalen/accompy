@@ -50,3 +50,11 @@ def load_resource_json(name: str):
     import json
 
     return json.loads(load_resource_text(name))
+
+
+def packaged_resource_json(name: str):
+    """Read a resource as the package ships it, whatever the user's copy says."""
+    import json
+
+    path = Path(__file__).parent / "_seed_data" / "resources" / name
+    return json.loads(path.read_text())

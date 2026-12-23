@@ -78,11 +78,38 @@ def test_the_time_signature_is_written_and_longer_grooves_are_cut():
     assert not any(line.startswith("Truncate") for line in waltz)
 
 
-def test_mma_refuses_what_it_has_no_groove_for():
-    with pytest.raises(ValueError, match="no MMA groove is set for the style 'mine'"):
-        mma_lines(style="mine")
-    with pytest.raises(ValueError, match="longer than the 'waltz' groove"):
-        mma_lines(style="waltz", time_signature=(4, 4))
+@pytest.mark.parametrize(
+    "chords, time_signature, style",
+    [
+        ("| C | Am |", (4, 4), "waltz"),  # longer than the groove's bar
+        ("| C | Am |", (6, 8), "swing"),  # accompy's own beat there is the eighth
+        ("| C D E F | G |", (3, 4), "swing"),  # more chords than beats
+    ],
+)
+def test_a_meter_the_groove_cannot_have_leaves_it_as_it_is(
+    chords, time_signature, style, engine_of
+):
+    lines = mma_lines(chords, time_signature=time_signature, style=style)
+    assert not any(line.startswith(("TimeSig", "Truncate")) for line in lines)
+    chart = Score.from_string(chords, time_signature=time_signature)
+    assert engine_of(chart, style=style) == "builtin"
+    assert engine_of(chart, style=style, backend="mma") == "mma"
+
+
+def test_a_groove_the_user_chose_keeps_its_own_meter(monkeypatch, engine_of):
+    grooves = {**main._get_groove_map(), "swing": "Jazz54", "mine": "Bebop"}
+    monkeypatch.setattr(main, "_get_groove_map", lambda: grooves)
+    lines = mma_lines(time_signature=(5, 4), style="swing")
+    assert "Groove Jazz54" in lines
+    assert not any(line.startswith(("TimeSig", "Truncate")) for line in lines)
+    chart = Score.from_string("| C | Am |", time_signature=(5, 4))
+    assert engine_of(chart, style="swing") == "mma"
+    assert "Groove Bebop" in mma_lines(style="mine")
+
+
+def test_a_style_with_no_groove_is_swing_when_mma_is_asked_for():
+    lines = mma_lines(style="mine", time_signature=(3, 4))
+    assert "Groove Swing" in lines and "Truncate 3 Count=4" in lines
 
 
 def test_a_stock_style_is_played_by_mma(engine_of):
@@ -106,7 +133,9 @@ def test_the_builtin_engine_plays_what_mma_cannot(engine_of, registry, backend):
     assert engine_of(config=config, backend=backend) == "builtin"
     config = AccompanimentConfig(chord_resolver=lambda symbol: [60])
     assert engine_of(config=config, backend=backend) == "builtin"
-    config = AccompanimentConfig(instruments=dict.fromkeys(["drums", "bass", "piano"], False))
+    config = AccompanimentConfig(
+        instruments=dict.fromkeys(["drums", "bass", "piano"], False)
+    )
     assert engine_of(config=config, backend=backend) == "builtin"
 
     assert engine_of(style="swing", backend=backend) == "mma"
