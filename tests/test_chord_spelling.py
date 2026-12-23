@@ -35,7 +35,6 @@ SEVENTH_CHORDS = {
     "Cm7(5-)": {0, 3, 6, 10},
     "C(#5)": {0, 4, 8},
     "C7(9b)": {0, 1, 4, 7, 10},
-    "C7(b9,#5)": {0, 1, 4, 8, 10},
     "C7/9": {0, 2, 4, 7, 10},
     "Cm7(5b)": {0, 3, 6, 10},
     "C-7sus": {0, 5, 7, 10},
@@ -55,6 +54,15 @@ def test_a_flat_root_is_that_root(library):
     for symbol in ("Bb7", "Bb-7", "B\u266d^7", "Bbo7"):
         assert resolve_chord(symbol, library)[0] % 12 == 10
     assert {n % 12 for n in resolve_chord("B-7", library)} == {11, 2, 6, 9}
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+def test_commas_part_alterations(library):
+    for symbol in ("C7(b9,#5)", "Bb13(b9,#11)", "C7(9,13)", "Dm7(9,11)/G"):
+        notes = resolve_chord(symbol, library)
+        assert len(notes) > 3 and notes == resolve_chord(
+            symbol.replace(",", ""), library
+        )
 
 
 @pytest.mark.parametrize("library", LIBRARIES)

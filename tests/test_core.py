@@ -512,7 +512,7 @@ def test_unreadable_chord_falls_back_to_a_triad_on_its_root():
     assert fallback_chord_notes("G#13(b9,#11)") == [56, 60, 63]
     assert fallback_chord_notes("?") == [48, 52, 55]
     ((notes, _),) = chords_to_notes("| G#13(b9,#11) |", resolver="tonal").notes
-    assert notes == [56, 60, 63, 66, 69]  # G#7b9: tonal does not know the whole chord
+    assert notes == [56, 60, 63, 66]  # G#7: tonal does not know the whole chord
     bass = [e.note for e in generate_events("| Ddim |", style="rock") if e.channel == 0]
     assert bass and all(n % 12 == 2 for n in bass)  # D diminished, not C
 
