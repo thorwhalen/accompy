@@ -21,6 +21,7 @@ accompy.util
       parse_ireal_url
       parse_time_sig
       score_from_chord_specs
+      split_symbols
       transpose_chord
       transpose_note
       transpose_score

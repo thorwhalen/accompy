@@ -20,6 +20,7 @@ and iReal URL parsing.
 | [`parse_ireal_url`](#accompy.util.parse_ireal_url)(url)                              | Parse an iReal Pro URL (`irealb://` or `irealbook://`) into a Score. |
 | [`parse_time_sig`](#accompy.util.parse_time_sig)(ts_str)                            | Parse time signature string like '4/4' into tuple.                   |
 | [`score_from_chord_specs`](#accompy.util.score_from_chord_specs)(chords, \*[, title, ...])  | Create a `Score` from `(chord, beats)` pairs.                        |
+| [`split_symbols`](#accompy.util.split_symbols)(text)                               | The whitespace-separated symbols of `text`.                          |
 | [`transpose_chord`](#accompy.util.transpose_chord)(chord, semitones, \*[, use_flat]) | Transpose a chord symbol by *semitones*.                             |
 | [`transpose_note`](#accompy.util.transpose_note)(name, semitones, \*[, use_flat])   | Transpose a single note name by *semitones*.                         |
 | [`transpose_score`](#accompy.util.transpose_score)(score, target_key)                | Transpose a `Score` to a new key.                                    |
@@ -146,6 +147,28 @@ Create a `Score` from `(chord, beats)` pairs.
 
 Durations that are multiples of the bar length map cleanly to repeated bars.
 Other durations are approximated by grouping chords into bars.
+
+### accompy.util.split_symbols(text)
+
+The whitespace-separated symbols of `text`.
+
+A space inside the parentheses of a symbol does not end it, and is left out (or is a
+comma, when it parts two alterations). A group of roman numerals is one of chords; a
+group right after a Nashville number is read as its alterations.
+
+### Example
+
+```pycon
+>>> split_symbols("Dm7 G7(b9, #5) C7(9 13)")
+['Dm7', 'G7(b9,#5)', 'C7(9,13)']
+>>> split_symbols("C (Am D)")  # a group of chords, not a part of C
+['C', '(Am', 'D)']
+>>> split_symbols("I(IV V)")
+['I(IV', 'V)']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### accompy.util.transpose_chord(chord, semitones, `*`, use_flat=None)
 

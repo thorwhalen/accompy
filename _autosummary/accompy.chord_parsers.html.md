@@ -158,6 +158,13 @@ Within a bar, comma separates chords:
 3
 ```
 
+A comma inside the parentheses of a symbol is a part of it:
+
+```pycon
+>>> parse_musicgen_chord_format("Dm7(9,11),G:7 C").symbols
+['Dm7(9,11)', 'G:7', 'C']
+```
+
 * **Return type:**
   [`ChordSequence`](accompy.converters.html.md#accompy.converters.ChordSequence)
 

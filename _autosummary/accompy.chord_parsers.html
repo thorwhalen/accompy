@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9d609641"></script>
+    <script src="../_static/documentation_options.js?v=757a3583"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.37" />
+  <meta name="docsearch:version" content="0.3.38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -594,6 +594,11 @@ numerator. Raises <code class="docutils literal notranslate"><span class="pre">V
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span> <span class="o">=</span> <span class="n">parse_musicgen_chord_format</span><span class="p">(</span><span class="s2">"C:maj,G:maj E:min"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">cs</span><span class="p">)</span>
 <span class="go">3</span>
+</pre></div>
+</div>
+<p>A comma inside the parentheses of a symbol is a part of it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parse_musicgen_chord_format</span><span class="p">(</span><span class="s2">"Dm7(9,11),G:7 C"</span><span class="p">)</span><span class="o">.</span><span class="n">symbols</span>
+<span class="go">['Dm7(9,11)', 'G:7', 'C']</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

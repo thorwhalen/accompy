@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9d609641"></script>
+    <script src="../../_static/documentation_options.js?v=757a3583"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.37" />
+  <meta name="docsearch:version" content="0.3.38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -735,6 +735,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span><span class="p">,</span> <span class="n">ChordSheet</span><span class="p">,</span> <span class="n">converter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_symbols</span>
 
 
 <span class="n">_SIGNATURE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"([0-9]+)/([0-9]+)"</span><span class="p">)</span>
@@ -843,7 +844,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">bars</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
         <span class="n">last_chord</span> <span class="o">=</span> <span class="s2">"C"</span>
         <span class="k">for</span> <span class="n">bar</span> <span class="ow">in</span> <span class="n">bars</span><span class="p">:</span>
-            <span class="n">symbols</span> <span class="o">=</span> <span class="n">bar</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="n">symbols</span> <span class="o">=</span> <span class="n">split_symbols</span><span class="p">(</span><span class="n">bar</span><span class="p">)</span>
             <span class="n">beats_each</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">symbols</span><span class="p">)</span> <span class="k">if</span> <span class="n">symbols</span> <span class="k">else</span> <span class="n">beats_per_bar</span>
             <span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">sym</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"%"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">):</span>
@@ -852,7 +853,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">last_chord</span> <span class="o">=</span> <span class="n">sym</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="c1"># Space-separated, one chord per bar</span>
-        <span class="n">symbols</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+        <span class="n">symbols</span> <span class="o">=</span> <span class="n">split_symbols</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span>
         <span class="n">last_chord</span> <span class="o">=</span> <span class="s2">"C"</span>
         <span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">sym</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"%"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">):</span>
@@ -1064,6 +1065,11 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># ---------------------------------------------------------------------------</span>
 
 
+<span class="c1">#: What stands between two commas, those inside the parentheses of a symbol</span>
+<span class="c1">#: (``Dm7(9,11)``) left out of account.</span>
+<span class="n">_BETWEEN_COMMAS</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:^|,)((?:\([^()A-G]*\)|[^,])*)"</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="parse_musicgen_chord_format">
 <a class="viewcode-back" href="../../_autosummary/accompy.chord_parsers.html#accompy.chord_parsers.parse_musicgen_chord_format">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_musicgen_chord_format</span><span class="p">(</span>
@@ -1092,22 +1098,24 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; cs = parse_musicgen_chord_format("C:maj,G:maj E:min")</span>
 <span class="sd">    &gt;&gt;&gt; len(cs)</span>
 <span class="sd">    3</span>
+
+<span class="sd">    A comma inside the parentheses of a symbol is a part of it:</span>
+
+<span class="sd">    &gt;&gt;&gt; parse_musicgen_chord_format("Dm7(9,11),G:7 C").symbols</span>
+<span class="sd">    ['Dm7(9,11)', 'G:7', 'C']</span>
 <span class="sd">    """</span>
     <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">_resolve_time_signature</span><span class="p">(</span>
         <span class="n">time_signature</span><span class="p">,</span> <span class="n">beats_per_bar</span>
     <span class="p">)</span>
     <span class="n">sheet</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-    <span class="n">bars</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">split_symbols</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span>
     <span class="n">chords</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="k">for</span> <span class="n">bar</span> <span class="ow">in</span> <span class="n">bars</span><span class="p">:</span>
-        <span class="k">if</span> <span class="s2">","</span> <span class="ow">in</span> <span class="n">bar</span><span class="p">:</span>
-            <span class="n">sub_chords</span> <span class="o">=</span> <span class="n">bar</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
-            <span class="n">beats_each</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">sub_chords</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">sc</span> <span class="ow">in</span> <span class="n">sub_chords</span><span class="p">:</span>
-                <span class="n">chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sc</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats_each</span><span class="p">)))</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">bar</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats_per_bar</span><span class="p">)))</span>
+        <span class="n">sub_chords</span> <span class="o">=</span> <span class="n">_BETWEEN_COMMAS</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">bar</span><span class="p">)</span>
+        <span class="n">beats_each</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">sub_chords</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">sc</span> <span class="ow">in</span> <span class="n">sub_chords</span><span class="p">:</span>
+            <span class="n">chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sc</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats_each</span><span class="p">)))</span>
 
     <span class="k">return</span> <span class="n">ChordSequence</span><span class="p">(</span>
         <span class="n">chords</span><span class="o">=</span><span class="n">chords</span><span class="p">,</span>
@@ -1266,7 +1274,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">bars</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
         <span class="n">last_chord</span> <span class="o">=</span> <span class="s2">"C"</span>
         <span class="k">for</span> <span class="n">bar</span> <span class="ow">in</span> <span class="n">bars</span><span class="p">:</span>
-            <span class="n">tokens</span> <span class="o">=</span> <span class="n">bar</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="n">tokens</span> <span class="o">=</span> <span class="n">split_symbols</span><span class="p">(</span><span class="n">bar</span><span class="p">)</span>
             <span class="n">beats_each</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="k">if</span> <span class="n">tokens</span> <span class="k">else</span> <span class="n">beats_per_bar</span>
             <span class="k">for</span> <span class="n">tok</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">tok</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"%"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">):</span>
@@ -1276,7 +1284,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sym</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats_each</span><span class="p">)))</span>
                 <span class="n">last_chord</span> <span class="o">=</span> <span class="n">sym</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">tokens</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+        <span class="n">tokens</span> <span class="o">=</span> <span class="n">split_symbols</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span>
         <span class="n">last_chord</span> <span class="o">=</span> <span class="s2">"C"</span>
         <span class="k">for</span> <span class="n">tok</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">tok</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"%"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">):</span>
@@ -1387,7 +1395,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">bars</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
         <span class="n">last_chord</span> <span class="o">=</span> <span class="s2">"C"</span>
         <span class="k">for</span> <span class="n">bar</span> <span class="ow">in</span> <span class="n">bars</span><span class="p">:</span>
-            <span class="n">tokens</span> <span class="o">=</span> <span class="n">bar</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="n">tokens</span> <span class="o">=</span> <span class="n">split_symbols</span><span class="p">(</span><span class="n">bar</span><span class="p">)</span>
             <span class="n">beats_each</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="k">if</span> <span class="n">tokens</span> <span class="k">else</span> <span class="n">beats_per_bar</span>
             <span class="k">for</span> <span class="n">tok</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">tok</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"%"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">):</span>
@@ -1397,7 +1405,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sym</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats_each</span><span class="p">)))</span>
                 <span class="n">last_chord</span> <span class="o">=</span> <span class="n">sym</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">tokens</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+        <span class="n">tokens</span> <span class="o">=</span> <span class="n">split_symbols</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span>
         <span class="n">last_chord</span> <span class="o">=</span> <span class="s2">"C"</span>
         <span class="k">for</span> <span class="n">tok</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">tok</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"%"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">):</span>

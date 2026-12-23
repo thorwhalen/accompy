@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 19:59 UTC** from commit 3b3ad4c on branch main, for **accompy 0.3.37** (from pyproject.toml).
+This documentation was built on **2026-12-23 20:14 UTC** from commit c67a944 on branch main, for **accompy 0.3.38** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.37) is behind the latest release on PyPI (0.3.38): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.38) is behind the latest release on PyPI (0.3.39): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3b3ad4c51dbaf0cf281a59dd4bb464169e63b262 |
+| Commit              | c67a944985075f3330ce71e46887ef851aa850c4 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51424890798                                                                   |
+| Run          | 51427792291                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3b3ad4c51dbaf0cf281a59dd4bb464169e63b262 (in the history of the built commit) |
+| Event commit | c67a944985075f3330ce71e46887ef851aa850c4 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.38, newer than the documented version (0.3.37).
+Latest release: 0.3.39, newer than the documented version (0.3.38).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 3b3ad4c51dbaf0cf281a59dd4bb464169e63b262
+git checkout c67a944985075f3330ce71e46887ef851aa850c4
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

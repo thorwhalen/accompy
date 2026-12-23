@@ -1,4 +1,4 @@
-> built 2026-12-23 19:59 UTC from 3b3ad4c (main) · accompy 0.3.37. Details: build_info.json
+> built 2026-12-23 20:14 UTC from c67a944 (main) · accompy 0.3.38. Details: build_info.json
 
 # index.html.md
 
@@ -3529,6 +3529,13 @@ Within a bar, comma separates chords:
 3
 ```
 
+A comma inside the parentheses of a symbol is a part of it:
+
+```pycon
+>>> parse_musicgen_chord_format("Dm7(9,11),G:7 C").symbols
+['Dm7(9,11)', 'G:7', 'C']
+```
+
 * **Return type:**
   [`ChordSequence`](_autosummary/accompy.converters.html.md#accompy.converters.ChordSequence)
 
@@ -6921,6 +6928,7 @@ and iReal URL parsing.
 | [`parse_ireal_url`](_autosummary/accompy.util.html.md#accompy.util.parse_ireal_url)(url)                              | Parse an iReal Pro URL (`irealb://` or `irealbook://`) into a Score. |
 | [`parse_time_sig`](_autosummary/accompy.util.html.md#accompy.util.parse_time_sig)(ts_str)                            | Parse time signature string like '4/4' into tuple.                   |
 | [`score_from_chord_specs`](_autosummary/accompy.util.html.md#accompy.util.score_from_chord_specs)(chords, \*[, title, ...])  | Create a `Score` from `(chord, beats)` pairs.                        |
+| [`split_symbols`](_autosummary/accompy.util.html.md#accompy.util.split_symbols)(text)                               | The whitespace-separated symbols of `text`.                          |
 | [`transpose_chord`](_autosummary/accompy.util.html.md#accompy.util.transpose_chord)(chord, semitones, \*[, use_flat]) | Transpose a chord symbol by *semitones*.                             |
 | [`transpose_note`](_autosummary/accompy.util.html.md#accompy.util.transpose_note)(name, semitones, \*[, use_flat])   | Transpose a single note name by *semitones*.                         |
 | [`transpose_score`](_autosummary/accompy.util.html.md#accompy.util.transpose_score)(score, target_key)                | Transpose a `Score` to a new key.                                    |
@@ -7047,6 +7055,28 @@ Create a `Score` from `(chord, beats)` pairs.
 
 Durations that are multiples of the bar length map cleanly to repeated bars.
 Other durations are approximated by grouping chords into bars.
+
+### accompy.util.split_symbols(text)
+
+The whitespace-separated symbols of `text`.
+
+A space inside the parentheses of a symbol does not end it, and is left out (or is a
+comma, when it parts two alterations). A group of roman numerals is one of chords; a
+group right after a Nashville number is read as its alterations.
+
+### Example
+
+```pycon
+>>> split_symbols("Dm7 G7(b9, #5) C7(9 13)")
+['Dm7', 'G7(b9,#5)', 'C7(9,13)']
+>>> split_symbols("C (Am D)")  # a group of chords, not a part of C
+['C', '(Am', 'D)']
+>>> split_symbols("I(IV V)")
+['I(IV', 'V)']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### accompy.util.transpose_chord(chord, semitones, `*`, use_flat=None)
 
@@ -7234,18 +7264,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 19:59 UTC** from commit 3b3ad4c on branch main, for **accompy 0.3.37** (from pyproject.toml).
+This documentation was built on **2026-12-23 20:14 UTC** from commit c67a944 on branch main, for **accompy 0.3.38** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.37) is behind the latest release on PyPI (0.3.38): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.38) is behind the latest release on PyPI (0.3.39): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3b3ad4c51dbaf0cf281a59dd4bb464169e63b262 |
+| Commit              | c67a944985075f3330ce71e46887ef851aa850c4 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7256,9 +7286,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51424890798                                                                   |
+| Run          | 51427792291                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3b3ad4c51dbaf0cf281a59dd4bb464169e63b262 (in the history of the built commit) |
+| Event commit | c67a944985075f3330ce71e46887ef851aa850c4 (in the history of the built commit) |
 
 ## Tools
 
@@ -7283,13 +7313,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.38, newer than the documented version (0.3.37).
+Latest release: 0.3.39, newer than the documented version (0.3.38).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 3b3ad4c51dbaf0cf281a59dd4bb464169e63b262
+git checkout c67a944985075f3330ce71e46887ef851aa850c4
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9d609641"></script>
+    <script src="../_static/documentation_options.js?v=757a3583"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.37" />
+  <meta name="docsearch:version" content="0.3.38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -465,13 +465,16 @@ and iReal URL parsing.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#accompy.util.score_from_chord_specs" title="accompy.util.score_from_chord_specs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">score_from_chord_specs</span></code></a>(chords, *[, title, ...])</p></td>
 <td><p>Create a <code class="code docutils literal notranslate"><span class="pre">Score</span></code> from <code class="code docutils literal notranslate"><span class="pre">(chord,</span> <span class="pre">beats)</span></code> pairs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.util.transpose_chord" title="accompy.util.transpose_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_chord</span></code></a>(chord, semitones, *[, use_flat])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.util.split_symbols" title="accompy.util.split_symbols"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_symbols</span></code></a>(text)</p></td>
+<td><p>The whitespace-separated symbols of <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.util.transpose_chord" title="accompy.util.transpose_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_chord</span></code></a>(chord, semitones, *[, use_flat])</p></td>
 <td><p>Transpose a chord symbol by <em>semitones</em>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.util.transpose_note" title="accompy.util.transpose_note"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_note</span></code></a>(name, semitones, *[, use_flat])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.util.transpose_note" title="accompy.util.transpose_note"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_note</span></code></a>(name, semitones, *[, use_flat])</p></td>
 <td><p>Transpose a single note name by <em>semitones</em>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.util.transpose_score" title="accompy.util.transpose_score"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_score</span></code></a>(score, target_key)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.util.transpose_score" title="accompy.util.transpose_score"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_score</span></code></a>(score, target_key)</p></td>
 <td><p>Transpose a <code class="xref py py-class docutils literal notranslate"><span class="pre">Score</span></code> to a new key.</p></td>
 </tr>
 </tbody>
@@ -623,6 +626,29 @@ Other durations are approximated by grouping chords into bars.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="accompy.util.split_symbols">
+<span class="sig-prename descclassname"><span class="pre">accompy.util.</span></span><span class="sig-name descname"><span class="pre">split_symbols</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/util.html#split_symbols"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.util.split_symbols" title="Link to this definition">#</a></dt>
+<dd><p>The whitespace-separated symbols of <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p>
+<p>A space inside the parentheses of a symbol does not end it, and is left out (or is a
+comma, when it parts two alterations). A group of roman numerals is one of chords; a
+group right after a Nashville number is read as its alterations.</p>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">split_symbols</span><span class="p">(</span><span class="s2">"Dm7 G7(b9, #5) C7(9 13)"</span><span class="p">)</span>
+<span class="go">['Dm7', 'G7(b9,#5)', 'C7(9,13)']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">split_symbols</span><span class="p">(</span><span class="s2">"C (Am D)"</span><span class="p">)</span>  <span class="c1"># a group of chords, not a part of C</span>
+<span class="go">['C', '(Am', 'D)']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">split_symbols</span><span class="p">(</span><span class="s2">"I(IV V)"</span><span class="p">)</span>
+<span class="go">['I(IV', 'V)']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="accompy.util.transpose_chord">
 <span class="sig-prename descclassname"><span class="pre">accompy.util.</span></span><span class="sig-name descname"><span class="pre">transpose_chord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chord</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">semitones</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_flat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/util.html#transpose_chord"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.util.transpose_chord" title="Link to this definition">#</a></dt>
 <dd><p>Transpose a chord symbol by <em>semitones</em>.</p>
@@ -765,6 +791,7 @@ Other durations are approximated by grouping chords into bars.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.util.parse_ireal_url"><code class="docutils literal notranslate"><span class="pre">parse_ireal_url()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.util.parse_time_sig"><code class="docutils literal notranslate"><span class="pre">parse_time_sig()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.util.score_from_chord_specs"><code class="docutils literal notranslate"><span class="pre">score_from_chord_specs()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.util.split_symbols"><code class="docutils literal notranslate"><span class="pre">split_symbols()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.util.transpose_chord"><code class="docutils literal notranslate"><span class="pre">transpose_chord()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.util.transpose_note"><code class="docutils literal notranslate"><span class="pre">transpose_note()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.util.transpose_score"><code class="docutils literal notranslate"><span class="pre">transpose_score()</span></code></a></li>
