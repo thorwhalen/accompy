@@ -267,7 +267,7 @@ def _make_artifact_key(
 
 
 #: Raised when :mod:`accompy.chord_spelling` changes what a respelled chord plays.
-_SPELLING_VERSION = 1
+_SPELLING_VERSION = 2
 
 
 def _spelling_version(cs, resolver: str | None) -> int | None:
