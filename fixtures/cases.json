@@ -1123,6 +1123,7 @@
   {"fn": "chord_beats", "args": ["irealb://Blues%20In%20F=Traditional==Medium%20Swing=F==1r34LbKcu7QyX7F4F7XyoB%7CQyX7bB%7CQyX7%7CFQyX7F%7CQyX7bB%7CQ7XyQ%7C4TA%2A%7B%7CD7XyQ%7CG-7XyQ%7CC7XyQ%7CF7%20D7LZG-7%20C7%20%7D==Jazz-Medium%20Swing=160=3"], "kwargs": {"time_signature": [5, 4]}, "expected": 120.0},
   {"fn": "parse_chord_string", "args": ["| G7(b9, #5) | C |"], "expected": [["G7(b9,#5)"], ["C"]]},
   {"fn": "parse_chord_string", "args": ["| Dm7( 9 , 11 )/G  C7(b9 #5) |"], "expected": [["Dm7(9,11)/G", "C7(b9,#5)"]]},
+  {"fn": "parse_chord_string", "args": ["| I(IV V) i7(bVII iv) |"], "expected": [["I(IV", "V)", "i7(bVII", "iv)"]]},
   {"fn": "parse_chord_string", "args": ["G7(b9, #5)\u001cC(9,﻿11)"], "expected": [["G7(b9,#5)"], ["C(9,﻿11)"]]},
   {"fn": "parse_chord_string", "args": ["| C (Am D) |"], "expected": [["C", "(A-", "D)"]]},
   {"fn": "parse_chord_string", "args": ["| C(Am D) | (b9, #5) |"], "expected": [["C(A-", "D)"], ["(b9,", "#5)"]]},
