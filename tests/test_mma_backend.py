@@ -65,8 +65,8 @@ def test_a_disabled_instrument_is_silenced(instruments, silenced):
 
 def test_the_volume_of_a_disabled_instrument_is_not_written():
     lines = mma_lines(instruments={"drums": False}, volumes={"drums": 0.5, "bass": 0.6})
-    assert "Bass Volume 60" in lines
-    assert not any(line.startswith("Drum Volume") for line in lines)
+    assert "AllTracks Bass Walk Volume 60%" in lines
+    assert not any("Drum Volume" in line for line in lines)
 
 
 def test_the_time_signature_is_written_and_longer_grooves_are_cut():
@@ -248,3 +248,41 @@ def test_a_wav_of_a_groove_changes_chords_on_the_same_beats(monkeypatch, tmp_pat
         3: "C@1 Am@3",
         4: "F@1 G@3 C@4",
     }
+
+
+def test_the_volume_of_a_part_reaches_all_its_tracks():
+    """A groove names its tracks (``Drum-Kick``): the type alone is another track."""
+    lines = mma_lines(volumes={"drums": 0, "bass": 0.6, "piano": 0.5})
+    assert "AllTracks Drum Volume 0%" in lines
+    assert "AllTracks Bass Walk Volume 60%" in lines
+    comping = "AllTracks Chord Arpeggio Scale Plectrum Aria Melody Volume 50%"
+    assert comping in lines and lines.index(comping) > lines.index("Groove Swing")
+
+
+def test_a_style_with_no_groove_has_the_bar_of_the_groove_it_gets(monkeypatch):
+    grooves = {**main._get_groove_map(), "swing": "68March"}
+    monkeypatch.setattr(main, "_get_groove_map", lambda: grooves)
+    unknown = mma_lines("| C Am F |", time_signature=(6, 8), style="mine")
+    assert unknown == mma_lines("| C Am F |", time_signature=(6, 8), style="swing")
+    assert "Groove 68March" in unknown
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_mma_leaves_no_file_behind_but_its_midi(monkeypatch, tmp_path, fails):
+    def run(command, **_):
+        assert "Groove Swing" in open(command[1]).read()
+        open(command[3], "wb").close()
+        if fails:
+            raise main.subprocess.CalledProcessError(1, command, stderr="no")
+
+    monkeypatch.setattr(main.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(main, "_ensure_mma_grooves", lambda: None)
+    monkeypatch.setattr(main.subprocess, "run", run)
+    score, config = Score.from_string("| C |"), AccompanimentConfig()
+    if fails:
+        with pytest.raises(RuntimeError, match="no"):
+            main._generate_via_mma(score, config)
+        assert list(tmp_path.iterdir()) == []
+    else:
+        midi = main._generate_via_mma(score, config)
+        assert list(tmp_path.iterdir()) == [midi]

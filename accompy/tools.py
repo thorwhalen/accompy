@@ -240,7 +240,8 @@ def generate_wav(
     built with :func:`make_converter_engine`.
 
     Args:
-        score: A :class:`Score` with chord measures.
+        score: A :class:`Score` with chord measures. For MMA, its time signature needs
+            as many beats as the groove's (see :func:`mma_score_to_wav`).
         output_path: Destination WAV file path.
         groove: Groove / style name (interpretation depends on the engine).
         tempo: Tempo in BPM.
@@ -294,7 +295,8 @@ def generate_variations(
     collections.
 
     Args:
-        score: Base :class:`Score` (will be transposed per key).
+        score: Base :class:`Score` (will be transposed per key). For MMA, its time
+            signature needs as many beats as each groove's (see :func:`mma_score_to_wav`).
         output_dir: Directory for output files.
         keys: Keys to transpose to.
         tempos: Tempos in BPM to cycle through.

@@ -379,26 +379,25 @@ def _generate_via_mma(score: Score, config: AccompanimentConfig) -> Path:
     # Create MMA file content
     mma_content = _score_to_mma(score, config)
 
-    # Write to temp file
     mma_path = Path(tempfile.mktemp(suffix=".mma"))
-    with open(mma_path, "w") as f:
-        f.write(mma_content)
-
-    # Run MMA
     midi_path = mma_path.with_suffix(".mid")
 
     try:
-        result = subprocess.run(
+        mma_path.write_text(mma_content)
+        subprocess.run(
             [_find_mma(), str(mma_path), "-f", str(midi_path)],
             capture_output=True,
             text=True,
             check=True,
         )
     except subprocess.CalledProcessError as e:
+        midi_path.unlink(missing_ok=True)
         error_msg = (e.stderr or e.stdout or "").strip()
         raise RuntimeError(f"MMA failed: {error_msg}")
     except FileNotFoundError:
         raise RuntimeError("MMA not found. Install from https://www.mellowood.ca/mma/")
+    finally:
+        mma_path.unlink(missing_ok=True)
 
     return midi_path
 
@@ -479,7 +478,7 @@ def _suits_mma(score: Score, config: AccompanimentConfig) -> bool:
 
 def _meter_lines(score: Score, config: AccompanimentConfig) -> list[str]:
     """The lines that give a groove the score's meter; none when it keeps its own."""
-    style = config.style if config.style in _get_groove_map() else DFLT_STYLE
+    style = _style_with_groove(config.style)
     groove_bar = _groove_bar(style)
     if groove_bar is None or not _groove_fits(score, style):
         return []
@@ -511,13 +510,14 @@ def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
             lines.append(f"AllTracks {' '.join(track_types)} Off")
     for inst, vol in config.volumes.items():
         if inst in instruments:
-            track = _MMA_TRACK_TYPES[_PART_OF_INSTRUMENT[inst]][0]
-            lines.append(f"{track} Volume {int(vol * 100)}")
+            # A groove names its tracks (Drum-Kick), each with a volume of its own.
+            tracks = " ".join(_MMA_TRACK_TYPES[_PART_OF_INSTRUMENT[inst]])
+            lines.append(f"AllTracks {tracks} Volume {round(vol * 100)}%")
 
     lines.append("")
 
-    style = config.style if config.style in _get_groove_map() else DFLT_STYLE
-    bars = _mma_bars(score, repeats=config.repeats, groove_bar=_groove_bar(style))
+    groove_bar = _groove_bar(_style_with_groove(config.style))
+    bars = _mma_bars(score, repeats=config.repeats, groove_bar=groove_bar)
     return "\n".join([*lines, *bars])
 
 
@@ -591,9 +591,14 @@ def _ireal_chord_to_mma(chord: str) -> str:
     return chord
 
 
+def _style_with_groove(style: StyleName) -> StyleName:
+    """``style``, or the default one when it has no MMA groove."""
+    return style if style in _get_groove_map() else DFLT_STYLE
+
+
 def _style_to_groove(style: StyleName) -> str:
     """Map style name to MMA groove name."""
-    return _get_groove_map().get(style, "Swing")
+    return _get_groove_map().get(_style_with_groove(style), "Swing")
 
 
 def _get_groove_map() -> dict[str, str]:

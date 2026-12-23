@@ -199,3 +199,87 @@ def test_only_a_chart_that_plays_differently_gets_a_new_cache_key(monkeypatch):
     # what a library reads as written is its own affair
     assert key("C^7", resolver="tonal") == old_key("C^7", resolver="tonal")
     assert not reads_as_written("Bb7", "music21") and reads_as_written("Bb7", "tonal")
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+@pytest.mark.parametrize(
+    "written, as_",
+    [
+        ("CMI7", "Cm7"),
+        ("CMIN7", "Cm7"),
+        ("CMi7", "Cm7"),
+        ("CMI", "Cm"),
+        ("CMA7", "Cmaj7"),
+        ("CMAJ7", "Cmaj7"),
+        ("CMaj7", "Cmaj7"),
+        ("CmMaj7", "CmM7"),
+        ("CMadd9", "Cadd9"),
+        ("CM", "C"),
+        ("C8", "C"),
+        ("Cm6(9,11)", "Cm6/9"),
+        ("C6(9,11)", "C6/9"),
+    ],
+)
+def test_two_spellings_of_one_chord(library, written, as_):
+    assert resolve_chord(written, library) == resolve_chord(as_, library)
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+@pytest.mark.parametrize(
+    "symbol, kept, not_played",
+    [
+        ("C9#11", {0, 4, 10}, set()),
+        ("C7b9#5", {0, 4, 8, 10}, {7}),
+        ("C7#5b9", {0, 4, 8, 10}, {7}),
+        ("C7b9b5", {0, 4, 6, 10}, {7}),
+        ("Cm6(9,11)", {0, 3, 9}, {10}),
+    ],
+)
+def test_what_a_library_cannot_read_is_left_out_not_misread(
+    library, symbol, kept, not_played
+):
+    played = {n % 12 for n in resolve_chord(symbol, library)}
+    assert kept <= played and not played & not_played
+
+
+def test_tonal_keeps_what_it_can_play_of_an_altered_chord():
+    def played(symbol):
+        return {n % 12 for n in resolve_chord(symbol, "tonal")}
+
+    assert played("C9#11") == {0, 2, 4, 7, 10}
+    assert played("CM9#11") == {0, 2, 4, 7, 11}
+    assert played("C7b9#11") == {0, 1, 4, 7, 10}
+
+
+def test_a_ninth_with_an_altered_eleventh_keeps_that_first():
+    """A library that knows the seventh with it plays that, as before."""
+    assert chord_spellings("C^9#11")[1:] == [
+        "Cmaj9#11",
+        "Cmaj7#11",
+        "Cmaj9",
+        "Cmaj7",
+        "C",
+    ]
+
+
+@pytest.mark.parametrize("width", [1, 2, 3, 4])
+def test_a_wav_is_read_at_any_sample_width(tmp_path, width):
+    import wave
+
+    import numpy as np
+
+    from accompy.audio_renderers import _read_wav
+
+    full = 2 ** (8 * width - 1)
+    levels = [0.0, 0.5, -0.5, 0.25, -0.25, 0.0]
+    offset = full if width == 1 else 0  # 8-bit samples are unsigned
+    samples = [int(level * full) + offset for level in levels]
+    path = tmp_path / "a.wav"
+    with wave.open(str(path), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(width)
+        f.setframerate(8000)
+        f.writeframes(
+            b"".join(n.to_bytes(width, "little", signed=width > 1) for n in samples)
+        )
+    assert np.array_equal(_read_wav(str(path)), np.array(levels) * 2)
