@@ -25,7 +25,7 @@ def backend(monkeypatch, tmp_path):
     return FluidSynthBackend(soundfont_path=tmp_path / "invented.sf2")
 
 
-@pytest.mark.parametrize("suffix", [".mp3", ".flac", ".MP3"])
+@pytest.mark.parametrize("suffix", [".mp3", ".flac", ".MP3", ".ogg"])
 def test_a_converted_render_writes_only_its_output(backend, tmp_path, suffix):
     folder = tmp_path / "songs"
     folder.mkdir()
@@ -36,13 +36,22 @@ def test_a_converted_render_writes_only_its_output(backend, tmp_path, suffix):
     assert sorted(p.name for p in folder.iterdir()) == sorted(["song.wav", f"song{suffix}"])
 
 
-@pytest.mark.parametrize("name", ["song.wav", "song.WAV"])
+@pytest.mark.parametrize("name", ["song.wav", "song.WAV", "song"])
 def test_a_wav_is_rendered_straight_to_its_output(backend, tmp_path, name):
     folder = tmp_path / "songs"
     folder.mkdir()
     out = backend.render_to_file(tmp_path / "in.mid", folder / name)
     assert out.read_bytes() == b"rendered"
     assert [p.name for p in folder.iterdir()] == [name]
+
+
+def test_a_format_the_converter_does_not_know_is_named(tmp_path, monkeypatch):
+    def run(cmd, **_):
+        raise subprocess.CalledProcessError(1, cmd, b"", b"unknown format")
+
+    monkeypatch.setattr(fluidsynth.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="song.v2: unknown format"):
+        fluidsynth.convert_audio(tmp_path / "in.wav", tmp_path / "song.v2")
 
 
 def test_a_failed_conversion_leaves_the_folder_as_it_was(backend, tmp_path, monkeypatch):

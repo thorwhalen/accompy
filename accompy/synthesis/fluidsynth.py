@@ -20,7 +20,7 @@ class FluidSynthBackend(SynthesizerBackend):
     FluidSynth-based synthesis.
 
     Uses SoundFont files (.sf2) to render MIDI with realistic instrument sounds.
-    Supports both Python wrapper (midi2audio) and command-line FluidSynth.
+    Runs the FluidSynth command, and converts its WAV when another format is asked for.
 
     Example:
         >>> backend = FluidSynthBackend()  # doctest: +SKIP
@@ -55,13 +55,14 @@ class FluidSynthBackend(SynthesizerBackend):
         Args:
             midi_path: Input MIDI file
             output_path: Output audio file (.wav, .mp3, .flac), the only file written:
-                anything but a WAV is converted from a temporary one
+                it is a WAV when it has no suffix, and any other format is converted
+                from a temporary WAV
             sample_rate: Sample rate in Hz
 
         Returns:
             Path to created audio file
         """
-        if output_path.suffix.lower() == ".wav":
+        if output_path.suffix.lower() in ("", ".wav"):
             self._render_wav(midi_path, output_path, sample_rate=sample_rate)
         else:
             with tempfile.TemporaryDirectory(prefix="accompy-") as tmp:
@@ -144,7 +145,7 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
         output_path: Output audio file
 
     Raises:
-        RuntimeError: If neither ffmpeg nor pydub is available
+        RuntimeError: If the conversion fails, or neither ffmpeg nor pydub is available
     """
     try:
         subprocess.run(
@@ -152,6 +153,11 @@ def convert_audio(input_path: Path, output_path: Path) -> None:
             check=True,
             capture_output=True,
         )
+    except subprocess.CalledProcessError as e:
+        raise RuntimeError(
+            f"ffmpeg could not write {output_path.name}: "
+            f"{(e.stderr or b'').decode(errors='replace').strip()[-500:]}"
+        ) from e
     except FileNotFoundError:
         try:
             from pydub import AudioSegment
