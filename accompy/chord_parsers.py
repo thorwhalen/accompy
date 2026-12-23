@@ -339,8 +339,9 @@ def parse_chordpro(
 # ---------------------------------------------------------------------------
 
 
-#: A comma that is not inside the parentheses of a symbol, as in ``Dm7(9,11)``.
-_COMMA_BETWEEN_CHORDS = re.compile(r",(?![^()A-G]*\))")
+#: What stands between two commas, those inside the parentheses of a symbol
+#: (``Dm7(9,11)``) left out of account.
+_BETWEEN_COMMAS = re.compile(r"(?:^|,)((?:\([^()A-G]*\)|[^,])*)")
 
 
 def parse_musicgen_chord_format(
@@ -383,7 +384,7 @@ def parse_musicgen_chord_format(
     chords: list[tuple[str, float]] = []
 
     for bar in bars:
-        sub_chords = _COMMA_BETWEEN_CHORDS.split(bar)
+        sub_chords = _BETWEEN_COMMAS.findall(bar)
         beats_each = beats_per_bar / len(sub_chords)
         for sc in sub_chords:
             chords.append((sc.strip(), float(beats_each)))

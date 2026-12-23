@@ -66,11 +66,16 @@ export function normalizeChordSymbol(symbol: string): string {
   return s.split("/").map(rewriteSuffix).join("/");
 }
 
+/** A part of a group that names a chord by its degree: `(IV`, `bVII)`. */
+const ROMAN_NUMERAL = /^\(?[b#]*[iIvV]/;
+
 /** `(b9, #5)` or `(b9 #5)` as `(b9,#5)`, and `(add 9)` as `(add9)`. */
 function withoutSpaces(alterations: string): string {
+  const parts = pySplit(alterations);
+  if (parts.some((part) => ROMAN_NUMERAL.test(part))) return alterations;
   let joined = "";
-  for (const part of pySplit(alterations)) {
-    const parted = /[0-9]$/.test(joined) && part[0] !== "," && part[0] !== ")";
+  for (const part of parts) {
+    const parted = /[0-9]/.test(joined.slice(-1)) && part[0] !== "," && part[0] !== ")";
     joined += (parted ? "," : "") + part;
   }
   return joined;

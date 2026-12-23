@@ -97,21 +97,31 @@ def split_symbols(text: str) -> list[str]:
     """The whitespace-separated symbols of ``text``.
 
     A space inside the parentheses of a symbol does not end it, and is left out (or is a
-    comma, when it parts two alterations).
+    comma, when it parts two alterations). A group of roman numerals is one of chords; a
+    group right after a Nashville number is read as its alterations.
 
     Example:
         >>> split_symbols("Dm7 G7(b9, #5) C7(9 13)")
         ['Dm7', 'G7(b9,#5)', 'C7(9,13)']
         >>> split_symbols("C (Am D)")  # a group of chords, not a part of C
         ['C', '(Am', 'D)']
+        >>> split_symbols("I(IV V)")
+        ['I(IV', 'V)']
     """
     return _SYMBOL_PARENTHESES.sub(lambda m: _without_spaces(m[0]), text).split()
 
 
+#: A part of a group that names a chord by its degree: ``(IV``, ``bVII)``.
+_ROMAN_NUMERAL = re.compile(r"\(?[b#]*[iIvV]")
+
+
 def _without_spaces(alterations: str) -> str:
     """``(b9, #5)`` or ``(b9 #5)`` as ``(b9,#5)``, and ``(add 9)`` as ``(add9)``."""
+    parts = alterations.split()
+    if any(map(_ROMAN_NUMERAL.match, parts)):
+        return alterations
     joined = ""
-    for part in alterations.split():
+    for part in parts:
         parted = joined[-1:] in {*"0123456789"} and part[0] not in ",)"
         joined += ("," if parted else "") + part
     return joined
