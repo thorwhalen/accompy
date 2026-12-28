@@ -3,6 +3,7 @@
 import pytest
 
 from accompy import AccompanimentConfig, Score, generate_accompaniment, main
+from accompy.data_access import packaged_resource_json
 from accompy.patterns import get_pattern_registry, register_style
 
 
@@ -328,21 +329,25 @@ def test_a_copy_of_the_first_groove_map_is_read_with_grooves_mma_has(monkeypatch
 
 
 @pytest.mark.skipif(not main._mma_available(), reason="MMA is not installed")
-@pytest.mark.parametrize("style", main._get_groove_map())
-def test_mma_plays_every_mapped_style(style):
+@pytest.mark.parametrize("style", packaged_resource_json("groove_map.json"))
+def test_mma_plays_every_mapped_style(monkeypatch, style):
+    """Each part alone is heard, so the groove has it and its switch reaches it."""
     import mido
 
-    meters = [(3, 4)] if style == "waltz" else [(4, 4), (3, 4)]
-    parts = {"drums": {9}, "bass": set(), "piano": set()}
-    for meter in meters:
+    grooves = packaged_resource_json("groove_map.json")
+    monkeypatch.setattr(main, "_get_groove_map", lambda: grooves)
+    parts = ("drums", "bass", "piano")
+    for meter in [(3, 4)] if style == "waltz" else [(4, 4), (3, 4)]:
         score = Score.from_string("| C | F G | A- | G7 |", time_signature=meter)
-        counts = {}
-        for off in (None, *parts):
-            config = AccompanimentConfig(
-                style=style, instruments={part: part != off for part in parts}
-            )
+
+        def notes(*playing):
+            on = {part: part in playing for part in parts}
+            config = AccompanimentConfig(style=style, instruments=on)
             path = main._generate_via_mma(score, config)
             midi = mido.MidiFile(str(path))
             path.unlink()
-            counts[off] = sum(m.type == "note_on" and m.velocity > 0 for m in midi)
-        assert all(0 < counts[part] < counts[None] for part in parts), counts
+            return sum(m.type == "note_on" and m.velocity > 0 for m in midi)
+
+        assert all(notes(part) for part in parts)
+        with pytest.raises(RuntimeError, match="No data created"):
+            notes()
