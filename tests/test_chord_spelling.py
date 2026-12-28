@@ -554,6 +554,32 @@ def test_a_suspended_seventh_on_a_flat_root_keeps_its_flat_ninth(library):
     assert {n % 12 for n in resolve_chord("Bb7b9sus4", library)} == {10, 3, 5, 8, 11}
 
 
+@pytest.mark.parametrize(
+    "symbol, bass",
+    [
+        ("D7b9/F", 5),
+        ("Db9/E", 4),
+        ("Db7b9sus4/F", 5),
+        ("C7b13sus4/Eb", 3),
+        ("Cm7b5/Bb", 10),
+        ("Eb11/A", 9),
+        ("C/E", 4),
+        ("Dm7/G", 7),
+    ],
+)
+def test_the_written_bass_is_the_lowest_note_with_music21(symbol, bass):
+    lowest, *others = resolve_chord(symbol, "music21")
+    assert lowest % 12 == bass and lowest < min(others)
+    assert lowest >= 28  # the low E of a bass guitar
+    chord = {n % 12 for n in resolve_chord(symbol.partition("/")[0], "music21")}
+    assert {n % 12 for n in others} | {bass} == chord | {bass}
+
+
+def test_a_chord_whose_bass_is_already_lowest_is_left_where_music21_puts_it():
+    assert resolve_chord("C/E", "music21") == [52, 55, 60]
+    assert resolve_chord("Cmaj7", "music21") == [48, 52, 55, 59]
+
+
 @pytest.mark.parametrize("meter", [(4, 4), (3, 4)])
 def test_an_empty_bar_of_a_score_is_a_no_chord_bar(meter):
     score = Score([["C"], [], ["F", "G"], []], time_signature=meter)
