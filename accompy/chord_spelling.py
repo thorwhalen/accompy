@@ -116,12 +116,15 @@ def _spelled_for(quality: _Quality, library: str | None) -> str:
     >>> _spelled_for(quality, "pychord"), _spelled_for(quality, None)
     ('7sus4b9', '7b9sus4')
     """
+    standard = str(quality)
+    own = _LIBRARY_QUALITIES.get(library, {})
+    if standard in own:
+        return own[standard]
     if library in _ALTERED_AFTER_SUS and quality.sus and quality.extension:
         altered = "".join(quality.altered)
         plain = replace(quality, altered=(), added=())
         return f"{plain}{altered}{''.join(quality.added)}"
-    standard = str(quality)
-    return _LIBRARY_QUALITIES.get(library, {}).get(standard, standard)
+    return standard
 
 
 def is_no_chord(symbol: str) -> bool:
