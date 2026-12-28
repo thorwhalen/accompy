@@ -1,32 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-28T06:57:18Z",
+  "built_at": "2026-12-28T07:02:43Z",
   "package": {
     "name": "accompy",
-    "version": "0.3.45",
+    "version": "0.3.47",
     "display_name": "accompy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "7db9aa3bc64be2440110c353b1523452b452e7a6",
-    "short_commit": "7db9aa3",
+    "commit": "790c2c6e7f626fa47acf1901e3ef8d22c851e9f5",
+    "short_commit": "790c2c6",
     "branch": "main",
-    "tags": [],
+    "tags": [
+      "0.3.47"
+    ],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/accompy",
-    "commit_url": "https://github.com/thorwhalen/accompy/commit/7db9aa3bc64be2440110c353b1523452b452e7a6",
+    "commit_url": "https://github.com/thorwhalen/accompy/commit/790c2c6e7f626fa47acf1901e3ef8d22c851e9f5",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/accompy",
-    "sha": "7db9aa3bc64be2440110c353b1523452b452e7a6",
+    "sha": "1d0839e8352915b072dd6dd191aaf5c0d6357a80",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "52243367368",
-    "run_url": "https://github.com/thorwhalen/accompy/actions/runs/52243367368",
+    "run_id": "52244110043",
+    "run_url": "https://github.com/thorwhalen/accompy/actions/runs/52244110043",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +62,14 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.3.46",
-    "relation": "behind",
+    "latest": "0.3.47",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/accompy && cd accompy\ngit checkout 7db9aa3bc64be2440110c353b1523452b452e7a6\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/accompy && cd accompy\ngit checkout 790c2c6e7f626fa47acf1901e3ef8d22c851e9f5\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.3.45) is behind the latest release on PyPI (0.3.46): `pip install accompy` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

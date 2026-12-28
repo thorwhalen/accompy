@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=ebfeafaf"></script>
+    <script src="../_static/documentation_options.js?v=787ea1dc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.45" />
+  <meta name="docsearch:version" content="0.3.47" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -586,10 +586,14 @@ symbol the library cannot read gives a simpler chord, or a triad on its root.</p
 <dt class="sig sig-object py" id="accompy.chord_resolvers.resolve_with_pychord">
 <span class="sig-prename descclassname"><span class="pre">accompy.chord_resolvers.</span></span><span class="sig-name descname"><span class="pre">resolve_with_pychord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">root_octave</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_resolvers.html#resolve_with_pychord"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_resolvers.resolve_with_pychord" title="Link to this definition">#</a></dt>
 <dd><p>Resolve a chord symbol to MIDI notes using pychord.</p>
+<p>A chart sounds the same with every version from 1.4. Before 1.6 pychord knew a table of chords
+only, and not the modifiers written after one of them (<code class="docutils literal notranslate"><span class="pre">C7(9,13)</span></code>, <code class="docutils literal notranslate"><span class="pre">Cm9b5</span></code>).</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_with_pychord</span><span class="p">(</span><span class="s2">"Cmaj7"</span><span class="p">)</span>
 <span class="go">[48, 52, 55, 59]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_with_pychord</span><span class="p">(</span><span class="s2">"Am"</span><span class="p">)</span>
 <span class="go">[57, 60, 64]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_with_pychord</span><span class="p">(</span><span class="s2">"Dbm9b5/G"</span><span class="p">)</span>
+<span class="go">[55, 61, 64, 71, 75]</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

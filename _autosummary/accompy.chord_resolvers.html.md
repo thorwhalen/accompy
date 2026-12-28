@@ -111,11 +111,16 @@ Handles the widest range of chord types including altered chords.
 
 Resolve a chord symbol to MIDI notes using pychord.
 
+A chart sounds the same with every version from 1.4. Before 1.6 pychord knew a table of chords
+only, and not the modifiers written after one of them (`C7(9,13)`, `Cm9b5`).
+
 ```pycon
 >>> resolve_with_pychord("Cmaj7")
 [48, 52, 55, 59]
 >>> resolve_with_pychord("Am")
 [57, 60, 64]
+>>> resolve_with_pychord("Dbm9b5/G")
+[55, 61, 64, 71, 75]
 ```
 
 * **Return type:**

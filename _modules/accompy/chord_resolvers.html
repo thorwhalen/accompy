@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=ebfeafaf"></script>
+    <script src="../../_static/documentation_options.js?v=787ea1dc"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.45" />
+  <meta name="docsearch:version" content="0.3.47" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -733,6 +733,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">._pychord_modifiers</span><span class="w"> </span><span class="kn">import</span> <span class="n">modified_chord</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_spelling</span><span class="w"> </span><span class="kn">import</span> <span class="n">chord_spellings</span><span class="p">,</span> <span class="n">is_no_chord</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">,</span> <span class="n">converter</span>
 
@@ -750,16 +751,26 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_with_pychord</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">root_octave</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Resolve a chord symbol to MIDI notes using pychord.</span>
 
+<span class="sd">    A chart sounds the same with every version from 1.4. Before 1.6 pychord knew a table of chords</span>
+<span class="sd">    only, and not the modifiers written after one of them (``C7(9,13)``, ``Cm9b5``).</span>
+
 <span class="sd">    &gt;&gt;&gt; resolve_with_pychord("Cmaj7")</span>
 <span class="sd">    [48, 52, 55, 59]</span>
 <span class="sd">    &gt;&gt;&gt; resolve_with_pychord("Am")</span>
 <span class="sd">    [57, 60, 64]</span>
+<span class="sd">    &gt;&gt;&gt; resolve_with_pychord("Dbm9b5/G")</span>
+<span class="sd">    [55, 61, 64, 71, 75]</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">pychord</span><span class="w"> </span><span class="kn">import</span> <span class="n">Chord</span>
 
-    <span class="n">c</span> <span class="o">=</span> <span class="n">Chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
-    <span class="n">note_names</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">components_with_pitch</span><span class="p">(</span><span class="n">root_pitch</span><span class="o">=</span><span class="n">root_octave</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">[</span><span class="n">_name_to_midi</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">note_names</span><span class="p">]</span></div>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">semitones</span> <span class="o">=</span> <span class="n">Chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span><span class="o">.</span><span class="n">components</span><span class="p">(</span><span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="n">semitones</span> <span class="o">=</span> <span class="n">modified_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
+    <span class="c1"># The octaves pychord writes in note names are not used: 1.4 and 1.5 have the Cb of</span>
+    <span class="c1"># Abm an octave too low.</span>
+    <span class="n">octave</span> <span class="o">=</span> <span class="n">root_octave</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">semitones</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># a bass below the root</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">semitone</span> <span class="o">+</span> <span class="mi">12</span> <span class="o">*</span> <span class="n">octave</span> <span class="k">for</span> <span class="n">semitone</span> <span class="ow">in</span> <span class="n">semitones</span><span class="p">]</span></div>
 
 
 
@@ -810,47 +821,6 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">return</span> <span class="n">tonal_resolver</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">transpose</span><span class="o">=</span><span class="n">transpose</span><span class="p">)</span></div>
 
-
-
-<span class="c1"># ---------------------------------------------------------------------------</span>
-<span class="c1"># Helper: note name -&gt; MIDI number</span>
-<span class="c1"># ---------------------------------------------------------------------------</span>
-
-<span class="n">_NOTE_MAP</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"C"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="s2">"D"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
-    <span class="s2">"E"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
-    <span class="s2">"F"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
-    <span class="s2">"G"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
-    <span class="s2">"A"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span>
-    <span class="s2">"B"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span>
-<span class="p">}</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_name_to_midi</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert a note name like 'C#3' or 'Eb4' to MIDI number.</span>
-
-<span class="sd">    &gt;&gt;&gt; _name_to_midi('C4')</span>
-<span class="sd">    60</span>
-<span class="sd">    &gt;&gt;&gt; _name_to_midi('A3')</span>
-<span class="sd">    57</span>
-<span class="sd">    &gt;&gt;&gt; _name_to_midi('Bb3')</span>
-<span class="sd">    58</span>
-<span class="sd">    """</span>
-    <span class="c1"># Parse: letter + optional accidental + octave</span>
-    <span class="n">letter</span> <span class="o">=</span> <span class="n">name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
-    <span class="n">rest</span> <span class="o">=</span> <span class="n">name</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-
-    <span class="n">accidental</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">while</span> <span class="n">rest</span> <span class="ow">and</span> <span class="n">rest</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"#"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">rest</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"#"</span><span class="p">:</span>
-            <span class="n">accidental</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">accidental</span> <span class="o">-=</span> <span class="mi">1</span>
-        <span class="n">rest</span> <span class="o">=</span> <span class="n">rest</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-
-    <span class="n">octave</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rest</span><span class="p">)</span> <span class="k">if</span> <span class="n">rest</span> <span class="k">else</span> <span class="mi">4</span>
-    <span class="k">return</span> <span class="n">_NOTE_MAP</span><span class="p">[</span><span class="n">letter</span><span class="p">]</span> <span class="o">+</span> <span class="n">accidental</span> <span class="o">+</span> <span class="p">(</span><span class="n">octave</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">12</span>
 
 
 <span class="c1"># ---------------------------------------------------------------------------</span>
