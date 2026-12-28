@@ -104,20 +104,16 @@ def music21_resolver(
         transpose: Semitone offset to apply (default: -12)
 
     Returns:
-        List of MIDI note numbers
+        List of MIDI note numbers, the bass first
 
     Note:
         Requires: pip install music21
         This is provided as an alternative for advanced use cases.
         Consider using tonal_resolver for standard accompaniment generation.
     """
-    from music21 import harmony
+    from .chord_resolvers import resolve_with_music21
 
-    ch = harmony.ChordSymbol(symbol)
-    notes = [p.midi for p in ch.pitches]
-    if transpose:
-        notes = [n + transpose for n in notes]
-    return notes
+    return [n + transpose for n in resolve_with_music21(symbol)]
 
 
 # Global default resolver (can be customized)

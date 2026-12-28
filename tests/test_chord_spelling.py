@@ -565,6 +565,8 @@ def test_a_suspended_seventh_on_a_flat_root_keeps_its_flat_ninth(library):
         ("Eb11/A", 9),
         ("C/E", 4),
         ("Dm7/G", 7),
+        ("C/B#", 0),  # music21 doubles these two at the same pitch
+        ("C5/G", 7),
     ],
 )
 def test_the_written_bass_is_the_lowest_note_with_music21(symbol, bass):
@@ -578,6 +580,20 @@ def test_the_written_bass_is_the_lowest_note_with_music21(symbol, bass):
 def test_a_chord_whose_bass_is_already_lowest_is_left_where_music21_puts_it():
     assert resolve_chord("C/E", "music21") == [52, 55, 60]
     assert resolve_chord("Cmaj7", "music21") == [48, 52, 55, 59]
+    assert resolve_chord("F#m7b5/E", "music21") == [28, 36, 42, 45]  # low, not too low
+    assert CHORD_RESOLVERS["music21"]("") == []
+
+
+@pytest.mark.parametrize("symbol, bass", [("F#m7b5/E", 4), ("Cm7b5/Bb", 10), ("C/E", 4)])
+def test_the_builtin_engine_plays_the_written_bass_with_music21(symbol, bass):
+    from accompy.chord_resolution import music21_resolver
+    from accompy.renderers.midi import chord_events
+
+    notes = music21_resolver(symbol)
+    assert notes[0] % 12 == bass and notes[0] == min(notes)
+    events = chord_events(notes, style="rock")
+    first = min((e for e in events if e.channel == 0), key=lambda e: e.time)
+    assert first.note % 12 == bass
 
 
 @pytest.mark.parametrize("meter", [(4, 4), (3, 4)])

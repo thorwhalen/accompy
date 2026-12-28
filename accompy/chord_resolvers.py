@@ -75,6 +75,8 @@ def resolve_with_music21(symbol: str, *, root_octave: int = 3) -> list[int]:
 
     cs = harmony.ChordSymbol(symbol)
     notes = [p.midi for p in cs.pitches]
+    if not notes:
+        return []
     bass = cs.bass().midi
     notes.remove(bass)
     while notes and bass >= min(notes):
