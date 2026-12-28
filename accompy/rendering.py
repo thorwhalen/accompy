@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import re
 import tempfile
 import warnings
 from collections.abc import MutableMapping
@@ -266,27 +267,28 @@ def _make_artifact_key(
     return "_".join(parts) + suffix
 
 
-#: Raised when :mod:`accompy.chord_spelling` changes what a respelled chord plays.
-_SPELLING_VERSION = 3
+#: The symbols that every version of every chord library has played alike. (On a sharp or
+#: flat root pychord 1.4 and 1.5 put some notes an octave lower than the others.)
+_SETTLED_SYMBOL = re.compile(r"[A-G](m|7|m7|maj7)?")
 
 
-def _spelling_version(cs, resolver: str | None) -> int | None:
-    """What a render's key says of chord spelling: ``None`` when it makes no difference.
+def _notes_played(cs, resolver: str | None) -> tuple | None:
+    """What a render's key says of the notes ``resolver`` plays for a chart.
 
-    A chart whose every symbol the resolver's library reads as written keeps the key it
-    always had; one with a respelled or silent symbol gets a key of its own, so that a
-    render made before the respelling is not reused.
+    How a chord symbol is read depends on accompy's spellings and on the version of the
+    chord library. With the notes in the key, a render of other notes is never reused.
+    A chart of settled symbols gives ``None``: it keeps the key it always had.
     """
-    from .chord_resolvers import CHORD_RESOLVERS, reads_as_written
+    from .chord_resolvers import CHORD_RESOLVERS
     from .converters import ChordSequence, NoteSequence, converter
 
     name = resolver or converter.default_name(ChordSequence, NoteSequence)
-    if name not in CHORD_RESOLVERS:  # a converter registered by the caller
+    if name in CHORD_RESOLVERS and all(
+        _SETTLED_SYMBOL.fullmatch(symbol) for symbol, _ in cs.chords
+    ):
         return None
-    symbols = dict.fromkeys(symbol for symbol, _ in cs.chords)
-    if all(reads_as_written(symbol, name) for symbol in symbols):
-        return None
-    return _SPELLING_VERSION
+    chords = converter.get(ChordSequence, NoteSequence, name)(cs).notes
+    return tuple(tuple(int(n) for n in notes) for notes, _ in chords)
 
 
 def _ensure_chord_sequence(
@@ -672,9 +674,9 @@ def render_chords(
         if sr == 44100
         else sr,  # 44100 is the default: its keys stay as they were
         chords_to_midi_audio=_callable_id(chords_to_midi_audio),
-        spelling=None
+        notes=None  # a custom step reads the symbols its own way
         if chords_to_midi_audio is not None
-        else _spelling_version(cs, resolver),
+        else _notes_played(cs, resolver),
     )
     midi_audio_key = _make_artifact_key(
         chords_repr,

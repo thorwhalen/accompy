@@ -60,9 +60,9 @@ _LETTER_ROOT = re.compile(r"([A-G][#b]?)(.*)", re.DOTALL)
 def _letter_root_notes(symbol: str):
     """``symbol``'s notes read with a letter-name root (``D`` + ``o7``), else None.
 
-    tonal tries its longest root name first, case-insensitively, so ``Do7`` (accompy's
-    spelling of D diminished 7) would read as solfege ``do`` (C) + ``7``, and ``Fadd9``
-    as ``fa`` + ``dd9``. A chart symbol starting with an upper-case letter name is read
+    tonal also knows solfege names, and ``Do7b9`` is C (``do``) with a flat ninth to it,
+    where accompy reads D diminished 7 (``o7``); before 0.0.29 it read ``Do7`` that way
+    too, and not ``Fadd9``. A chart symbol starting with an upper-case letter name is read
     with that letter as its root whenever the rest is a quality tonal knows.
 
     >>> _letter_root_notes("Do7"), _letter_root_notes("Fadd9"), _letter_root_notes("sol7")

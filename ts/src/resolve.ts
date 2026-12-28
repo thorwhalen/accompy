@@ -47,10 +47,10 @@ function simplifyQuality(qualityExtension: string): string {
 }
 
 /**
- * `symbol`'s notes read with a letter-name root (`D` + `o7`), or null. tonal tries its
- * longest root name first, case-insensitively, so `Do7` (D diminished 7 in accompy's
- * spelling) would read as solfege `do` (C) + `7`; a symbol starting with an upper-case
- * letter name is read with that root whenever the rest is a known quality.
+ * `symbol`'s notes read with a letter-name root (`D` + `o7`), or null. Without it, the
+ * longest root name would win, and `Do7` (D diminished 7 in accompy's spelling) would read
+ * as solfege `do` (C) + `7`; a symbol starting with an upper-case letter name is read with
+ * that root whenever the rest is a known quality.
  */
 function letterRootNotes(symbol: string): number[] | null {
   const match = /^([A-G][#b]?)([\s\S]*)$/.exec(pyStrip(symbol));

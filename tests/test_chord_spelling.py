@@ -1,11 +1,12 @@
 """Chord symbols reach each chord library in its own spelling; no-chords stay silent."""
 
+import sys
+
 import pytest
 
 from accompy.chord_resolvers import (
     CHORD_RESOLVERS,
     _try_resolver,
-    reads_as_written,
     resolve_chord,
 )
 from accompy.chord_spelling import chord_spellings, is_no_chord
@@ -173,37 +174,90 @@ def _render_key(monkeypatch, chords, **kwargs):
     return render_chords(chords, bpm=100, n_loops=1, midi_audio_store={}, **kwargs)
 
 
-def test_only_a_chart_that_plays_differently_gets_a_new_cache_key(monkeypatch):
+def _earlier_keys(symbol, **settings):
+    """The keys a one-bar chart of ``symbol`` had before its notes were part of them."""
     from accompy.rendering import _make_artifact_key
 
-    def old_key(chords_repr, **settings):
-        return _make_artifact_key(
-            chords_repr,
+    return {
+        _make_artifact_key(
+            symbol,
             bpm=100,
             transpose=0,
             skeleton="whole_note",
             n_loops=1,
-            settings=settings,
+            settings={**settings, "spelling": version},
         )
+        for version in (None, 1, 2, 3)
+    }
 
+
+def test_only_a_chart_that_every_version_plays_alike_keeps_its_cache_key(monkeypatch):
     def key(symbol, **kwargs):
-        return _render_key(
-            monkeypatch, [(symbol, 4.0)], rhythmic_skeleton="whole_note", **kwargs
-        )
+        return _render_key(monkeypatch, [(symbol, 4.0)], **kwargs)
 
-    assert key("C") == old_key("C")
-    assert key("Cmaj7") == old_key("Cmaj7")
-    assert key("?") == old_key("?")
-    assert key("C^7") != old_key("C^7")
-    assert key("N.C.") != old_key("N.C.")
-    # what a library reads as written is its own affair
-    assert key("C^7", resolver="tonal") == old_key("C^7", resolver="tonal")
-    assert not reads_as_written("Bb7", "music21") and reads_as_written("Bb7", "tonal")
-    # A chart that was respelled before too may play differently since.
-    now = key("C6/9#11", resolver="music21")
-    for earlier in (1, 2):
-        monkeypatch.setattr("accompy.rendering._SPELLING_VERSION", earlier)
-        assert key("C6/9#11", resolver="music21") != now
+    for symbol in ("C", "Cmaj7", "Am", "G7", "Dm7"):
+        assert key(symbol) in _earlier_keys(symbol)
+    for symbol in ("?", "C^7", "N.C.", "Bb7", "Abm", "Fdim", "C7(9,13)"):
+        assert key(symbol) not in _earlier_keys(symbol)
+    for library in LIBRARIES:
+        for symbol in ("C^7", "Bb7", "C6/9#11"):
+            assert key(symbol, resolver=library) not in _earlier_keys(
+                symbol, resolver=library
+            )
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+def test_a_settled_symbol_is_what_the_library_reads_and_no_more(library):
+    """It plays the plain chord with no respelling, so any earlier render of it is right."""
+    from accompy.rendering import _SETTLED_SYMBOL
+
+    qualities = {
+        "": (0, 4, 7),
+        "m": (0, 3, 7),
+        "7": (0, 4, 7, 10),
+        "m7": (0, 3, 7, 10),
+        "maj7": (0, 4, 7, 11),
+    }
+    roots = dict(zip("CDEFGAB", (0, 2, 4, 5, 7, 9, 11)))
+    for root, pitch in roots.items():
+        for quality, intervals in qualities.items():
+            symbol = root + quality
+            assert _SETTLED_SYMBOL.fullmatch(symbol)
+            notes = _try_resolver(CHORD_RESOLVERS[library], symbol)
+            assert notes == resolve_chord(symbol, library)
+            assert [(n - pitch) % 12 for n in notes] == list(intervals)
+    for symbol in ("Do", "Do7", "Bb7", "C#", "Cb5", "C6", "CM7", "Cmaj7/G", "", "c"):
+        assert not _SETTLED_SYMBOL.fullmatch(symbol)
+
+
+@pytest.mark.parametrize("symbol", ["Do7", "Do", "Faug", "Fadd9"])
+def test_a_key_does_not_depend_on_what_tonal_reads_by_itself(monkeypatch, symbol):
+    from accompy.chord_resolution import tonal_resolver
+
+    def key():
+        return _render_key(monkeypatch, [(symbol, 4.0)], resolver="tonal")
+
+    played = tonal_resolver(symbol, transpose=0)
+    keys = set()
+    for unaided in (played, [60, 64, 67, 70]):  # from tonal 0.0.29 on, and before
+        monkeypatch.setattr("tonal.chords.chord_to_notes", lambda symbol: unaided)
+        keys.add(key())
+    assert len(keys) == 1 and not keys & _earlier_keys(symbol, resolver="tonal")
+
+
+def test_a_chord_a_library_reads_otherwise_gets_another_key(monkeypatch):
+    def key():
+        return _render_key(monkeypatch, "| C | Csus4#5 |", resolver="pychord")
+
+    before = key()
+    monkeypatch.setitem(CHORD_RESOLVERS, "pychord", lambda symbol: [48, 53, 56])
+    assert key() != before
+
+
+def test_a_library_that_is_not_installed_is_an_error_not_a_triad(monkeypatch):
+    monkeypatch.setitem(sys.modules, "mingus.core", None)
+    with pytest.raises(ImportError):
+        resolve_chord("Cm7", "mingus")
 
 
 @pytest.mark.parametrize("library", LIBRARIES)
