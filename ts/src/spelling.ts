@@ -23,7 +23,7 @@ const OWN_ROOTS = new Map<string, string>(Object.entries(TONAL_ROOT_SPELLINGS));
 
 /** Python's `\s`, as the inside of a character class (JavaScript's differs). */
 const SPACE = PY_WHITESPACE.map((c) => `\\u{${c.toString(16)}}`).join("");
-const NO_CHORD = new RegExp(`^(?:n|n\\.?[${SPACE}]?c\\.?|no[${SPACE}]?chord)?$`, "iu");
+const NO_CHORD_TEXT = new RegExp(`^(?:n|n\\.?[${SPACE}]?c\\.?|no[${SPACE}]?chord)?$`, "iu");
 const CHORD = /^([A-G][#b]?)([\s\S]*?)(?:\/([A-G][#b]?))?$/;
 const LETTER_OF = new Map<string, string>(Object.entries(LETTER_OF_SOLFEGE));
 const SOLFEGE = new RegExp(`^(?:${SOLFEGE_ROOT})`);
@@ -48,9 +48,12 @@ const TOKEN = new RegExp(
 );
 const SIGNS: Record<string, string> = { "+": "#", "-": "b", dim: "b" };
 
+/** The symbol written where no chord sounds ({@link isNoChord} reads the others). */
+export const NO_CHORD = "N.C.";
+
 /** Whether a chart's symbol says that no chord sounds (`N.C.`, `NC`, `n`, `no chord`, nothing). */
 export function isNoChord(symbol: string): boolean {
-  return NO_CHORD.test(symbol.replace(/^[ ()]+/, "").replace(/[ ()]+$/, ""));
+  return NO_CHORD_TEXT.test(symbol.replace(/^[ ()]+/, "").replace(/[ ()]+$/, ""));
 }
 
 /** What a chord's quality says: its triad, and what is stacked on it or changed. */

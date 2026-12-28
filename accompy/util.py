@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 from typing import Iterable, Optional
 
+from .chord_spelling import is_no_chord
+
 
 #: The suffix rewrites :func:`normalize_chord_symbol` applies: each ``old`` becomes
 #: ``new`` at the end of the symbol or of a part before a slash (longest ``old`` wins).
@@ -261,6 +263,43 @@ def parse_ireal_html(html_path: str) -> "Score":
 _BAR_TOLERANCE = 0.02
 
 
+#: The shortest silence, in beats, that a bar of a Score can show: its chords share it by
+#: whole beats, so a shorter one would silence more than it lasts.
+_SHORTEST_SILENCE = 1
+
+
+def _with_whole_silences(chords: Iterable) -> list[tuple[str, float]]:
+    """``chords`` normalized, silences in a row joined, and those too short to show given
+    to the chord before (at the start, to the one after), so that every beat is kept.
+
+    >>> _with_whole_silences([("C", 3.5), ("N.C.", 0.5), ("F", 2), ("n", 0.5), ("NC", 1.5)])
+    [('C', 4.0), ('F', 2), ('n', 2.0)]
+    """
+    joined: list[tuple[str, float]] = []
+    for chord, beats in chords:
+        chord = normalize_chord_symbol(chord)
+        if beats <= 0:
+            continue
+        if joined and is_no_chord(chord) and is_no_chord(joined[-1][0]):
+            joined[-1] = (joined[-1][0], joined[-1][1] + beats)
+        else:
+            joined.append((chord, beats))
+    if len(joined) < 2:
+        return joined
+
+    kept: list[tuple[str, float]] = []
+    lead = 0
+    for chord, beats in joined:
+        if beats >= _SHORTEST_SILENCE or not is_no_chord(chord):
+            kept.append((chord, lead + beats))
+            lead = 0
+        elif kept:
+            kept[-1] = (kept[-1][0], kept[-1][1] + beats)
+        else:
+            lead = beats
+    return kept
+
+
 def score_from_chord_specs(
     chords: Iterable,  # ChordSpec
     *,
@@ -274,7 +313,7 @@ def score_from_chord_specs(
     A chord that is still sounding at the end of a bar goes on in the next one. A bar has
     no beats of its own, only chords in their order, so a bar of ``C`` for one beat and
     ``G`` for three reads as ``C G``. A no-chord symbol (``N.C.``) takes its beats like a
-    chord.
+    chord; a silence of less than a beat goes to the chord before it.
 
     Example:
         >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
@@ -290,11 +329,7 @@ def score_from_chord_specs(
     current_bar: list[str] = []
     current_beats: float = 0.0
 
-    for chord, beats in chords:
-        chord = normalize_chord_symbol(chord)
-        if beats <= 0:
-            continue
-
+    for chord, beats in _with_whole_silences(chords):
         left = float(beats)
         if current_bar:
             room = beats_per_bar - current_beats
