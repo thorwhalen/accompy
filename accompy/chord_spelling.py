@@ -72,11 +72,11 @@ _MISREAD_QUALITIES = {
 #: The roots tonal has no name for: it takes the ``b`` of ``Cb7`` for a part of the quality.
 _LIBRARY_ROOTS = {"tonal": {"Cb": "B", "B#": "C", "E#": "F", "Fb": "E"}}
 
-#: ``Fa7``, ``Dom7`` and ``Do9`` are solfege; ``Faug`` is a chord on F, and ``Do7`` one on
-#: D (``o7``).
+#: The solfege roots. ``Faug`` is a chord on F, though, and ``Do7`` one on D (``o7``), where
+#: ``Dom7`` and ``Do9`` are chords on C.
 _SOLFEGE_ROOT = re.compile(
-    r"DO|FA(?!UG|DD|LT)|Fa(?!ug|dd|lt)|Do(?!mit)"
-    r"(?=[A-Za-z\u00f8^+-]|#(?!9|11)|7M|7sus|7alt|(?:[569]|1[13])(?![0-9]))"
+    r"DO|FA(?!UG|DD|LT)|Fa(?!ug|dd|lt)|R[eE]|M[iI]|Sol|SOL|L[aA]|S[iI]|Do(?!mit)"
+    r"(?= ?[A-Za-z\u00f8^+-]|#(?!(?:9|11)(?!sus))|7M|7sus|7alt|(?:5|69?|9|1[13])(?![0-9]))"
 )
 _SOLFEGE = {
     "Do": "C",

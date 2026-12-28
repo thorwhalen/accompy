@@ -1220,6 +1220,20 @@
   {"fn": "tonal_resolver", "args": ["C/Mi"], "expected": [48, 52, 55]},
   {"fn": "tonal_resolver", "args": ["G7/SI"], "expected": [55, 59, 62, 65]},
   {"fn": "tonal_resolver", "args": ["Sol7/Si"], "expected": [55, 59, 62, 65]},
-  {"fn": "tonal_resolver", "args": ["Cm/maj7"], "expected": [48, 51, 55, 59]}
+  {"fn": "tonal_resolver", "args": ["Cm/maj7"], "expected": [48, 51, 55, 59]},
+  {"fn": "tonal_resolver", "args": ["Do#9sus4"], "expected": [49, 54, 56, 59, 63]},
+  {"fn": "tonal_resolver", "args": ["Do#9"], "expected": [50, 53, 56]},
+  {"fn": "tonal_resolver", "args": ["Do69"], "expected": [48, 52, 55, 57, 62]},
+  {"fn": "tonal_resolver", "args": ["Sol7(b9)"], "expected": [55, 59, 62, 65, 68]},
+  {"fn": "tonal_resolver", "args": ["SolM7"], "expected": [55, 59, 62, 66]},
+  {"fn": "tonal_resolver", "args": ["LaMI7"], "expected": [57, 60, 64, 67]},
+  {"fn": "tonal_resolver", "args": ["Rem7b5"], "expected": [50, 53, 56, 60]},
+  {"fn": "tonal_resolver", "args": ["Mib^7"], "expected": [51, 55, 58, 62]},
+  {"fn": "tonal_resolver", "args": ["Sib7"], "expected": [58, 62, 65, 68]},
+  {"fn": "tonal_resolver", "args": ["SI7"], "expected": [59, 63, 66, 69]},
+  {"fn": "tonal_resolver", "args": ["Reb"], "expected": [49, 53, 56]},
+  {"fn": "tonal_resolver", "args": ["LA-7"], "expected": [57, 60, 64, 67]},
+  {"fn": "tonal_resolver", "args": ["Do m7"], "expected": [48, 51, 55, 58]},
+  {"fn": "tonal_resolver", "args": ["Do maj7"], "expected": [48, 52, 55, 59]}
  ]
 }
