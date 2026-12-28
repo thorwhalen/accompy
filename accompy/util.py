@@ -273,11 +273,14 @@ def score_from_chord_specs(
 
     A chord that is still sounding at the end of a bar goes on in the next one. A bar has
     no beats of its own, only chords in their order, so a bar of ``C`` for one beat and
-    ``G`` for three reads as ``C G``.
+    ``G`` for three reads as ``C G``. A no-chord symbol (``N.C.``) takes its beats like a
+    chord.
 
     Example:
         >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
         [['C', 'G'], ['G', 'A-'], ['F'], ['F']]
+        >>> score_from_chord_specs([("C", 4), ("N.C.", 4), ("F", 4)]).measures
+        [['C'], ['N.C.'], ['F']]
     """
     from .base import Score
 
@@ -289,9 +292,6 @@ def score_from_chord_specs(
 
     for chord, beats in chords:
         chord = normalize_chord_symbol(chord)
-        if chord in ("", "n", "N.C.", "NC"):
-            continue
-
         if beats <= 0:
             continue
 

@@ -143,7 +143,7 @@ const BAR_TOLERANCE = 0.02;
 /**
  * A Score from `[chord, beats]` pairs. A chord that is still sounding at the end of a bar
  * goes on in the next one; a bar has no beats of its own, only chords in their order.
- * No-chord symbols and non-positive durations are dropped.
+ * No-chord symbols take their beats like chords; non-positive durations are dropped.
  */
 export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOptions = {}): Score {
   const beatsPerBar = (opts.timeSignature ?? [4, 4])[0];
@@ -152,7 +152,6 @@ export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOpti
   let barBeats = 0;
   for (const [raw, beats] of chords) {
     const chord = normalizeChordSymbol(raw);
-    if (chord === "" || chord === "n" || chord === "N.C." || chord === "NC") continue;
     if (beats <= 0) continue;
     let left = Number(beats);
     if (bar.length) {
@@ -178,13 +177,16 @@ export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOpti
   return makeScore(measures, opts);
 }
 
-/** The Score as `[chord, beats]` pairs, each chord taking its share of the bar. */
+/**
+ * The Score as `[chord, beats]` pairs, each chord taking its share of the bar; a bar
+ * without a chord is a no-chord (`N.C.`) bar.
+ */
 export function scoreToChordSequence(score: Score): ChordSpec[] {
   const beatsPerBar = score.timeSignature[0];
   const out: ChordSpec[] = [];
   for (const measure of score.measures) {
-    if (!measure.length) continue;
-    for (const symbol of measure) out.push([symbol, beatsPerBar / measure.length]);
+    const symbols = measure.length ? measure : ["N.C."];
+    for (const symbol of symbols) out.push([symbol, beatsPerBar / symbols.length]);
   }
   return out;
 }

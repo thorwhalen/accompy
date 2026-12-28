@@ -18,6 +18,7 @@ from typing import Any, Optional, Union, Literal
 from .base import Score, AccompanimentConfig, ensure_score, BackendType, StyleName
 from .patterns import get_pattern_registry
 from .chord_resolution import get_chord_resolver
+from .chord_spelling import is_no_chord
 from .renderers.midi import (
     bar_chord_spans,
     generate_builtin_midi,
@@ -552,7 +553,7 @@ def _mma_bars(
     beats_per_bar = min(beats, groove_bar or beats)
 
     def bar(measure) -> str:
-        chords = [_ireal_chord_to_mma(chord) or "z" for chord in measure]
+        chords = [_ireal_chord_to_mma(chord) for chord in measure]
         if len(chords) < 2:
             return "".join(chords) or "z"
         spans = bar_chord_spans(beats_per_bar, len(chords))
@@ -567,10 +568,10 @@ def _mma_bars(
 def _ireal_chord_to_mma(chord: str) -> str:
     """Convert iReal Pro chord notation to MMA chord notation.
 
-    Examples: A- -> Am, C^7 -> Cmaj7, Dh7 -> Dm7b5, Go -> Gdim
+    Examples: A- -> Am, C^7 -> Cmaj7, Dh7 -> Dm7b5, Go -> Gdim, N.C. -> z
     """
-    if not chord or chord == "z":
-        return chord
+    if is_no_chord(chord) or chord == "z":
+        return "z"
 
     # Extract root (letter + optional sharp/flat)
     i = 1
