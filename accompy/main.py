@@ -614,11 +614,16 @@ def _style_to_groove(style: StyleName) -> str:
     return _get_groove_map().get(_style_with_groove(style), "Swing")
 
 
+#: Names the packaged map had and MMA does not, still in the copies users have of it.
+_RENAMED_GROOVES = {"Rock": "8Beat", "Funk": "Funk1", "Latin": "Salsa"}
+
+
 def _get_groove_map() -> dict[str, str]:
     """Load the style-to-MMA-groove mapping from user resources."""
     from .data_access import load_resource_json
 
-    return load_resource_json("groove_map.json")
+    grooves = load_resource_json("groove_map.json")
+    return {style: _RENAMED_GROOVES.get(name, name) for style, name in grooves.items()}
 
 
 # =============================================================================

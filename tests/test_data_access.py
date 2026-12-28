@@ -215,7 +215,7 @@ class TestLoaders:
         with patch.dict(os.environ, _env(tmp_path)):
             data = load_resource_json("groove_map.json")
             assert isinstance(data, dict)
-            assert data["rock"] == "Rock"
+            assert data["rock"] == "8Beat"
 
 
 # =============================================================================

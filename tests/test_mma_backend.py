@@ -315,3 +315,34 @@ def test_mma_leaves_no_file_behind_but_its_midi(monkeypatch, tmp_path, fails):
     else:
         midi = main._generate_via_mma(score, config)
         assert list(tmp_path.iterdir()) == [midi]
+
+
+def test_a_copy_of_the_first_groove_map_is_read_with_grooves_mma_has(monkeypatch):
+    first = {"rock": "Rock", "funk": "Funk", "latin": "Latin", "mine": "Bebop"}
+    monkeypatch.setattr("accompy.data_access.load_resource_json", lambda name: first)
+    grooves = {"rock": "8Beat", "funk": "Funk1", "latin": "Salsa", "mine": "Bebop"}
+    assert main._get_groove_map() == grooves
+    # They are the packaged ones, so their bar is known: a chart in 3/4 cuts it.
+    lines = mma_lines(time_signature=(3, 4), style="rock", repeats=1)
+    assert "Groove 8Beat" in lines and "Truncate 3 Count=2" in lines
+
+
+@pytest.mark.skipif(not main._mma_available(), reason="MMA is not installed")
+@pytest.mark.parametrize("style", main._get_groove_map())
+def test_mma_plays_every_mapped_style(style):
+    import mido
+
+    meters = [(3, 4)] if style == "waltz" else [(4, 4), (3, 4)]
+    parts = {"drums": {9}, "bass": set(), "piano": set()}
+    for meter in meters:
+        score = Score.from_string("| C | F G | A- | G7 |", time_signature=meter)
+        counts = {}
+        for off in (None, *parts):
+            config = AccompanimentConfig(
+                style=style, instruments={part: part != off for part in parts}
+            )
+            path = main._generate_via_mma(score, config)
+            midi = mido.MidiFile(str(path))
+            path.unlink()
+            counts[off] = sum(m.type == "note_on" and m.velocity > 0 for m in midi)
+        assert all(0 < counts[part] < counts[None] for part in parts), counts
