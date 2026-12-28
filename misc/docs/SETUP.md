@@ -326,7 +326,7 @@ If you're still having issues after following this guide:
 
 2. **Check the troubleshooting section** in README.md
 
-3. **Search existing issues:** https://github.com/yourname/accompy/issues
+3. **Search existing issues:** https://github.com/thorwhalen/accompy/issues
 
 4. **Create a new issue** with:
    - Your diagnostic report
