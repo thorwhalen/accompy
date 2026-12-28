@@ -146,6 +146,8 @@ def _try_resolver(resolver: ChordResolver, symbol: str) -> list[int]:
     """The notes ``resolver`` reads in ``symbol``; ``[]`` when it cannot read it."""
     try:
         return list(resolver(symbol))
+    except ImportError:  # a library that is not installed is no unknown chord
+        raise
     except Exception:  # each library has its own errors for an unknown chord
         return []
 
@@ -173,24 +175,6 @@ def resolve_chord(symbol: str, name: str = DFLT_RESOLVER) -> list[int]:
         if notes := _try_resolver(resolver, spelling):
             return notes
     return _fallback_notes(symbol)
-
-
-def _tonal_unaided(symbol: str) -> list[int]:
-    """What tonal reads by itself: ``Do7`` as solfege do (C) + 7, not as D diminished."""
-    from tonal.chords import chord_to_notes
-
-    return [n - 12 for n in chord_to_notes(symbol)]
-
-
-def reads_as_written(symbol: str, name: str = DFLT_RESOLVER) -> bool:
-    """Whether the library plays ``symbol`` the same with no respelling.
-
-    >>> reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")
-    (True, False, False)
-    """
-    reader = _tonal_unaided if name == "tonal" else CHORD_RESOLVERS[name]
-    as_written = _try_resolver(reader, symbol)
-    return (as_written or _fallback_notes(symbol)) == resolve_chord(symbol, name)
 
 
 def _make_sequence_converter(name: str) -> Callable[[ChordSequence], NoteSequence]:

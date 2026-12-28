@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import re
 import tempfile
 import warnings
 from collections.abc import MutableMapping
@@ -266,27 +267,32 @@ def _make_artifact_key(
     return "_".join(parts) + suffix
 
 
-#: Raised when :mod:`accompy.chord_spelling` changes what a respelled chord plays.
-_SPELLING_VERSION = 3
+#: The symbols that every version of pychord, the default resolver, has played alike. (On
+#: a sharp or flat root 1.4 and 1.5 put some notes an octave lower than the others.)
+_SETTLED_SYMBOL = re.compile(r"[A-G](m|7|m7|maj7)?")
 
 
-def _spelling_version(cs, resolver: str | None) -> int | None:
-    """What a render's key says of chord spelling: ``None`` when it makes no difference.
+def _notes_played(cs, resolver: str | None) -> str | None:
+    """What a render's key says of the notes and beats ``resolver`` gives for a chart.
 
-    A chart whose every symbol the resolver's library reads as written keeps the key it
-    always had; one with a respelled or silent symbol gets a key of its own, so that a
-    render made before the respelling is not reused.
+    How a chord symbol is read depends on accompy's spellings and on the version of the
+    chord library. With the notes in the key, a render of other notes is not reused.
+    A chart of settled symbols that the default resolver reads gives ``None``: it keeps
+    the key it always had. A resolver of the caller's is asked about one pass of the
+    chart, so what it changes in later loops only is not seen.
     """
-    from .chord_resolvers import CHORD_RESOLVERS, reads_as_written
+    from .chord_resolvers import chordseq_to_noteseq_pychord
     from .converters import ChordSequence, NoteSequence, converter
 
-    name = resolver or converter.default_name(ChordSequence, NoteSequence)
-    if name not in CHORD_RESOLVERS:  # a converter registered by the caller
+    to_notes = converter.get(ChordSequence, NoteSequence, resolver)
+    if (
+        resolver is None
+        and to_notes is chordseq_to_noteseq_pychord
+        and all(_SETTLED_SYMBOL.fullmatch(symbol) for symbol, _ in cs.chords)
+    ):
         return None
-    symbols = dict.fromkeys(symbol for symbol, _ in cs.chords)
-    if all(reads_as_written(symbol, name) for symbol in symbols):
-        return None
-    return _SPELLING_VERSION
+    read = to_notes(cs)
+    return repr(getattr(read, "notes", read))
 
 
 def _ensure_chord_sequence(
@@ -672,9 +678,7 @@ def render_chords(
         if sr == 44100
         else sr,  # 44100 is the default: its keys stay as they were
         chords_to_midi_audio=_callable_id(chords_to_midi_audio),
-        spelling=None
-        if chords_to_midi_audio is not None
-        else _spelling_version(cs, resolver),
+        notes=_notes_played(cs, resolver),
     )
     midi_audio_key = _make_artifact_key(
         chords_repr,
