@@ -263,41 +263,17 @@ def parse_ireal_html(html_path: str) -> "Score":
 _BAR_TOLERANCE = 0.02
 
 
-#: The shortest silence, in beats, that a bar of a Score can show: its chords share it by
-#: whole beats, so a shorter one would silence more than it lasts.
-_SHORTEST_SILENCE = 1
+def _bar_symbols(bar: list[tuple[str, float]], beats_per_bar: int) -> list[str]:
+    """The symbols of a bar laid out as ``(symbol, beats)``, without the silences that are
+    shorter than the share they would get of it: a beat, or less in a crowded bar.
 
-
-def _with_whole_silences(chords: Iterable) -> list[tuple[str, float]]:
-    """``chords`` normalized, silences in a row joined, and those too short to show given
-    to the chord before (at the start, to the one after), so that every beat is kept.
-
-    >>> _with_whole_silences([("C", 3.5), ("N.C.", 0.5), ("F", 2), ("n", 0.5), ("NC", 1.5)])
-    [('C', 4.0), ('F', 2), ('n', 2.0)]
+    >>> _bar_symbols([("C", 3.5), ("N.C.", 0.5)], 4), _bar_symbols([("C", 3), ("n", 1)], 4)
+    (['C'], ['C', 'n'])
     """
-    joined: list[tuple[str, float]] = []
-    for chord, beats in chords:
-        chord = normalize_chord_symbol(chord)
-        if beats <= 0:
-            continue
-        if joined and is_no_chord(chord) and is_no_chord(joined[-1][0]):
-            joined[-1] = (joined[-1][0], joined[-1][1] + beats)
-        else:
-            joined.append((chord, beats))
-    if len(joined) < 2:
-        return joined
-
-    kept: list[tuple[str, float]] = []
-    lead = 0
-    for chord, beats in joined:
-        if beats >= _SHORTEST_SILENCE or not is_no_chord(chord):
-            kept.append((chord, lead + beats))
-            lead = 0
-        elif kept:
-            kept[-1] = (kept[-1][0], kept[-1][1] + beats)
-        else:
-            lead = beats
-    return kept
+    share = min(1, beats_per_bar / len(bar)) - _BAR_TOLERANCE
+    return [
+        symbol for symbol, beats in bar if beats >= share or not is_no_chord(symbol)
+    ]
 
 
 def score_from_chord_specs(
@@ -313,7 +289,7 @@ def score_from_chord_specs(
     A chord that is still sounding at the end of a bar goes on in the next one. A bar has
     no beats of its own, only chords in their order, so a bar of ``C`` for one beat and
     ``G`` for three reads as ``C G``. A no-chord symbol (``N.C.``) takes its beats like a
-    chord; a silence of less than a beat goes to the chord before it.
+    chord, but a silence too short for its share of the bar is left out.
 
     Example:
         >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
@@ -326,18 +302,27 @@ def score_from_chord_specs(
     beats_per_bar = time_signature[0]
 
     measures: list[list[str]] = []
-    current_bar: list[str] = []
+    current_bar: list[tuple[str, float]] = []
     current_beats: float = 0.0
 
-    for chord, beats in _with_whole_silences(chords):
+    for chord, beats in chords:
+        chord = normalize_chord_symbol(chord)
+        if beats <= 0:
+            continue
+
         left = float(beats)
         if current_bar:
             room = beats_per_bar - current_beats
-            current_bar.append(chord)
-            current_beats += min(left, room)
+            part = min(left, room)
+            before, before_beats = current_bar[-1]
+            if is_no_chord(chord) and is_no_chord(before):
+                current_bar[-1] = (before, before_beats + part)
+            else:
+                current_bar.append((chord, part))
+            current_beats += part
             left -= room
             if current_beats >= beats_per_bar - _BAR_TOLERANCE:
-                measures.append(current_bar)
+                measures.append(_bar_symbols(current_bar, beats_per_bar))
                 current_bar = []
             if left <= _BAR_TOLERANCE:
                 continue
@@ -346,11 +331,11 @@ def score_from_chord_specs(
         measures += [[chord] for _ in range(full_bars)]
         left -= full_bars * beats_per_bar
         if left > _BAR_TOLERANCE or not full_bars and left > 0:
-            current_bar = [chord]
+            current_bar = [(chord, left)]
             current_beats = left
 
-    if current_bar:
-        measures.append(current_bar)
+    if current_bar and (last := _bar_symbols(current_bar, beats_per_bar)):
+        measures.append(last)
 
     return Score(measures=measures, title=title, key=key, time_signature=time_signature)
 

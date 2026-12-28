@@ -142,57 +142,39 @@ export function parseTimeSig(ts: string | [number, number] | null | undefined): 
 const BAR_TOLERANCE = 0.02;
 
 /**
- * The shortest silence, in beats, that a bar of a Score can show: its chords share it by
- * whole beats, so a shorter one would silence more than it lasts.
+ * The symbols of a bar laid out as `[symbol, beats]`, without the silences that are shorter
+ * than the share they would get of it: a beat, or less in a crowded bar.
  */
-const SHORTEST_SILENCE = 1;
-
-/**
- * The chords normalized, silences in a row joined, and those too short to show given to the
- * chord before (at the start, to the one after), so that every beat is kept.
- */
-function withWholeSilences(chords: Iterable<ChordSpec>): ChordSpec[] {
-  const joined: ChordSpec[] = [];
-  for (const [raw, beats] of chords) {
-    const chord = normalizeChordSymbol(raw);
-    if (beats <= 0) continue;
-    const last = joined[joined.length - 1];
-    if (last && isNoChord(chord) && isNoChord(last[0])) last[1] += Number(beats);
-    else joined.push([chord, Number(beats)]);
-  }
-  if (joined.length < 2) return joined;
-  const kept: ChordSpec[] = [];
-  let lead = 0;
-  for (const [chord, beats] of joined) {
-    if (beats >= SHORTEST_SILENCE || !isNoChord(chord)) {
-      kept.push([chord, lead + beats]);
-      lead = 0;
-    } else if (kept.length) kept[kept.length - 1]![1] += beats;
-    else lead = beats;
-  }
-  return kept;
+function barSymbols(bar: ChordSpec[], beatsPerBar: number): string[] {
+  const share = Math.min(1, beatsPerBar / bar.length) - BAR_TOLERANCE;
+  return bar.filter(([symbol, beats]) => beats >= share || !isNoChord(symbol)).map(([symbol]) => symbol);
 }
 
 /**
  * A Score from `[chord, beats]` pairs. A chord that is still sounding at the end of a bar
  * goes on in the next one; a bar has no beats of its own, only chords in their order.
- * No-chord symbols take their beats like chords, a silence of less than a beat goes to
- * the chord before it; non-positive durations are dropped.
+ * No-chord symbols take their beats like chords, but a silence too short for its share of
+ * the bar is left out; non-positive durations are dropped.
  */
 export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOptions = {}): Score {
   const beatsPerBar = (opts.timeSignature ?? [4, 4])[0];
   const measures: string[][] = [];
-  let bar: string[] = [];
+  let bar: ChordSpec[] = [];
   let barBeats = 0;
-  for (const [chord, beats] of withWholeSilences(chords)) {
-    let left = beats;
+  for (const [raw, beats] of chords) {
+    const chord = normalizeChordSymbol(raw);
+    if (beats <= 0) continue;
+    let left = Number(beats);
     if (bar.length) {
       const room = beatsPerBar - barBeats;
-      bar.push(chord);
-      barBeats += Math.min(left, room);
+      const part = Math.min(left, room);
+      const before = bar[bar.length - 1]!;
+      if (isNoChord(chord) && isNoChord(before[0])) before[1] += part;
+      else bar.push([chord, part]);
+      barBeats += part;
       left -= room;
       if (barBeats >= beatsPerBar - BAR_TOLERANCE) {
-        measures.push(bar);
+        measures.push(barSymbols(bar, beatsPerBar));
         bar = [];
       }
       if (left <= BAR_TOLERANCE) continue;
@@ -201,11 +183,12 @@ export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOpti
     for (let i = 0; i < fullBars; i++) measures.push([chord]);
     left -= fullBars * beatsPerBar;
     if (left > BAR_TOLERANCE || (!fullBars && left > 0)) {
-      bar = [chord];
+      bar = [[chord, left]];
       barBeats = left;
     }
   }
-  if (bar.length) measures.push(bar);
+  const last = bar.length ? barSymbols(bar, beatsPerBar) : [];
+  if (last.length) measures.push(last);
   return makeScore(measures, opts);
 }
 

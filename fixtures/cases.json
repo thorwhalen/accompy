@@ -1238,7 +1238,7 @@
   {"fn": "tonal_resolver", "args": ["Do 7"], "expected": [48, 52, 55, 58]},
   {"fn": "tonal_resolver", "args": ["Do 9"], "expected": [48, 52, 55, 58, 62]},
   {"fn": "tonal_resolver", "args": ["Do 7sus4"], "expected": [48, 53, 55, 58]},
-  {"fn": "ensure_score", "args": [[["C", 2], ["n", 2], ["", 6], ["F", 2]]], "expected": {"measures": [["C", "n"], ["n"], ["n", "F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 2], ["n", 2], ["", 6], ["F", 2]]], "expected": {"measures": [["C", "n"], [""], ["", "F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
   {"fn": "ensure_score", "args": [[["N.C.", 4], ["C", 4]]], "expected": {"measures": [["N.C."], ["C"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
   {"fn": "score_to_chord_sequence", "args": [{"measures": [[], ["C"], []]}], "expected": [["N.C.", 4.0], ["C", 4.0], ["N.C.", 4.0]]},
   {"fn": "ensure_score", "args": [[["C", 3.75], ["N.C.", 0.25], ["F", 3.75], ["N.C.", 0.25], ["G", 4]]], "expected": {"measures": [["C"], ["F"], ["G"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
@@ -1246,7 +1246,14 @@
   {"fn": "ensure_score", "args": [[["C", 1.75], ["N.C.", 0.25], ["G", 2], ["F", 4]]], "expected": {"measures": [["C", "G"], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
   {"fn": "ensure_score", "args": [[["N.C.", 1], ["n", 1], ["C", 2]]], "expected": {"measures": [["N.C.", "C"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
   {"fn": "ensure_score", "args": [[["C", 3], ["NC", 0.5], ["N.C.", 0.5], ["F", 4]]], "expected": {"measures": [["C", "NC"], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
-  {"fn": "ensure_score", "args": [[["N.C.", 0.5]]], "expected": {"measures": [["N.C."]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
-  {"fn": "ensure_score", "args": [[["C", 3], ["N.C.", 1], ["F", 4]]], "expected": {"measures": [["C", "N.C."], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}}
+  {"fn": "ensure_score", "args": [[["N.C.", 0.5]]], "expected": {"measures": [], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 3], ["N.C.", 1], ["F", 4]]], "expected": {"measures": [["C", "N.C."], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 4], ["N.C.", 0.25], ["F", 3.75]]], "expected": {"measures": [["C"], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 4], ["N.C.", 0.5], ["F", 3.5], ["N.C.", 0.5], ["G", 3.5]]], "expected": {"measures": [["C"], ["F"], ["G"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 3.5], ["N.C.", 1], ["F", 3.5]]], "expected": {"measures": [["C"], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 4], ["N.C.", 4.25], ["F", 3.75]]], "expected": {"measures": [["C"], ["N.C."], ["F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 3], ["N.C.", 0.5], ["F", 2.5], ["N.C.", 1], ["G", 2]]], "expected": {"measures": [["C"], ["F"], ["N.C.", "G"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [3, 4]}, "kwargs": {"time_signature": [3, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 0.75], ["N.C.", 0.75], ["G", 0.75], ["F", 0.75]]], "expected": {"measures": [["C", "N.C.", "G", "F"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [3, 4]}, "kwargs": {"time_signature": [3, 4]}},
+  {"fn": "ensure_score", "args": [[["C", 4], ["N.C.", 0.5]]], "expected": {"measures": [["C"]], "title": "Untitled", "composer": "", "key": "C", "time_signature": [4, 4]}}
  ]
 }
