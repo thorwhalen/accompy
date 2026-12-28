@@ -147,13 +147,17 @@ Create a `Score` from `(chord, beats)` pairs.
 
 A chord that is still sounding at the end of a bar goes on in the next one. A bar has
 no beats of its own, only chords in their order, so a bar of `C` for one beat and
-`G` for three reads as `C G`.
+`G` for three reads as `C G`. A no-chord symbol (`N.C.`) takes its beats like a
+chord, but one shorter than a beat is not written. Its time still counts: a chart
+whose bars start after a short lead-in is to be passed without it.
 
 ### Example
 
 ```pycon
 >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
 [['C', 'G'], ['G', 'A-'], ['F'], ['F']]
+>>> score_from_chord_specs([("C", 4), ("N.C.", 4), ("F", 4)]).measures
+[['C'], ['N.C.'], ['F']]
 ```
 
 ### accompy.util.split_symbols(text)

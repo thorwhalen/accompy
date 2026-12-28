@@ -1,4 +1,4 @@
-> built 2026-12-28 07:02 UTC from 790c2c6 (main) · accompy 0.3.47. Details: build_info.json
+> built 2026-12-28 08:56 UTC from e37c761 (main) · accompy 0.3.47. Details: build_info.json
 
 # index.html.md
 
@@ -1642,7 +1642,8 @@ Supports formats:
 
 Convert Score to a ChordSequence (from the converter pipeline).
 
-Each chord gets a duration proportional to its share of the bar.
+Each chord gets a duration proportional to its share of the bar; a bar without a
+chord is a no-chord (`N.C.`) bar.
 
 ### Example
 
@@ -1651,6 +1652,8 @@ Each chord gets a duration proportional to its share of the bar.
 >>> cs = score.to_chord_sequence(tempo=160)
 >>> len(cs)
 3
+>>> Score([["C"], [], ["F"]]).to_chord_sequence().chords
+[('C', 4.0), ('N.C.', 4.0), ('F', 4.0)]
 ```
 
 ### *class* accompy.ScoreToWav(\*args, \*\*kwargs)
@@ -3333,7 +3336,8 @@ Supports formats:
 
 Convert Score to a ChordSequence (from the converter pipeline).
 
-Each chord gets a duration proportional to its share of the bar.
+Each chord gets a duration proportional to its share of the bar; a bar without a
+chord is a no-chord (`N.C.`) bar.
 
 ### Example
 
@@ -3342,6 +3346,8 @@ Each chord gets a duration proportional to its share of the bar.
 >>> cs = score.to_chord_sequence(tempo=160)
 >>> len(cs)
 3
+>>> Score([["C"], [], ["F"]]).to_chord_sequence().chords
+[('C', 4.0), ('N.C.', 4.0), ('F', 4.0)]
 ```
 
 ### accompy.base.ensure_score(chords, `*`, title='Untitled', key='C', time_signature=(4, 4))
@@ -3974,11 +3980,20 @@ known to misread it; in one standard spelling; then as simpler chords of the sam
 ['B-m7', 'B-m']
 ```
 
+### Module Attributes
+
+| [`NO_CHORD`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.NO_CHORD)   | The symbol accompy writes where no chord sounds ([`is_no_chord()`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.is_no_chord) reads the others).   |
+|-------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+
 ### Functions
 
 | [`chord_spellings`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.chord_spellings)(symbol, \*[, library])   | The spellings of `symbol` to try on `library`, the most faithful first.   |
 |-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 | [`is_no_chord`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.is_no_chord)(symbol)                      | Whether a chart's symbol says that no chord sounds.                       |
+
+### accompy.chord_spelling.NO_CHORD *= 'N.C.'*
+
+The symbol accompy writes where no chord sounds ([`is_no_chord()`](_autosummary/accompy.chord_spelling.html.md#accompy.chord_spelling.is_no_chord) reads the others).
 
 ### accompy.chord_spelling.chord_spellings(symbol, `*`, library=None)
 
@@ -7057,13 +7072,17 @@ Create a `Score` from `(chord, beats)` pairs.
 
 A chord that is still sounding at the end of a bar goes on in the next one. A bar has
 no beats of its own, only chords in their order, so a bar of `C` for one beat and
-`G` for three reads as `C G`.
+`G` for three reads as `C G`. A no-chord symbol (`N.C.`) takes its beats like a
+chord, but one shorter than a beat is not written. Its time still counts: a chart
+whose bars start after a short lead-in is to be passed without it.
 
 ### Example
 
 ```pycon
 >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
 [['C', 'G'], ['G', 'A-'], ['F'], ['F']]
+>>> score_from_chord_specs([("C", 4), ("N.C.", 4), ("F", 4)]).measures
+[['C'], ['N.C.'], ['F']]
 ```
 
 ### accompy.util.split_symbols(text)
@@ -7274,18 +7293,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 07:02 UTC** from commit 790c2c6 on branch main, for **accompy 0.3.47** (from pyproject.toml).
+This documentation was built on **2026-12-28 08:56 UTC** from commit e37c761 on branch main, for **accompy 0.3.47** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.3.47) is behind the latest release on PyPI (0.3.48): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 790c2c6e7f626fa47acf1901e3ef8d22c851e9f5 |
+| Commit              | e37c761c63dc094f274225b973ac47bd0c4ffc88 |
 | Branch              | main                                     |
-| Tags at this commit | 0.3.47                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/accompy    |
 
@@ -7294,9 +7315,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52244110043                                                                   |
+| Run          | 52260781000                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 1d0839e8352915b072dd6dd191aaf5c0d6357a80 (in the history of the built commit) |
+| Event commit | e37c761c63dc094f274225b973ac47bd0c4ffc88 (in the history of the built commit) |
 
 ## Tools
 
@@ -7321,13 +7342,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.3.47, the same as the documented version.
+Latest release: 0.3.48, newer than the documented version (0.3.47).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 790c2c6e7f626fa47acf1901e3ef8d22c851e9f5
+git checkout e37c761c63dc094f274225b973ac47bd0c4ffc88
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

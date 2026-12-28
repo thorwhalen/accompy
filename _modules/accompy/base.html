@@ -861,23 +861,26 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_chord_sequence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tempo</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">120</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Convert Score to a ChordSequence (from the converter pipeline).</span>
 
-<span class="sd">        Each chord gets a duration proportional to its share of the bar.</span>
+<span class="sd">        Each chord gets a duration proportional to its share of the bar; a bar without a</span>
+<span class="sd">        chord is a no-chord (``N.C.``) bar.</span>
 
 <span class="sd">        Example:</span>
 <span class="sd">            &gt;&gt;&gt; score = Score.from_string("| Dm7 | G7 | C^7 |")</span>
 <span class="sd">            &gt;&gt;&gt; cs = score.to_chord_sequence(tempo=160)</span>
 <span class="sd">            &gt;&gt;&gt; len(cs)</span>
 <span class="sd">            3</span>
+<span class="sd">            &gt;&gt;&gt; Score([["C"], [], ["F"]]).to_chord_sequence().chords</span>
+<span class="sd">            [('C', 4.0), ('N.C.', 4.0), ('F', 4.0)]</span>
 <span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_spelling</span><span class="w"> </span><span class="kn">import</span> <span class="n">NO_CHORD</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span>
 
         <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_signature</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">chords</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">measure</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">measures</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">measure</span><span class="p">:</span>
-                <span class="k">continue</span>
-            <span class="n">beats_each</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">measure</span><span class="p">:</span>
+            <span class="n">symbols</span> <span class="o">=</span> <span class="n">measure</span> <span class="ow">or</span> <span class="p">[</span><span class="n">NO_CHORD</span><span class="p">]</span>
+            <span class="n">beats_each</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">symbols</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">:</span>
                 <span class="n">chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sym</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats_each</span><span class="p">)))</span>
         <span class="k">return</span> <span class="n">ChordSequence</span><span class="p">(</span>
             <span class="n">chords</span><span class="o">=</span><span class="n">chords</span><span class="p">,</span>

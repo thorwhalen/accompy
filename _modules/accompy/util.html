@@ -725,6 +725,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.chord_spelling</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_no_chord</span>
+
 
 <span class="c1">#: The suffix rewrites :func:`normalize_chord_symbol` applies: each ``old`` becomes</span>
 <span class="c1">#: ``new`` at the end of the symbol or of a part before a slash (longest ``old`` wins).</span>
@@ -993,6 +995,19 @@ window.runMermaid = runMermaid;</script>
 <span class="n">_BAR_TOLERANCE</span> <span class="o">=</span> <span class="mf">0.02</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_bar_symbols</span><span class="p">(</span><span class="n">bar</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span> <span class="n">beats_per_bar</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The symbols of a bar laid out as ``(symbol, beats)``, without the silences that are</span>
+<span class="sd">    shorter than a beat (in a bar with more symbols than beats, than an even share of it).</span>
+
+<span class="sd">    &gt;&gt;&gt; _bar_symbols([("C", 3.5), ("N.C.", 0.5)], 4), _bar_symbols([("C", 3), ("n", 1)], 4)</span>
+<span class="sd">    (['C'], ['C', 'n'])</span>
+<span class="sd">    """</span>
+    <span class="n">share</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">beats_per_bar</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">bar</span><span class="p">))</span> <span class="o">-</span> <span class="n">_BAR_TOLERANCE</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">symbol</span> <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">bar</span> <span class="k">if</span> <span class="n">beats</span> <span class="o">&gt;=</span> <span class="n">share</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_no_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
+    <span class="p">]</span>
+
+
 <div class="viewcode-block" id="score_from_chord_specs">
 <a class="viewcode-back" href="../../_autosummary/accompy.util.html#accompy.score_from_chord_specs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">score_from_chord_specs</span><span class="p">(</span>
@@ -1007,36 +1022,42 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    A chord that is still sounding at the end of a bar goes on in the next one. A bar has</span>
 <span class="sd">    no beats of its own, only chords in their order, so a bar of ``C`` for one beat and</span>
-<span class="sd">    ``G`` for three reads as ``C G``.</span>
+<span class="sd">    ``G`` for three reads as ``C G``. A no-chord symbol (``N.C.``) takes its beats like a</span>
+<span class="sd">    chord, but one shorter than a beat is not written. Its time still counts: a chart</span>
+<span class="sd">    whose bars start after a short lead-in is to be passed without it.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures</span>
 <span class="sd">        [['C', 'G'], ['G', 'A-'], ['F'], ['F']]</span>
+<span class="sd">        &gt;&gt;&gt; score_from_chord_specs([("C", 4), ("N.C.", 4), ("F", 4)]).measures</span>
+<span class="sd">        [['C'], ['N.C.'], ['F']]</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Score</span>
 
     <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="n">time_signature</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
     <span class="n">measures</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">current_bar</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">current_bar</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">current_beats</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 
     <span class="k">for</span> <span class="n">chord</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">:</span>
         <span class="n">chord</span> <span class="o">=</span> <span class="n">normalize_chord_symbol</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">chord</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"N.C."</span><span class="p">,</span> <span class="s2">"NC"</span><span class="p">):</span>
-            <span class="k">continue</span>
-
         <span class="k">if</span> <span class="n">beats</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">continue</span>
 
         <span class="n">left</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">beats</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">current_bar</span><span class="p">:</span>
             <span class="n">room</span> <span class="o">=</span> <span class="n">beats_per_bar</span> <span class="o">-</span> <span class="n">current_beats</span>
-            <span class="n">current_bar</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span>
-            <span class="n">current_beats</span> <span class="o">+=</span> <span class="nb">min</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">room</span><span class="p">)</span>
+            <span class="n">part</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">room</span><span class="p">)</span>
+            <span class="n">before</span><span class="p">,</span> <span class="n">before_beats</span> <span class="o">=</span> <span class="n">current_bar</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">is_no_chord</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span> <span class="ow">and</span> <span class="n">is_no_chord</span><span class="p">(</span><span class="n">before</span><span class="p">):</span>
+                <span class="n">current_bar</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">before_beats</span> <span class="o">+</span> <span class="n">part</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">current_bar</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">chord</span><span class="p">,</span> <span class="n">part</span><span class="p">))</span>
+            <span class="n">current_beats</span> <span class="o">+=</span> <span class="n">part</span>
             <span class="n">left</span> <span class="o">-=</span> <span class="n">room</span>
             <span class="k">if</span> <span class="n">current_beats</span> <span class="o">&gt;=</span> <span class="n">beats_per_bar</span> <span class="o">-</span> <span class="n">_BAR_TOLERANCE</span><span class="p">:</span>
-                <span class="n">measures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_bar</span><span class="p">)</span>
+                <span class="n">measures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_bar_symbols</span><span class="p">(</span><span class="n">current_bar</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">))</span>
                 <span class="n">current_bar</span> <span class="o">=</span> <span class="p">[]</span>
             <span class="k">if</span> <span class="n">left</span> <span class="o">&lt;=</span> <span class="n">_BAR_TOLERANCE</span><span class="p">:</span>
                 <span class="k">continue</span>
@@ -1045,11 +1066,11 @@ window.runMermaid = runMermaid;</script>
         <span class="n">measures</span> <span class="o">+=</span> <span class="p">[[</span><span class="n">chord</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">full_bars</span><span class="p">)]</span>
         <span class="n">left</span> <span class="o">-=</span> <span class="n">full_bars</span> <span class="o">*</span> <span class="n">beats_per_bar</span>
         <span class="k">if</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="n">_BAR_TOLERANCE</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">full_bars</span> <span class="ow">and</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">current_bar</span> <span class="o">=</span> <span class="p">[</span><span class="n">chord</span><span class="p">]</span>
+            <span class="n">current_bar</span> <span class="o">=</span> <span class="p">[(</span><span class="n">chord</span><span class="p">,</span> <span class="n">left</span><span class="p">)]</span>
             <span class="n">current_beats</span> <span class="o">=</span> <span class="n">left</span>
 
-    <span class="k">if</span> <span class="n">current_bar</span><span class="p">:</span>
-        <span class="n">measures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_bar</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">current_bar</span> <span class="ow">and</span> <span class="p">(</span><span class="n">last</span> <span class="o">:=</span> <span class="n">_bar_symbols</span><span class="p">(</span><span class="n">current_bar</span><span class="p">,</span> <span class="n">beats_per_bar</span><span class="p">)):</span>
+        <span class="n">measures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">last</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">Score</span><span class="p">(</span><span class="n">measures</span><span class="o">=</span><span class="n">measures</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">time_signature</span><span class="p">)</span></div>
 

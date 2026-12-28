@@ -621,10 +621,14 @@ notation). Raises <code class="docutils literal notranslate"><span class="pre">V
 <dd><p>Create a <code class="code docutils literal notranslate"><span class="pre">Score</span></code> from <code class="code docutils literal notranslate"><span class="pre">(chord,</span> <span class="pre">beats)</span></code> pairs.</p>
 <p>A chord that is still sounding at the end of a bar goes on in the next one. A bar has
 no beats of its own, only chords in their order, so a bar of <code class="docutils literal notranslate"><span class="pre">C</span></code> for one beat and
-<code class="docutils literal notranslate"><span class="pre">G</span></code> for three reads as <code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">G</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">G</span></code> for three reads as <code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">G</span></code>. A no-chord symbol (<code class="docutils literal notranslate"><span class="pre">N.C.</span></code>) takes its beats like a
+chord, but one shorter than a beat is not written. Its time still counts: a chart
+whose bars start after a short lead-in is to be passed without it.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">score_from_chord_specs</span><span class="p">([(</span><span class="s2">"C"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"G"</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Am"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"F"</span><span class="p">,</span> <span class="mi">8</span><span class="p">)])</span><span class="o">.</span><span class="n">measures</span>
 <span class="go">[['C', 'G'], ['G', 'A-'], ['F'], ['F']]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">score_from_chord_specs</span><span class="p">([(</span><span class="s2">"C"</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s2">"N.C."</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s2">"F"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)])</span><span class="o">.</span><span class="n">measures</span>
+<span class="go">[['C'], ['N.C.'], ['F']]</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

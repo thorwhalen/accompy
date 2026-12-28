@@ -733,6 +733,9 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
 
+<span class="c1">#: The symbol accompy writes where no chord sounds (:func:`is_no_chord` reads the others).</span>
+<span class="n">NO_CHORD</span> <span class="o">=</span> <span class="s2">"N.C."</span>
+
 <span class="n">_NO_CHORD</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:n|n\.?\s?c\.?|no\s?chord)?"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
 <span class="n">_CHORD</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
     <span class="sa">r</span><span class="s2">"(?P&lt;root&gt;[A-G][#b]?)(?P&lt;quality&gt;.*?)(?:/(?P&lt;bass&gt;[A-G][#b]?))?"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span>

@@ -15,11 +15,20 @@ known to misread it; in one standard spelling; then as simpler chords of the sam
 ['B-m7', 'B-m']
 ```
 
+### Module Attributes
+
+| [`NO_CHORD`](#accompy.chord_spelling.NO_CHORD)   | The symbol accompy writes where no chord sounds ([`is_no_chord()`](#accompy.chord_spelling.is_no_chord) reads the others).   |
+|-------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+
 ### Functions
 
 | [`chord_spellings`](#accompy.chord_spelling.chord_spellings)(symbol, \*[, library])   | The spellings of `symbol` to try on `library`, the most faithful first.   |
 |-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 | [`is_no_chord`](#accompy.chord_spelling.is_no_chord)(symbol)                      | Whether a chart's symbol says that no chord sounds.                       |
+
+### accompy.chord_spelling.NO_CHORD *= 'N.C.'*
+
+The symbol accompy writes where no chord sounds ([`is_no_chord()`](#accompy.chord_spelling.is_no_chord) reads the others).
 
 ### accompy.chord_spelling.chord_spellings(symbol, `*`, library=None)
 

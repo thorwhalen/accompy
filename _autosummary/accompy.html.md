@@ -820,7 +820,8 @@ Supports formats:
 
 Convert Score to a ChordSequence (from the converter pipeline).
 
-Each chord gets a duration proportional to its share of the bar.
+Each chord gets a duration proportional to its share of the bar; a bar without a
+chord is a no-chord (`N.C.`) bar.
 
 ### Example
 
@@ -829,6 +830,8 @@ Each chord gets a duration proportional to its share of the bar.
 >>> cs = score.to_chord_sequence(tempo=160)
 >>> len(cs)
 3
+>>> Score([["C"], [], ["F"]]).to_chord_sequence().chords
+[('C', 4.0), ('N.C.', 4.0), ('F', 4.0)]
 ```
 
 ### *class* accompy.ScoreToWav(\*args, \*\*kwargs)

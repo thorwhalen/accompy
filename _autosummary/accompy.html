@@ -1588,12 +1588,15 @@ score = Score.from_ireal_url(url)</p>
 <dt class="sig sig-object py" id="accompy.Score.to_chord_sequence">
 <span class="sig-name descname"><span class="pre">to_chord_sequence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/base.html#Score.to_chord_sequence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.Score.to_chord_sequence" title="Link to this definition">#</a></dt>
 <dd><p>Convert Score to a ChordSequence (from the converter pipeline).</p>
-<p>Each chord gets a duration proportional to its share of the bar.</p>
+<p>Each chord gets a duration proportional to its share of the bar; a bar without a
+chord is a no-chord (<code class="docutils literal notranslate"><span class="pre">N.C.</span></code>) bar.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">score</span> <span class="o">=</span> <span class="n">Score</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="s2">"| Dm7 | G7 | C^7 |"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">(</span><span class="n">tempo</span><span class="o">=</span><span class="mi">160</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">cs</span><span class="p">)</span>
 <span class="go">3</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Score</span><span class="p">([[</span><span class="s2">"C"</span><span class="p">],</span> <span class="p">[],</span> <span class="p">[</span><span class="s2">"F"</span><span class="p">]])</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">()</span><span class="o">.</span><span class="n">chords</span>
+<span class="go">[('C', 4.0), ('N.C.', 4.0), ('F', 4.0)]</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

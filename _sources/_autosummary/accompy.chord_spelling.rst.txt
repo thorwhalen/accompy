@@ -4,6 +4,12 @@ accompy.chord\_spelling
 .. automodule:: accompy.chord_spelling
 
    
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      NO_CHORD
+   
    .. rubric:: Functions
 
    .. autosummary::

@@ -732,6 +732,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Score</span><span class="p">,</span> <span class="n">AccompanimentConfig</span><span class="p">,</span> <span class="n">ensure_score</span><span class="p">,</span> <span class="n">BackendType</span><span class="p">,</span> <span class="n">StyleName</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.patterns</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_pattern_registry</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_resolution</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_chord_resolver</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.chord_spelling</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_no_chord</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.renderers.midi</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">bar_chord_spans</span><span class="p">,</span>
     <span class="n">generate_builtin_midi</span><span class="p">,</span>
@@ -1278,7 +1279,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">beats_per_bar</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">beats</span><span class="p">,</span> <span class="n">groove_bar</span> <span class="ow">or</span> <span class="n">beats</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">bar</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="n">chords</span> <span class="o">=</span> <span class="p">[</span><span class="n">_ireal_chord_to_mma</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"z"</span> <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">measure</span><span class="p">]</span>
+        <span class="n">chords</span> <span class="o">=</span> <span class="p">[</span><span class="n">_ireal_chord_to_mma</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span> <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">measure</span><span class="p">]</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"z"</span>
         <span class="n">spans</span> <span class="o">=</span> <span class="n">bar_chord_spans</span><span class="p">(</span><span class="n">beats_per_bar</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chords</span><span class="p">))</span>
@@ -1293,10 +1294,10 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_ireal_chord_to_mma</span><span class="p">(</span><span class="n">chord</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Convert iReal Pro chord notation to MMA chord notation.</span>
 
-<span class="sd">    Examples: A- -&gt; Am, C^7 -&gt; Cmaj7, Dh7 -&gt; Dm7b5, Go -&gt; Gdim</span>
+<span class="sd">    Examples: A- -&gt; Am, C^7 -&gt; Cmaj7, Dh7 -&gt; Dm7b5, Go -&gt; Gdim, N.C. -&gt; z</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">chord</span> <span class="ow">or</span> <span class="n">chord</span> <span class="o">==</span> <span class="s2">"z"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">chord</span>
+    <span class="k">if</span> <span class="n">is_no_chord</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span> <span class="ow">or</span> <span class="n">chord</span> <span class="o">==</span> <span class="s2">"z"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"z"</span>
 
     <span class="c1"># Extract root (letter + optional sharp/flat)</span>
     <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span>
