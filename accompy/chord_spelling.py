@@ -76,7 +76,7 @@ _LIBRARY_ROOTS = {"tonal": {"Cb": "B", "B#": "C", "E#": "F", "Fb": "E"}}
 #: ``Dom7`` and ``Do9`` are chords on C.
 _SOLFEGE_ROOT = re.compile(
     r"DO|FA(?!UG|DD|LT)|Fa(?!ug|dd|lt)|R[eE]|M[iI]|Sol|SOL|L[aA]|S[iI]|Do(?!mit)"
-    r"(?= ?[A-Za-z\u00f8^+-]|#(?!(?:9|11)(?!sus))|7M|7sus|7alt|(?:5|69?|9|1[13])(?![0-9]))"
+    r"(?= [0-9]| ?[A-Za-z\u00f8^+-]|#(?!(?:9|11)(?!sus))|7M|7sus|7alt|(?:5|69?|9|1[13])(?![0-9]))"
 )
 _SOLFEGE = {
     "Do": "C",

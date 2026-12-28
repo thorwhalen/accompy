@@ -429,6 +429,7 @@ def test_a_wav_is_read_at_any_sample_width(tmp_path, width):
         ("Do#9sus4", "C#9sus4"),
         ("Do69", "C69"),
         ("Do m7", "Cm7"),
+        ("Do 7", "C7"),
         ("Rem7", "Dm7"),
         ("Sol7(b9)", "G7b9"),
         ("LaMI7", "Am7"),

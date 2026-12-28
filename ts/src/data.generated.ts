@@ -17,7 +17,7 @@ export const DEFAULT_INSTRUMENTS = {"drums": true, "bass": true, "piano": true, 
 export const DEFAULT_VOLUMES = {"drums": 0.8, "bass": 0.9, "piano": 0.7} as const;
 export const DEFAULT_TRANSPOSE = -12 as const;
 export const TONAL_ROOT_NOTES = [["C", 60], ["C#", 61], ["Db", 61], ["D", 62], ["D#", 63], ["Eb", 63], ["E", 64], ["F", 65], ["F#", 66], ["Gb", 66], ["G", 67], ["G#", 68], ["Ab", 68], ["A", 69], ["A#", 70], ["Bb", 70], ["B", 71], ["do", 60], ["do#", 61], ["reb", 61], ["re", 62], ["re#", 63], ["mib", 63], ["mi", 64], ["fa", 65], ["fa#", 66], ["solb", 66], ["sol", 67], ["sol#", 68], ["lab", 68], ["la", 69], ["la#", 70], ["sib", 70], ["si", 71]] as const;
-export const SOLFEGE_ROOT = "DO|FA(?!UG|DD|LT)|Fa(?!ug|dd|lt)|R[eE]|M[iI]|Sol|SOL|L[aA]|S[iI]|Do(?!mit)(?= ?[A-Za-z\\u00f8^+-]|#(?!(?:9|11)(?!sus))|7M|7sus|7alt|(?:5|69?|9|1[13])(?![0-9]))" as const;
+export const SOLFEGE_ROOT = "DO|FA(?!UG|DD|LT)|Fa(?!ug|dd|lt)|R[eE]|M[iI]|Sol|SOL|L[aA]|S[iI]|Do(?!mit)(?= [0-9]| ?[A-Za-z\\u00f8^+-]|#(?!(?:9|11)(?!sus))|7M|7sus|7alt|(?:5|69?|9|1[13])(?![0-9]))" as const;
 export const SOLFEGE_BASS = "/(Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI)(?=[#b]?$)" as const;
 export const LETTER_OF_SOLFEGE = {"Do": "C", "Re": "D", "Mi": "E", "Fa": "F", "Sol": "G", "La": "A", "Si": "B", "DO": "C", "RE": "D", "MI": "E", "FA": "F", "SOL": "G", "LA": "A", "SI": "B"} as const;
 export const TONAL_ROOT_SPELLINGS = {"Cb": "B", "B#": "C", "E#": "F", "Fb": "E"} as const;

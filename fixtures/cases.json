@@ -1234,6 +1234,9 @@
   {"fn": "tonal_resolver", "args": ["Reb"], "expected": [49, 53, 56]},
   {"fn": "tonal_resolver", "args": ["LA-7"], "expected": [57, 60, 64, 67]},
   {"fn": "tonal_resolver", "args": ["Do m7"], "expected": [48, 51, 55, 58]},
-  {"fn": "tonal_resolver", "args": ["Do maj7"], "expected": [48, 52, 55, 59]}
+  {"fn": "tonal_resolver", "args": ["Do maj7"], "expected": [48, 52, 55, 59]},
+  {"fn": "tonal_resolver", "args": ["Do 7"], "expected": [48, 52, 55, 58]},
+  {"fn": "tonal_resolver", "args": ["Do 9"], "expected": [48, 52, 55, 58, 62]},
+  {"fn": "tonal_resolver", "args": ["Do 7sus4"], "expected": [48, 53, 55, 58]}
  ]
 }
