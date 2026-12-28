@@ -72,10 +72,23 @@ _MISREAD_QUALITIES = {
 #: The roots tonal has no name for: it takes the ``b`` of ``Cb7`` for a part of the quality.
 _LIBRARY_ROOTS = {"tonal": {"Cb": "B", "B#": "C", "E#": "F", "Fb": "E"}}
 
-#: ``Fa7`` and ``Dom7`` are solfege, since no quality starts like ``a7`` or ``om7``; ``Faug``
-#: is a chord on F, and ``Do7`` one on D (``o7``).
-_SOLFEGE_ROOT = re.compile(r"Do(?=[A-Za-z^+-]|[#b](?!\d))|Fa(?!ug|dd|lt)")
-_LETTER_OF = {"Do": "C", "Fa": "F"}
+#: ``Fa7``, ``Dom7`` and ``Do9`` are solfege; ``Faug`` is a chord on F, and ``Do7`` one on
+#: D (``o7``).
+_SOLFEGE_ROOT = re.compile(
+    r"DO|FA(?!UG|DD|LT)|Fa(?!ug|dd|lt)|Do(?!mit)"
+    r"(?=[A-Za-z\u00f8^+-]|#(?!9|11)|7M|7sus|7alt|(?:[569]|1[13])(?![0-9]))"
+)
+_SOLFEGE = {
+    "Do": "C",
+    "Re": "D",
+    "Mi": "E",
+    "Fa": "F",
+    "Sol": "G",
+    "La": "A",
+    "Si": "B",
+}
+_LETTER_OF = {**_SOLFEGE, **{name.upper(): note for name, note in _SOLFEGE.items()}}
+_SOLFEGE_BASS = re.compile(rf"/({'|'.join(_LETTER_OF)})(?=[#b]?$)")
 
 
 def _is_misread(quality: str, library: str | None) -> bool:
@@ -265,12 +278,13 @@ def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
     (['C-11', 'Cm11', 'Cm9', 'Cm7', 'Cm'], ['?'])
     >>> chord_spellings("D6/9"), chord_spellings("D6/9/A", library="tonal")
     (['D6/9', 'D69', 'D6', 'D'], ['D6add9/A', 'D6/A', 'D/A'])
-    >>> chord_spellings("Cb7", library="tonal"), chord_spellings("Fa#m")
-    (['B7', 'B'], ['F#m'])
+    >>> chord_spellings("Cb7", library="tonal"), chord_spellings("Fa#m/Mi")
+    (['B7', 'B'], ['F#m/E'])
     """
     symbol = symbol.strip().replace("\u266f", "#").replace("\u266d", "b")
     if solfege := _SOLFEGE_ROOT.match(symbol):
         symbol = _LETTER_OF[solfege[0]] + symbol[solfege.end() :]
+    symbol = _SOLFEGE_BASS.sub(lambda bass: "/" + _LETTER_OF[bass[1]], symbol)
     match = _CHORD.fullmatch(symbol)
     if match is None:
         return [symbol]

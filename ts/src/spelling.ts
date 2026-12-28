@@ -6,7 +6,15 @@
  * the spellings to look up for a symbol, in order: as it is written, when the tables have
  * it; in one standard spelling; then as simpler chords of the same family.
  */
-import { PY_WHITESPACE, TONAL_CHORD_QUALITY, TONAL_QUALITY_SPELLINGS, TONAL_ROOT_SPELLINGS } from "./data.generated.js";
+import {
+  LETTER_OF_SOLFEGE,
+  PY_WHITESPACE,
+  SOLFEGE_BASS,
+  SOLFEGE_ROOT,
+  TONAL_CHORD_QUALITY,
+  TONAL_QUALITY_SPELLINGS,
+  TONAL_ROOT_SPELLINGS,
+} from "./data.generated.js";
 import { pyStrip } from "./py.js";
 
 const KNOWN = new Set<string>(TONAL_CHORD_QUALITY.map(([quality]) => quality));
@@ -17,7 +25,9 @@ const OWN_ROOTS = new Map<string, string>(Object.entries(TONAL_ROOT_SPELLINGS));
 const SPACE = PY_WHITESPACE.map((c) => `\\u{${c.toString(16)}}`).join("");
 const NO_CHORD = new RegExp(`^(?:n|n\\.?[${SPACE}]?c\\.?|no[${SPACE}]?chord)?$`, "iu");
 const CHORD = /^([A-G][#b]?)([\s\S]*?)(?:\/([A-G][#b]?))?$/;
-const SOLFEGE_ROOT = /Do(?=[A-Za-z^+-]|[#b](?!\p{Nd}))|Fa(?!ug|dd|lt)/u;
+const LETTER_OF = new Map<string, string>(Object.entries(LETTER_OF_SOLFEGE));
+const SOLFEGE = new RegExp(`^(?:${SOLFEGE_ROOT})`);
+const BASS = new RegExp(SOLFEGE_BASS);
 
 /** What a quality is made of, tried in this order at each point of it (Python's `_TOKEN`). */
 const TOKEN = new RegExp(
@@ -210,8 +220,9 @@ export function chordSpellings(symbol: string): string[] {
   const plain = pyStrip(symbol)
     .replace(/\u266f/g, "#")
     .replace(/\u266d/g, "b");
-  const solfege = SOLFEGE_ROOT.exec(plain);
-  const text = solfege?.index === 0 ? (solfege[0] === "Do" ? "C" : "F") + plain.slice(2) : plain;
+  const text = plain
+    .replace(SOLFEGE, (name) => LETTER_OF.get(name)!)
+    .replace(BASS, (_, name: string) => `/${LETTER_OF.get(name)!}`);
   const match = CHORD.exec(text);
   if (!match) return [text];
   const [, root, written, bass] = match as unknown as [string, string, string, string | undefined];

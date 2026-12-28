@@ -422,6 +422,15 @@ def test_a_wav_is_read_at_any_sample_width(tmp_path, width):
         ("Dom7", "Cm7"),
         ("Do#", "C#"),
         ("Do7", "Ddim7"),
+        ("Do7M", "Cmaj7"),
+        ("Do9", "C9"),
+        ("Do7sus4", "C7sus4"),
+        ("Do#7", "C#7"),
+        ("DO7", "C7"),
+        ("FAm7", "Fm7"),
+        ("Fa7/Mib", "F7/Eb"),
+        ("C/Mi", "C/E"),
+        ("G7/SI", "G7/B"),
     ],
 )
 def test_a_root_is_never_taken_for_another(library, written, as_):
