@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=840fbb7b"></script>
+    <script src="../../_static/documentation_options.js?v=4f862bb6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.43" />
+  <meta name="docsearch:version" content="0.3.44" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1340,11 +1340,16 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">_get_groove_map</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_style_with_groove</span><span class="p">(</span><span class="n">style</span><span class="p">),</span> <span class="s2">"Swing"</span><span class="p">)</span>
 
 
+<span class="c1">#: Names the packaged map had and MMA does not, still in the copies users have of it.</span>
+<span class="n">_RENAMED_GROOVES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Rock"</span><span class="p">:</span> <span class="s2">"8Beat"</span><span class="p">,</span> <span class="s2">"Funk"</span><span class="p">:</span> <span class="s2">"Funk1"</span><span class="p">,</span> <span class="s2">"Latin"</span><span class="p">:</span> <span class="s2">"Salsa"</span><span class="p">}</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_groove_map</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Load the style-to-MMA-groove mapping from user resources."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.data_access</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_resource_json</span>
 
-    <span class="k">return</span> <span class="n">load_resource_json</span><span class="p">(</span><span class="s2">"groove_map.json"</span><span class="p">)</span>
+    <span class="n">grooves</span> <span class="o">=</span> <span class="n">load_resource_json</span><span class="p">(</span><span class="s2">"groove_map.json"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">style</span><span class="p">:</span> <span class="n">_RENAMED_GROOVES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">style</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">grooves</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 
 
 <span class="c1"># =============================================================================</span>
