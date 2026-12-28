@@ -425,7 +425,7 @@ def test_a_suspended_chord_stays_one_without_its_altered_fifth(library):
     ],
 )
 def test_every_version_of_pychord_plays_the_same_notes(symbol, intervals):
-    """Before 1.6 it read no modifiers, and 1.4 and 1.5 have some notes an octave low."""
+    """Before 1.6 it read no modifiers, and 1.4 and 1.5 have some notes an octave off."""
     assert resolve_chord(symbol, "pychord") == [48 + i for i in intervals]
 
 

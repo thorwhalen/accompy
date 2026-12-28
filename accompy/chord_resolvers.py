@@ -35,7 +35,7 @@ ChordResolver = Callable[[str], list[int]]
 def resolve_with_pychord(symbol: str, *, root_octave: int = 3) -> list[int]:
     """Resolve a chord symbol to MIDI notes using pychord.
 
-    Every version from 1.4 gives the same notes. Before 1.6 pychord knew a table of chords
+    A chart sounds the same with every version from 1.4. Before 1.6 pychord knew a table of chords
     only, and not the modifiers written after one of them (``C7(9,13)``, ``Cm9b5``).
 
     >>> resolve_with_pychord("Cmaj7")
