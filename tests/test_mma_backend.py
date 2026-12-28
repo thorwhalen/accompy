@@ -373,15 +373,18 @@ def test_a_chart_that_ends_in_silence_has_its_end_marked():
     assert not ends_marked([["C"], [], ["F"]]) and not ends_marked([])
 
 
-def test_a_chart_of_silence_alone_needs_no_mma():
+def test_a_chart_of_silence_alone_needs_no_mma(monkeypatch):
     """MMA writes no file for one."""
-    import mido
+    import shutil
 
-    chart = Score([[], ["N.C."]], time_signature=(3, 4))
-    path = main._generate_via_mma(chart, AccompanimentConfig(tempo=90, repeats=2))
-    midi = mido.MidiFile(str(path))
-    path.unlink()
-    assert midi.length == pytest.approx(12 * 60 / 90, abs=0.01)
+    from accompy.midi_generators import chordseq_to_midi_mma
+
+    monkeypatch.setattr(shutil, "which", lambda name: name)
+    chart = Score([[], ["N.C."]], time_signature=(3, 4)).to_chord_sequence(tempo=90)
+    midi = chordseq_to_midi_mma(chart, repeats=2).to_pretty_midi()
+    assert midi.get_end_time() == pytest.approx(12 * 60 / 90, abs=0.01)
+    (signature,) = midi.time_signature_changes
+    assert (signature.numerator, signature.denominator) == (3, 4)
 
 
 def test_mmas_own_rest_is_passed_on_as_it_is():
