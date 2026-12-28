@@ -14,7 +14,7 @@ dependencies = [
     "midiutil",
     "tonal",
     "config2py",
-    "pychord",
+    "pychord>=1.4",
     "pretty_midi",
     "mingus",
     "mido",
