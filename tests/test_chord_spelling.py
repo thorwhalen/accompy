@@ -584,7 +584,7 @@ def test_a_chord_whose_bass_is_already_lowest_is_left_where_music21_puts_it():
     assert CHORD_RESOLVERS["music21"]("") == []
 
 
-@pytest.mark.parametrize("symbol, bass", [("F#m7b5/E", 4), ("Cm7b5/Bb", 10), ("C/E", 4)])
+@pytest.mark.parametrize("symbol, bass", [("F#m7b5/E", 4), ("Am7b5/G", 7), ("C/E", 4)])
 def test_the_builtin_engine_plays_the_written_bass_with_music21(symbol, bass):
     from accompy.chord_resolution import music21_resolver
     from accompy.renderers.midi import chord_events
