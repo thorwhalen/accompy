@@ -225,7 +225,7 @@ def test_a_settled_symbol_is_what_pychord_reads_and_no_more():
             notes = _try_resolver(CHORD_RESOLVERS["pychord"], symbol)
             assert notes == resolve_chord(symbol, "pychord")
             assert notes == [48 + pitch + interval for interval in intervals]
-    for symbol in ("Do", "Do7", "Bb7", "C#", "Cb5", "C6", "CM7", "Cmaj7/G", "", "c"):
+    for symbol in ("Do", "Do7", "Bb7", "C#", "Cb5", "C6", "Cm9", "CM7", "Cmaj7/G", "", "c"):
         assert not _SETTLED_SYMBOL.fullmatch(symbol)
 
 
