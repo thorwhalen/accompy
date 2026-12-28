@@ -1,4 +1,4 @@
-> built 2026-12-23 20:20 UTC from 084222f (main) · accompy 0.3.40. Details: build_info.json
+> built 2026-12-28 06:14 UTC from af93230 (main) · accompy 0.3.41. Details: build_info.json
 
 # index.html.md
 
@@ -28,7 +28,7 @@ print(f"Generated: {audio}")  # -> /tmp/xxx.wav
 
 ## In the browser (TypeScript twin)
 
-`ts/` holds `accompy` for JavaScript/TypeScript: the same chart parsing, chord resolution, styles and rhythmic skeletons, producing note events (no audio; the browser renders them). Both twins run the same golden cases. See [ts/README.md]().
+`ts/` holds `accompy` for JavaScript/TypeScript: the same chart parsing, chord resolution, styles and rhythmic skeletons, producing note events (no audio; the browser renders them). Both twins run the same golden cases. See [ts/README.md](ts/README.md).
 
 ```ts
 import { generateEvents } from "accompy";
@@ -603,7 +603,7 @@ curl -L -o ~/.fluidsynth/default_sound_font.sf2 \
   "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2"
 ```
 
-A proper SoundFont should be **30–200+ MB**. See the [SoundFont section]() above for more options, or browse [https://musical-artifacts.com/artifacts?formats=sf2](https://musical-artifacts.com/artifacts?formats=sf2).
+A proper SoundFont should be **30–200+ MB**. See the [SoundFont section](index.html.md#soundfont-important-for-sound-quality) above for more options, or browse [https://musical-artifacts.com/artifacts?formats=sf2](https://musical-artifacts.com/artifacts?formats=sf2).
 
 > **Tip:** If you’re using an AI coding agent (Claude Code, Cursor, etc.),
 > just tell it:  *“the accompy output sounds bad, find and install a good
@@ -7276,18 +7276,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 20:20 UTC** from commit 084222f on branch main, for **accompy 0.3.40** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:14 UTC** from commit af93230 on branch main, for **accompy 0.3.41** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.3.40) is behind the latest release on PyPI (0.3.41): `pip install accompy` gives newer code than these docs describe.
+- The documented version (0.3.41) is behind the latest release on PyPI (0.3.42): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 084222fd3e393c2aa3de5a83580c7c98b21a7702 |
+| Commit              | af93230c0ccef1b3380bb203ad84a6b64eb6548a |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7298,15 +7298,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 51428963192                                                                   |
+| Run          | 52237522010                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 084222fd3e393c2aa3de5a83580c7c98b21a7702 (in the history of the built commit) |
+| Event commit | af93230c0ccef1b3380bb203ad84a6b64eb6548a (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -7325,14 +7325,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.41, newer than the documented version (0.3.40).
+Latest release: 0.3.42, newer than the documented version (0.3.41).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 084222fd3e393c2aa3de5a83580c7c98b21a7702
-pip install "epythet==0.2.32"
+git checkout af93230c0ccef1b3380bb203ad84a6b64eb6548a
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
