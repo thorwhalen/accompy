@@ -3,6 +3,7 @@
 import pytest
 
 from accompy import AccompanimentConfig, Score, generate_accompaniment, main
+from accompy.data_access import packaged_resource_json
 from accompy.patterns import get_pattern_registry, register_style
 
 
@@ -315,3 +316,38 @@ def test_mma_leaves_no_file_behind_but_its_midi(monkeypatch, tmp_path, fails):
     else:
         midi = main._generate_via_mma(score, config)
         assert list(tmp_path.iterdir()) == [midi]
+
+
+def test_a_copy_of_the_first_groove_map_is_read_with_grooves_mma_has(monkeypatch):
+    first = {"rock": "Rock", "funk": "Funk", "latin": "Latin", "mine": "Bebop"}
+    monkeypatch.setattr("accompy.data_access.load_resource_json", lambda name: first)
+    grooves = {"rock": "8Beat", "funk": "Funk1", "latin": "Salsa", "mine": "Bebop"}
+    assert main._get_groove_map() == grooves
+    # They are the packaged ones, so their bar is known: a chart in 3/4 cuts it.
+    lines = mma_lines(time_signature=(3, 4), style="rock", repeats=1)
+    assert "Groove 8Beat" in lines and "Truncate 3 Count=2" in lines
+
+
+@pytest.mark.skipif(not main._mma_available(), reason="MMA is not installed")
+@pytest.mark.parametrize("style", packaged_resource_json("groove_map.json"))
+def test_mma_plays_every_mapped_style(monkeypatch, style):
+    """Each part alone is heard, so the groove has it and its switch reaches it."""
+    import mido
+
+    grooves = packaged_resource_json("groove_map.json")
+    monkeypatch.setattr(main, "_get_groove_map", lambda: grooves)
+    parts = ("drums", "bass", "piano")
+    for meter in [(3, 4)] if style == "waltz" else [(4, 4), (3, 4)]:
+        score = Score.from_string("| C | F G | A- | G7 |", time_signature=meter)
+
+        def notes(*playing):
+            on = {part: part in playing for part in parts}
+            config = AccompanimentConfig(style=style, instruments=on)
+            path = main._generate_via_mma(score, config)
+            midi = mido.MidiFile(str(path))
+            path.unlink()
+            return sum(m.type == "note_on" and m.velocity > 0 for m in midi)
+
+        assert all(notes(part) for part in parts)
+        with pytest.raises(RuntimeError, match="No data created"):
+            notes()
