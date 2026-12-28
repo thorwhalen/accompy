@@ -20,8 +20,11 @@ from .patterns import get_pattern_registry
 from .chord_resolution import get_chord_resolver
 from .chord_spelling import is_no_chord
 from .renderers.midi import (
+    END_MARK,
     bar_chord_spans,
+    events_to_midi_file,
     generate_builtin_midi,
+    silent_end,
     style_time_signature,
 )
 from .synthesis import get_default_backend
@@ -375,13 +378,19 @@ def _ensure_mma_grooves():
 
 def _generate_via_mma(score: Score, config: AccompanimentConfig) -> Path:
     """Generate MIDI using MMA (Musical MIDI Accompaniment)."""
+    mma_path = Path(tempfile.mktemp(suffix=".mma"))
+    midi_path = mma_path.with_suffix(".mid")
+
+    if score.measures and all(is_no_chord(c) for bar in score.measures for c in bar):
+        end = silent_end(score, repeats=max(1, config.repeats))
+        return events_to_midi_file(  # MMA writes no file when there is nothing to play
+            [], midi_path, config.tempo, score.time_signature, end_beat=end
+        )
+
     _ensure_mma_grooves()
 
     # Create MMA file content
     mma_content = _score_to_mma(score, config)
-
-    mma_path = Path(tempfile.mktemp(suffix=".mma"))
-    midi_path = mma_path.with_suffix(".mid")
 
     done = False
     try:
@@ -546,6 +555,9 @@ def _mma_bars(
     MMA's Repeat/RepeatEnd only doubles (no count argument), so all repetitions are
     written out.
 
+    Where no chord sounds, no instrument does (``z!``; MMA plays the drums on a ``z``),
+    as in the built-in engine. A silent end is marked, or MMA's file would stop before it.
+
     >>> _mma_bars(Score.from_string("| C A- | F | D-7 G7 C |"))
     ['1 C@1 Am@3', '2 F', '3 Dm7@1 G7@3 C@4']
     """
@@ -555,23 +567,24 @@ def _mma_bars(
     def bar(measure) -> str:
         chords = [_ireal_chord_to_mma(chord) for chord in measure]
         if len(chords) < 2:
-            return "".join(chords) or "z"
+            return "".join(chords) or "z!"
         spans = bar_chord_spans(beats_per_bar, len(chords))
         return " ".join(
             f"{chord}@{start + 1:g}" for chord, (start, _) in zip(chords, spans)
         )
 
     bars = [bar(measure) for measure in score.measures] * max(1, repeats)
-    return [f"{number} {chords}" for number, chords in enumerate(bars, 1)]
+    end = [] if silent_end(score) is None else [f"MidiText {END_MARK}"]
+    return [*(f"{number} {chords}" for number, chords in enumerate(bars, 1)), *end]
 
 
 def _ireal_chord_to_mma(chord: str) -> str:
     """Convert iReal Pro chord notation to MMA chord notation.
 
-    Examples: A- -> Am, C^7 -> Cmaj7, Dh7 -> Dm7b5, Go -> Gdim, N.C. -> z
+    Examples: A- -> Am, C^7 -> Cmaj7, Dh7 -> Dm7b5, Go -> Gdim, N.C. -> z!
     """
-    if is_no_chord(chord) or chord == "z":
-        return "z"
+    if is_no_chord(chord):
+        return "z!"
 
     # Extract root (letter + optional sharp/flat)
     i = 1

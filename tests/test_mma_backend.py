@@ -207,7 +207,7 @@ def test_the_chords_of_a_bar_change_on_the_beats_of_the_builtin_engine(
 def test_every_repeat_is_written_and_an_empty_bar_or_chord_is_silent():
     score = Score(measures=[["C", "A-"], [], ["", "C"]])
     lines = main._score_to_mma(score, AccompanimentConfig(repeats=2)).splitlines()
-    once = ["C@1 Am@3", "z", "z@1 C@3"]
+    once = ["C@1 Am@3", "z!", "z!@1 C@3"]
     assert list(bars(lines).values()) == once * 2 and list(bars(lines)) == [
         *range(1, 7)
     ]
@@ -358,4 +358,51 @@ def test_a_no_chord_symbol_is_a_rest_to_mma(symbol):
     """MMA has no ``N.C.``: it refuses the whole file for one."""
     score = Score(measures=[["C"], [symbol], [symbol, "F"]])
     lines = main._score_to_mma(score, AccompanimentConfig(repeats=1)).splitlines()
-    assert list(bars(lines).values()) == ["C", "z", "z@1 F@3"]
+    assert list(bars(lines).values()) == ["C", "z!", "z!@1 F@3"]
+
+
+def test_a_chart_that_ends_in_silence_has_its_end_marked():
+    """MMA's file otherwise ends with its last note, as the other engines' would."""
+
+    def ends_marked(measures, repeats=1):
+        score = Score(measures=measures)
+        lines = main._score_to_mma(score, AccompanimentConfig(repeats=repeats))
+        return lines.splitlines()[-1].startswith("MidiText ")
+
+    assert ends_marked([["C"], []]) and ends_marked([["C", "N.C."]], repeats=2)
+    assert not ends_marked([["C"], [], ["F"]]) and not ends_marked([])
+
+
+def test_a_chart_of_silence_alone_needs_no_mma(monkeypatch):
+    """MMA writes no file for one."""
+    import shutil
+
+    from accompy.midi_generators import chordseq_to_midi_mma
+
+    monkeypatch.setattr(shutil, "which", lambda name: name)
+    chart = Score([[], ["N.C."]], time_signature=(3, 4)).to_chord_sequence(tempo=90)
+    midi = chordseq_to_midi_mma(chart, repeats=2).to_pretty_midi()
+    assert midi.get_end_time() == pytest.approx(12 * 60 / 90, abs=0.01)
+    (signature,) = midi.time_signature_changes
+    assert (signature.numerator, signature.denominator) == (3, 4)
+
+
+def test_mmas_own_rest_is_passed_on_as_it_is():
+    assert list(bars(mma_lines("| C | z |", repeats=1)).values()) == ["C", "z"]
+
+
+@pytest.mark.skipif(not main._mma_available(), reason="MMA is not installed")
+def test_mma_plays_no_drums_in_a_silent_bar_and_keeps_its_beats():
+    import mido
+
+    score = Score([["C"], [], ["N.C.", "F"], [], []])
+    path = main._generate_via_mma(score, AccompanimentConfig(tempo=120, repeats=1))
+    midi = mido.MidiFile(str(path))
+    path.unlink()
+    now, played = 0.0, set()
+    for message in midi:
+        now += message.time
+        if message.type == "note_on" and message.velocity:
+            played.add(int((now + 0.1) // 1))  # half bars, one second each
+    assert played == {0, 1, 5}
+    assert midi.length == pytest.approx(10, abs=0.05)

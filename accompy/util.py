@@ -133,11 +133,16 @@ def parse_chord_string(chord_string: str) -> list[list[str]]:
     """
     Parse a chord string into measures, each containing chord symbols.
 
+    An empty bar (``| C | | F |``) is ignored, as it is in ``||`` and at a line break: write
+    ``N.C.`` for a silent bar and ``%`` to repeat the previous chord.
+
     Example:
         >>> parse_chord_string("| C | Am | F | G |")
         [['C'], ['A-'], ['F'], ['G']]
         >>> parse_chord_string("| C Am | F G |")
         [['C', 'A-'], ['F', 'G']]
+        >>> parse_chord_string("| C | N.C. | F || G | | A |")
+        [['C'], ['N.C.'], ['F'], ['G'], ['A']]
     """
     # Clean up
     chord_string = chord_string.strip()

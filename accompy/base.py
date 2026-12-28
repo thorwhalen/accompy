@@ -99,6 +99,7 @@ class Score:
         - Simple: "C Am F G" (space-separated, one chord per bar)
         - Bar lines: "| C | Am | F | G |"
         - Multi-chord bars: "| C Am | F G |" (chords split evenly)
+        - Silent bars: "| C | N.C. | F |" (an empty bar, "| C | | F |", is ignored)
         - iReal-style: "C-7 F7 | Bb^7 | Eh7 A7b9 |"
 
         Example:

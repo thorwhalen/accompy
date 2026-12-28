@@ -598,3 +598,62 @@ def test_mma_is_given_the_empty_bar_of_a_chart():
     config = AccompanimentConfig(repeats=1)
     by_way_of_a_sequence = score.to_chord_sequence().to_score()
     assert _score_to_mma(by_way_of_a_sequence, config) == _score_to_mma(score, config)
+
+
+@pytest.mark.parametrize(
+    "engine",
+    [
+        "pychord+pretty_midi",
+        "tonal+midiutil",
+        "music21+pretty_midi",
+        "builtin_accompaniment",
+    ],
+)
+@pytest.mark.parametrize(
+    "measures, meter, seconds",
+    [
+        ([["C"], ["F"], []], (4, 4), 6.0),
+        ([["C"], [], []], (3, 4), 4.5),
+        ([["C", "N.C."]], (4, 4), 2.0),
+        ([[], []], (3, 4), 3.0),
+    ],
+)
+def test_a_silent_end_keeps_its_length_in_each_engine(engine, measures, meter, seconds):
+    for tempo in (120, 60):
+        chart = Score(measures, time_signature=meter).to_chord_sequence(tempo=tempo)
+        midi = converter.get(ChordSequence, MidiData, engine)(chart)
+        midi = MidiData(bytes_=midi.to_bytes(), tempo=tempo).to_pretty_midi()
+        assert midi.get_end_time() == pytest.approx(seconds * 120 / tempo, abs=0.01)
+        if engine == "builtin_accompaniment":
+            (signature,) = midi.time_signature_changes
+            assert (signature.numerator, signature.denominator) == meter
+
+
+def test_the_builtin_engine_marks_only_a_silent_end_and_only_once():
+    from accompy.midi_generators import chordseq_to_midi_builtin_accompaniment
+
+    def played(measures):
+        chart = Score(measures).to_chord_sequence(tempo=120)
+        midi = chordseq_to_midi_builtin_accompaniment(chart, repeats=3)
+        return midi.to_pretty_midi()
+
+    midi = played([["C"], []])
+    assert midi.get_end_time() == pytest.approx(12.0, abs=0.01)
+    assert len(midi.text_events) == 1
+    assert not played([[], ["C"]]).text_events
+
+
+@pytest.mark.parametrize("chart", ["| C | | F |", "| C || F |", "| C |\n| F |"])
+def test_an_empty_bar_of_a_chart_string_is_ignored(chart):
+    from accompy.chord_parsers import (
+        parse_nashville,
+        parse_plain_text,
+        parse_roman_numeral,
+    )
+
+    assert Score.from_string(chart).measures == [["C"], ["F"]]
+    assert parse_plain_text(chart).symbols == ["C", "F"]
+    assert len(parse_roman_numeral(chart.replace("C", "I").replace("F", "IV"))) == 2
+    assert len(parse_nashville(chart.replace("C", "1").replace("F", "4"))) == 2
+    silent = chart.replace("| |", "| N.C. |")
+    assert len(Score.from_string(silent).measures) == (2 if silent == chart else 3)

@@ -19,11 +19,7 @@ import io
 from typing import Callable
 
 from .converters import ChordSequence, MidiData, NoteSequence, converter
-
-
-#: The text event that marks the end of a sequence whose last beats are silent, since a
-#: MIDI file otherwise ends with its last note.
-_END_MARK = "end"
+from .renderers.midi import END_MARK
 
 
 def _ends_silent(ns: NoteSequence) -> bool:
@@ -78,7 +74,7 @@ def noteseq_to_midi_pretty_midi(
         current_beat += duration_beats
 
     if _ends_silent(ns):
-        pm.text_events.append(pretty_midi.Text(_END_MARK, current_beat * beat_duration))
+        pm.text_events.append(pretty_midi.Text(END_MARK, current_beat * beat_duration))
     pm.instruments.append(inst)
     return MidiData(
         pretty_midi_obj=pm,
@@ -117,7 +113,7 @@ def noteseq_to_midi_midiutil(ns: NoteSequence) -> MidiData:
             midi.addNote(track, channel, pitch, current_beat, duration_beats, 90)
         current_beat += duration_beats
     if _ends_silent(ns):
-        midi.addText(track, current_beat, _END_MARK)
+        midi.addText(track, current_beat, END_MARK)
 
     buf = io.BytesIO()
     midi.writeFile(buf)
@@ -174,7 +170,7 @@ def noteseq_to_midi_mido(ns: NoteSequence) -> MidiData:
         prev_tick = tick
     if _ends_silent(ns):
         delta = int(beat_pos * ticks_per_beat) - prev_tick
-        track.append(mido.MetaMessage("text", text=_END_MARK, time=delta))
+        track.append(mido.MetaMessage("text", text=END_MARK, time=delta))
 
     buf = io.BytesIO()
     mid.save(file=buf)
@@ -320,9 +316,6 @@ def chordseq_to_midi_mma(
     >>> md = chordseq_to_midi_mma(cs, style="swing")  # doctest: +SKIP
     """
     import shutil
-    import subprocess
-    import tempfile
-    from pathlib import Path
 
     if not shutil.which("mma"):
         raise RuntimeError(
@@ -331,30 +324,17 @@ def chordseq_to_midi_mma(
         )
 
     from .base import AccompanimentConfig
-    from .main import _score_to_mma
+    from .main import _generate_via_mma
 
-    score = cs.to_score()
     config = AccompanimentConfig(style=style, tempo=cs.tempo, repeats=repeats)
-    mma_content = _score_to_mma(score, config)
-
-    mma_path = Path(tempfile.mktemp(suffix=".mma"))
-    midi_path = mma_path.with_suffix(".mid")
+    midi_path = _generate_via_mma(cs.to_score(), config)
     try:
-        mma_path.write_text(mma_content)
-        subprocess.run(
-            ["mma", str(mma_path), "-f", str(midi_path)],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        midi_bytes = midi_path.read_bytes()
         return MidiData(
-            bytes_=midi_bytes, tempo=cs.tempo, time_signature=cs.time_signature
+            bytes_=midi_path.read_bytes(),
+            tempo=cs.tempo,
+            time_signature=cs.time_signature,
         )
-    except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"MMA failed: {e.stderr}")
     finally:
-        mma_path.unlink(missing_ok=True)
         midi_path.unlink(missing_ok=True)
 
 
