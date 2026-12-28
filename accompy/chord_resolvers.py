@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from ._pychord_modifiers import modified_chord
 from .chord_spelling import chord_spellings, is_no_chord
 from .converters import ChordSequence, NoteSequence, converter
 
@@ -34,16 +35,26 @@ ChordResolver = Callable[[str], list[int]]
 def resolve_with_pychord(symbol: str, *, root_octave: int = 3) -> list[int]:
     """Resolve a chord symbol to MIDI notes using pychord.
 
+    A chart sounds the same with every version from 1.4. Before 1.6 pychord knew a table of chords
+    only, and not the modifiers written after one of them (``C7(9,13)``, ``Cm9b5``).
+
     >>> resolve_with_pychord("Cmaj7")
     [48, 52, 55, 59]
     >>> resolve_with_pychord("Am")
     [57, 60, 64]
+    >>> resolve_with_pychord("Dbm9b5/G")
+    [55, 61, 64, 71, 75]
     """
     from pychord import Chord
 
-    c = Chord(symbol)
-    note_names = c.components_with_pitch(root_pitch=root_octave)
-    return [_name_to_midi(n) for n in note_names]
+    try:
+        semitones = Chord(symbol).components(visible=False)
+    except ValueError:
+        semitones = modified_chord(symbol)
+    # The octaves pychord writes in note names are not used: 1.4 and 1.5 have the Cb of
+    # Abm an octave too low.
+    octave = root_octave + 1 + (semitones[0] < 0)  # a bass below the root
+    return [semitone + 12 * octave for semitone in semitones]
 
 
 def resolve_with_music21(symbol: str, *, root_octave: int = 3) -> list[int]:
@@ -84,47 +95,6 @@ def resolve_with_tonal(symbol: str, *, transpose: int = -12) -> list[int]:
     from .chord_resolution import tonal_resolver
 
     return tonal_resolver(symbol, transpose=transpose)
-
-
-# ---------------------------------------------------------------------------
-# Helper: note name -> MIDI number
-# ---------------------------------------------------------------------------
-
-_NOTE_MAP = {
-    "C": 0,
-    "D": 2,
-    "E": 4,
-    "F": 5,
-    "G": 7,
-    "A": 9,
-    "B": 11,
-}
-
-
-def _name_to_midi(name: str) -> int:
-    """Convert a note name like 'C#3' or 'Eb4' to MIDI number.
-
-    >>> _name_to_midi('C4')
-    60
-    >>> _name_to_midi('A3')
-    57
-    >>> _name_to_midi('Bb3')
-    58
-    """
-    # Parse: letter + optional accidental + octave
-    letter = name[0].upper()
-    rest = name[1:]
-
-    accidental = 0
-    while rest and rest[0] in ("#", "b"):
-        if rest[0] == "#":
-            accidental += 1
-        else:
-            accidental -= 1
-        rest = rest[1:]
-
-    octave = int(rest) if rest else 4
-    return _NOTE_MAP[letter] + accidental + (octave + 1) * 12
 
 
 # ---------------------------------------------------------------------------
