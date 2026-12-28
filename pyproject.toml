@@ -14,7 +14,7 @@ dependencies = [
     "midiutil",
     "tonal",
     "config2py",
-    "pychord",
+    "pychord<1.6",  # 1.6 reads "C7(9,13)", "C6(9,11)" and "Csus4#5" as other chords (#63)
     "pretty_midi",
     "mingus",
     "mido",
