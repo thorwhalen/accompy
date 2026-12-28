@@ -60,9 +60,7 @@ def test_a_flat_root_is_that_root(library):
 @pytest.mark.parametrize("library", LIBRARIES)
 def test_commas_part_alterations(library):
     symbols = ["C7(b9,#5)", "Bb13(b9,#11)", "C7(9,13)", "Dm7(9,11)/G"]
-    if (
-        library == "pychord"
-    ):  # it plays the degrees of a group, and no 11th under a 13th
+    if library == "pychord":  # it plays no 11th that is not written
         symbols.remove("C7(9,13)")
     for symbol in symbols:
         notes = resolve_chord(symbol, library)
@@ -230,19 +228,7 @@ def test_a_settled_symbol_is_what_pychord_reads_and_no_more():
             notes = _try_resolver(CHORD_RESOLVERS["pychord"], symbol)
             assert notes == resolve_chord(symbol, "pychord")
             assert notes == [48 + pitch + interval for interval in intervals]
-    for symbol in (
-        "Do",
-        "Do7",
-        "Bb7",
-        "C#",
-        "Cb5",
-        "C6",
-        "Cm9",
-        "CM7",
-        "Cmaj7/G",
-        "",
-        "c",
-    ):
+    for symbol in ("Do", "Do7", "Bb7", "C#", "Cb5", "C6", "Cm9", "CM7", "Cmaj7/G", "", "c"):
         assert not _SETTLED_SYMBOL.fullmatch(symbol)
 
 
@@ -423,6 +409,14 @@ def test_a_suspended_chord_stays_one_without_its_altered_fifth(library):
         ("C7no5", [0, 4, 10]),
         ("C(no3,9)", [0, 7, 14]),
         ("Cmaj7(#11)/G", [7, 12, 16, 23, 30]),
+        ("C7omit3", [0, 7, 10]),
+        ("C7no1", [0, 4, 7, 10]),
+        ("Cno3no5", [0, 4, 7]),
+        ("C9(9,13)", [0, 4, 7, 10, 14, 21]),
+        ("Cmaj7add2", [0, 2, 4, 7, 11]),
+        ("C7(#9,b13)", [0, 4, 7, 10, 15, 20]),
+        ("CM(no3)", [0, 7]),
+        ("C13b9#9", [0, 4, 7, 10, 13, 15, 17, 21]),
         ("Abm", [8, 11, 15]),
         ("Db7", [1, 5, 8, 11]),
         ("Fdim", [5, 8, 11]),

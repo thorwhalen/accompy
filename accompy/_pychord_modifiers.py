@@ -36,18 +36,19 @@ def modified_chord(symbol: str) -> list[int]:
         name: quality.intervals
         for name, quality in QualityManager().get_qualities().items()
     }
+    table.setdefault("M", table[""])  # a name of the table since 1.6 only
     if not (splits := _splits(match["quality"], table)):
         raise ValueError(f"Unknown quality: {match['quality']}")
+
     # A name that is itself a shorter one with modifiers (13b9) is read as that: the #9 of
     # 13b9#9 is added to its b9, and does not replace it.
-    name, modifiers = next(
-        (name, modifiers)
-        for name, modifiers in splits
-        if not any(
+    def is_modified(name: str) -> bool:
+        return any(
             set(_modified(table[shorter], own)) == set(table[name])
             for shorter, own in _splits(name, table)
         )
-    )
+
+    name, modifiers = next((s for s in splits if not is_modified(s[0])), splits[0])
     root = note_to_val(match["root"])
     intervals = _modified(table[name], modifiers)
     semitones = sorted(root + _interval_semitones(i) for i in intervals)

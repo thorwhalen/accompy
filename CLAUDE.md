@@ -40,7 +40,7 @@ chord input → Score → pattern application → MIDI events → audio synthesi
 | `renderers/midi.py` | Event-based MIDI generation from patterns + chords |
 | `synthesis/fluidsynth.py` | FluidSynth backend: MIDI → WAV/MP3/FLAC |
 | `protocols.py` | ChordResolver, PatternSource, AudioRenderer, SynthesizerBackend |
-| `chord_resolution.py` | Pluggable chord-to-notes (tonal, music21, mingus, pychord) |
+| `chord_resolution.py` | Pluggable chord-to-notes of the built-in engine (tonal by default, music21) |
 | `_pychord_modifiers.py` | Reads `C7(9,13)` and the like for pychord before 1.6 (goes with Python 3.10) |
 | `chord_spelling.py` | The spellings to try for a symbol, per chord library (its `tonal` part has a TS twin, `ts/src/spelling.ts`) |
 | `converters.py` | Pipeline types: ChordSequence, NoteSequence, MidiData, AudioData |
