@@ -527,6 +527,33 @@ def test_the_converter_engine_keeps_the_length_of_a_waltz(monkeypatch, tmp_path)
     assert rendered[0].time_signature == (3, 4)
 
 
+@pytest.mark.parametrize("library", ["pychord", "music21"])
+@pytest.mark.parametrize(
+    "symbols, altered",
+    [
+        (["C7sus4b9", "C7b9sus4", "C7b9sus", "C7sus(b9)"], {1, 7}),
+        (["C7sus4b13", "C7b13sus4", "C7b13sus", "C7sus(b13)"], {7, 8}),
+        (["C7sus4#9", "C7#9sus4", "C7sus(#9)"], {3, 7}),
+        (["C7sus4b9b13", "C7b9b13sus4", "C7sus(b9,b13)"], {1, 7, 8}),
+        (["C7sus4#5", "C7#5sus4", "C+7sus"], {8}),
+    ],
+)
+def test_a_suspended_seventh_keeps_what_is_altered(library, symbols, altered):
+    played = [sorted(resolve_chord(symbol, library)) for symbol in symbols]
+    assert {n % 12 for n in played[0]} == {0, 5, 10} | altered
+    assert played == [played[0]] * len(symbols)
+
+
+def test_a_suspended_ninth_keeps_its_ninth_beside_what_is_altered():
+    for symbol in ("C9sus4b13", "C9b13sus4", "C9sus(b13)"):
+        assert {n % 12 for n in resolve_chord(symbol, "pychord")} == {0, 2, 5, 7, 8, 10}
+
+
+@pytest.mark.parametrize("library", ["pychord", "music21"])
+def test_a_suspended_seventh_on_a_flat_root_keeps_its_flat_ninth(library):
+    assert {n % 12 for n in resolve_chord("Bb7b9sus4", library)} == {10, 3, 5, 8, 11}
+
+
 @pytest.mark.parametrize("meter", [(4, 4), (3, 4)])
 def test_an_empty_bar_of_a_score_is_a_no_chord_bar(meter):
     score = Score([["C"], [], ["F", "G"], []], time_signature=meter)
