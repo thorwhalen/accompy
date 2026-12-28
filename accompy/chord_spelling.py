@@ -46,7 +46,12 @@ _SIGNS = {"+": "#", "-": "b", "dim": "b"}
 
 #: A library's own spelling of a standard quality it does not read, or misreads.
 _LIBRARY_QUALITIES = {
-    "pychord": {"maj7#5": "maj7+5", "7alt": "7#9#5"},
+    "pychord": {
+        "maj7#5": "maj7+5",
+        "7alt": "7#9#5",
+        "7b9sus4": "7sus4b9",
+        "7b13sus4": "7sus4b13",
+    },
     "music21": {
         "maj9": "M9",
         "maj11": "M11",
@@ -56,6 +61,8 @@ _LIBRARY_QUALITIES = {
         "69": "6add9",
         "m69": "m6add9",
         "7alt": "7#9#5",
+        "7b9sus4": "7sus4b9",
+        "7b13sus4": "7sus4b13",
     },
     "mingus": {"mmaj7": "mM7", "maj7#5": "7+", "7sus4": "sus47"},
     "tonal": {"69": "6add9", "m69": "m6add9"},

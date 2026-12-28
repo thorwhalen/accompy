@@ -524,3 +524,17 @@ def test_the_converter_engine_keeps_the_length_of_a_waltz(monkeypatch, tmp_path)
     make_converter_engine()(score, tmp_path / "a.wav", repeats=2)
     assert rendered[0].chords == [("C", 3.0), ("F", 1.5), ("G", 1.5)] * 2
     assert rendered[0].time_signature == (3, 4)
+
+
+@pytest.mark.parametrize("library", ["pychord", "music21"])
+@pytest.mark.parametrize(
+    "symbols, altered",
+    [
+        (["C7sus4b9", "C7b9sus4", "C7b9sus", "C7sus(b9)"], 1),
+        (["C7sus4b13", "C7b13sus4", "C7b13sus", "C7sus(b13)"], 8),
+    ],
+)
+def test_a_suspended_seventh_keeps_its_altered_degree(library, symbols, altered):
+    played = [sorted(resolve_chord(symbol, library)) for symbol in symbols]
+    assert {n % 12 for n in played[0]} == {0, 5, 7, 10, altered}
+    assert played == [played[0]] * len(symbols)
