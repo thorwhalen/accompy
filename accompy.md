@@ -1,4 +1,4 @@
-> built 2026-12-28 13:10 UTC from 323a52a (main) · accompy 0.3.49. Details: build_info.json
+> built 2026-12-28 13:18 UTC from b232c95 (main) · accompy 0.3.50. Details: build_info.json
 
 # index.html.md
 
@@ -3785,10 +3785,10 @@ sophisticated chord parsing but has heavier dependencies.
 * **Parameters:**
   * **symbol** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Chord symbol
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitone offset to apply (default: -12)
+* **Returns:**
+  the built-in engine moves it to its own range)
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
-* **Returns:**
-  List of MIDI note numbers
 
 #### NOTE
 Requires: pip install music21
@@ -3955,11 +3955,14 @@ Resolve a chord symbol to MIDI notes using mingus.
 
 Resolve a chord symbol to MIDI notes using music21.
 
-Handles the widest range of chord types including altered chords.
+Handles the widest range of chord types including altered chords. The bass is the
+first note and the lowest: music21 can leave the one after a slash above the chord.
 
 ```pycon
 >>> resolve_with_music21("Cmaj7")
 [48, 52, 55, 59]
+>>> resolve_with_music21("D7b9/F")
+[41, 42, 45, 48, 50, 51]
 ```
 
 * **Return type:**
@@ -7361,7 +7364,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 13:10 UTC** from commit 323a52a on branch main, for **accompy 0.3.49** (from pyproject.toml).
+This documentation was built on **2026-12-28 13:18 UTC** from commit b232c95 on branch main, for **accompy 0.3.50** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7370,7 +7373,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 323a52a3506c6f65a21dbde2776c28437c9692ba |
+| Commit              | b232c95ae6bb345a02566fa87d4547a4b859babf |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7381,9 +7384,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52301524546                                                                   |
+| Run          | 52302840768                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 323a52a3506c6f65a21dbde2776c28437c9692ba (in the history of the built commit) |
+| Event commit | b232c95ae6bb345a02566fa87d4547a4b859babf (in the history of the built commit) |
 
 ## Tools
 
@@ -7408,13 +7411,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.3.49, the same as the documented version.
+Latest release: 0.3.50, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 323a52a3506c6f65a21dbde2776c28437c9692ba
+git checkout b232c95ae6bb345a02566fa87d4547a4b859babf
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

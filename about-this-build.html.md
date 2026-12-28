@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-28 13:10 UTC** from commit 323a52a on branch main, for **accompy 0.3.49** (from pyproject.toml).
+This documentation was built on **2026-12-28 13:18 UTC** from commit b232c95 on branch main, for **accompy 0.3.50** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 323a52a3506c6f65a21dbde2776c28437c9692ba |
+| Commit              | b232c95ae6bb345a02566fa87d4547a4b859babf |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52301524546                                                                   |
+| Run          | 52302840768                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 323a52a3506c6f65a21dbde2776c28437c9692ba (in the history of the built commit) |
+| Event commit | b232c95ae6bb345a02566fa87d4547a4b859babf (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.3.49, the same as the documented version.
+Latest release: 0.3.50, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 323a52a3506c6f65a21dbde2776c28437c9692ba
+git checkout b232c95ae6bb345a02566fa87d4547a4b859babf
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

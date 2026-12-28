@@ -63,10 +63,10 @@ sophisticated chord parsing but has heavier dependencies.
 * **Parameters:**
   * **symbol** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Chord symbol
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitone offset to apply (default: -12)
+* **Returns:**
+  the built-in engine moves it to its own range)
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
-* **Returns:**
-  List of MIDI note numbers
 
 #### NOTE
 Requires: pip install music21

@@ -97,11 +97,14 @@ Resolve a chord symbol to MIDI notes using mingus.
 
 Resolve a chord symbol to MIDI notes using music21.
 
-Handles the widest range of chord types including altered chords.
+Handles the widest range of chord types including altered chords. The bass is the
+first note and the lowest: music21 can leave the one after a slash above the chord.
 
 ```pycon
 >>> resolve_with_music21("Cmaj7")
 [48, 52, 55, 59]
+>>> resolve_with_music21("D7b9/F")
+[41, 42, 45, 48, 50, 51]
 ```
 
 * **Return type:**

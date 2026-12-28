@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=341c8607"></script>
+    <script src="../../_static/documentation_options.js?v=d738e155"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.49" />
+  <meta name="docsearch:version" content="0.3.50" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -740,6 +740,9 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># Type alias: a single-chord resolver</span>
 <span class="n">ChordResolver</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span>
 
+<span class="c1">#: The lowest note a bass is moved down to: the low E of a bass guitar.</span>
+<span class="n">_LOWEST_BASS</span> <span class="o">=</span> <span class="mi">28</span>
+
 
 <span class="c1"># ---------------------------------------------------------------------------</span>
 <span class="c1"># Individual chord resolvers (str -&gt; list[int])</span>
@@ -779,15 +782,28 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_with_music21</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">root_octave</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Resolve a chord symbol to MIDI notes using music21.</span>
 
-<span class="sd">    Handles the widest range of chord types including altered chords.</span>
+<span class="sd">    Handles the widest range of chord types including altered chords. The bass is the</span>
+<span class="sd">    first note and the lowest: music21 can leave the one after a slash above the chord.</span>
 
 <span class="sd">    &gt;&gt;&gt; resolve_with_music21("Cmaj7")</span>
 <span class="sd">    [48, 52, 55, 59]</span>
+<span class="sd">    &gt;&gt;&gt; resolve_with_music21("D7b9/F")</span>
+<span class="sd">    [41, 42, 45, 48, 50, 51]</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">music21</span><span class="w"> </span><span class="kn">import</span> <span class="n">harmony</span>
 
     <span class="n">cs</span> <span class="o">=</span> <span class="n">harmony</span><span class="o">.</span><span class="n">ChordSymbol</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">midi</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">pitches</span><span class="p">]</span></div>
+    <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">midi</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">pitches</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">notes</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">bass</span> <span class="o">=</span> <span class="n">cs</span><span class="o">.</span><span class="n">bass</span><span class="p">()</span><span class="o">.</span><span class="n">midi</span>
+    <span class="n">notes</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">bass</span><span class="p">)</span>
+    <span class="k">while</span> <span class="n">notes</span> <span class="ow">and</span> <span class="n">bass</span> <span class="o">&gt;=</span> <span class="nb">min</span><span class="p">(</span><span class="n">notes</span><span class="p">):</span>
+        <span class="n">bass</span> <span class="o">-=</span> <span class="mi">12</span>
+    <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">bass</span><span class="p">,</span> <span class="o">*</span><span class="n">notes</span><span class="p">]</span>
+    <span class="k">while</span> <span class="nb">min</span><span class="p">(</span><span class="n">notes</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">_LOWEST_BASS</span><span class="p">:</span>
+        <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">+</span> <span class="mi">12</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">notes</span></div>
 
 
 

@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-28 13:10 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/323a52a3506c6f65a21dbde2776c28437c9692ba"><code>323a52a</code></a> on branch <code>main</code>, for **accompy 0.3.49** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-28 13:18 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/b232c95ae6bb345a02566fa87d4547a4b859babf"><code>b232c95</code></a> on branch <code>main</code>, for **accompy 0.3.50** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/accompy/commit/323a52a3506c6f65a21dbde2776c28437c9692ba"><code>323a52a3506c6f65a21dbde2776c28437c9692ba</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/accompy/commit/b232c95ae6bb345a02566fa87d4547a4b859babf"><code>b232c95ae6bb345a02566fa87d4547a4b859babf</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/accompy</code> |
-| Run | <a href="https://github.com/thorwhalen/accompy/actions/runs/52301524546">52301524546</a> |
+| Run | <a href="https://github.com/thorwhalen/accompy/actions/runs/52302840768">52302840768</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>323a52a3506c6f65a21dbde2776c28437c9692ba</code> (in the history of the built commit) |
+| Event commit | <code>b232c95ae6bb345a02566fa87d4547a4b859babf</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.49/">0.3.49</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/accompy/0.3.50/">0.3.50</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 323a52a3506c6f65a21dbde2776c28437c9692ba
+git checkout b232c95ae6bb345a02566fa87d4547a4b859babf
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
