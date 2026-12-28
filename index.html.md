@@ -765,7 +765,7 @@ If you’re still having issues:
    ```bash
    python -c "from accompy import print_diagnostic_report; print_diagnostic_report()" > diagnostic.txt
    ```
-2. Check existing issues: [GitHub Issues](https://github.com/yourname/accompy/issues)
+2. Check existing issues: [GitHub Issues](https://github.com/thorwhalen/accompy/issues)
 3. Create a new issue with:
    - Your diagnostic report
    - What you tried

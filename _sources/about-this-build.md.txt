@@ -5,21 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-28 06:14 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/af93230c0ccef1b3380bb203ad84a6b64eb6548a"><code>af93230</code></a> on branch <code>main</code>, for **accompy 0.3.41** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-28 06:18 UTC** from commit <a href="https://github.com/thorwhalen/accompy/commit/472d99ad347be2bb3a9a098229f38c5d7ce32901"><code>472d99a</code></a> on branch <code>main</code>, for **accompy 0.3.43** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.3.41) is behind the latest release on PyPI (0.3.42): `pip install accompy` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/accompy/commit/af93230c0ccef1b3380bb203ad84a6b64eb6548a"><code>af93230c0ccef1b3380bb203ad84a6b64eb6548a</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/accompy/commit/472d99ad347be2bb3a9a098229f38c5d7ce32901"><code>472d99ad347be2bb3a9a098229f38c5d7ce32901</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.3.43</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/accompy</code> |
 
@@ -28,9 +26,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/accompy</code> |
-| Run | <a href="https://github.com/thorwhalen/accompy/actions/runs/52237522010">52237522010</a> |
+| Run | <a href="https://github.com/thorwhalen/accompy/actions/runs/52238025630">52238025630</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>af93230c0ccef1b3380bb203ad84a6b64eb6548a</code> (in the history of the built commit) |
+| Event commit | <code>f4c8ec85a646027fcb0efa04ff56568b735a7187</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +53,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/accompy/0.3.42/">0.3.42</a>, newer than the documented version (0.3.41).
+Latest release: <a href="https://pypi.org/project/accompy/0.3.43/">0.3.43</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout af93230c0ccef1b3380bb203ad84a6b64eb6548a
+git checkout 472d99ad347be2bb3a9a098229f38c5d7ce32901
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

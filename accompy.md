@@ -1,4 +1,4 @@
-> built 2026-12-28 06:14 UTC from af93230 (main) · accompy 0.3.41. Details: build_info.json
+> built 2026-12-28 06:18 UTC from 472d99a (main) · accompy 0.3.43. Details: build_info.json
 
 # index.html.md
 
@@ -769,7 +769,7 @@ If you’re still having issues:
    ```bash
    python -c "from accompy import print_diagnostic_report; print_diagnostic_report()" > diagnostic.txt
    ```
-2. Check existing issues: [GitHub Issues](https://github.com/yourname/accompy/issues)
+2. Check existing issues: [GitHub Issues](https://github.com/thorwhalen/accompy/issues)
 3. Create a new issue with:
    - Your diagnostic report
    - What you tried
@@ -7276,20 +7276,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 06:14 UTC** from commit af93230 on branch main, for **accompy 0.3.41** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:18 UTC** from commit 472d99a on branch main, for **accompy 0.3.43** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.3.41) is behind the latest release on PyPI (0.3.42): `pip install accompy` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | af93230c0ccef1b3380bb203ad84a6b64eb6548a |
+| Commit              | 472d99ad347be2bb3a9a098229f38c5d7ce32901 |
 | Branch              | main                                     |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.3.43                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/accompy    |
 
@@ -7298,9 +7296,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52237522010                                                                   |
+| Run          | 52238025630                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | af93230c0ccef1b3380bb203ad84a6b64eb6548a (in the history of the built commit) |
+| Event commit | f4c8ec85a646027fcb0efa04ff56568b735a7187 (in the history of the built commit) |
 
 ## Tools
 
@@ -7325,13 +7323,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.42, newer than the documented version (0.3.41).
+Latest release: 0.3.43, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout af93230c0ccef1b3380bb203ad84a6b64eb6548a
+git checkout 472d99ad347be2bb3a9a098229f38c5d7ce32901
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
