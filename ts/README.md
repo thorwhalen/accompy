@@ -48,7 +48,7 @@ generateEvents("irealb://...");                       // an iReal Pro URL (first
 generateEvents("| C | G |", { style: "waltz", timeSignature: [3, 4] });
 ```
 
-`%` and `x` repeat the previous chord; `N.C.` is silent. Symbols are rewritten to iReal spellings (`Cm7` becomes `C-7`, `Cmaj7` becomes `C^7`), and resolved to notes with the tables of the Python `tonal` package: each symbol is looked up as written, then in a standard spelling (`CMI7`, `C7(b9)` and `CΔ` are read), then as a simpler chord of the same family.
+`%` and `x` repeat the previous chord; `N.C.` is silent; an empty bar (`| C | | F |`) is ignored. Symbols are rewritten to iReal spellings (`Cm7` becomes `C-7`, `Cmaj7` becomes `C^7`), and resolved to notes with the tables of the Python `tonal` package: each symbol is looked up as written, then in a standard spelling (`CMI7`, `C7(b9)` and `CΔ` are read), then as a simpler chord of the same family.
 
 ## How long is a chart
 

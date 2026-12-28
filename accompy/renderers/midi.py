@@ -21,6 +21,10 @@ from ..base import Score, AccompanimentConfig, MidiEvent
 from ..chord_spelling import is_no_chord
 from ..patterns.dataclasses import DrumPattern, BassPattern, CompingPattern
 
+#: The text event that marks the end of a chart whose last beats are silent, since a MIDI
+#: file otherwise ends with its last note.
+END_MARK = "end"
+
 
 def generate_midi_events(
     score: Score,
@@ -91,6 +95,20 @@ def generate_midi_events(
                 )
 
             current_beat += beats_per_bar
+
+
+def ends_silent(score: Score) -> bool:
+    """Whether no chord sounds at the end of ``score``.
+
+    >>> ends_silent(Score([["C"], []])), ends_silent(Score([["C", "N.C."]]))
+    (True, True)
+    >>> ends_silent(Score([[], ["C"]])), ends_silent(Score([]))
+    (False, False)
+    """
+    if not score.measures:
+        return False
+    last = score.measures[-1]
+    return not last or is_no_chord(last[-1])
 
 
 def bar_chord_spans(beats_per_bar: int, n_chords: int) -> list[tuple[float, float]]:
@@ -452,6 +470,8 @@ def events_to_midi_file(
     path: Path,
     tempo: int,
     time_signature: tuple[int, int] = (4, 4),
+    *,
+    end_beat: Optional[float] = None,
 ) -> Path:
     """
     Write MIDI events to a MIDI file.
@@ -461,6 +481,8 @@ def events_to_midi_file(
         path: Output file path
         tempo: Tempo in BPM
         time_signature: Time signature (numerator, denominator)
+        end_beat: Where the music ends, for one that ends in silence (default: with
+            its last note)
 
     Returns:
         Path to the created MIDI file
@@ -510,6 +532,11 @@ def events_to_midi_file(
             track, event.channel, event.note, event.time, event.duration, event.velocity
         )
 
+    if end_beat is not None:
+        if not channels_used:  # else the tempo is written with the instruments
+            midi.addTempo(0, 0, tempo)
+        midi.addText(0, end_beat, END_MARK)
+
     # Write to file
     with open(path, "wb") as f:
         midi.writeFile(f)
@@ -547,7 +574,14 @@ def generate_builtin_midi(
 
     # Write to temp file
     midi_path = Path(tempfile.mktemp(suffix=".mid"))
-    events_to_midi_file(events, midi_path, config.tempo, score.time_signature)
+    beats = config.repeats * len(score.measures) * score.time_signature[0]
+    events_to_midi_file(
+        events,
+        midi_path,
+        config.tempo,
+        score.time_signature,
+        end_beat=beats if ends_silent(score) else None,
+    )
 
     return midi_path
 

@@ -19,11 +19,7 @@ import io
 from typing import Callable
 
 from .converters import ChordSequence, MidiData, NoteSequence, converter
-
-
-#: The text event that marks the end of a sequence whose last beats are silent, since a
-#: MIDI file otherwise ends with its last note.
-_END_MARK = "end"
+from .renderers.midi import END_MARK
 
 
 def _ends_silent(ns: NoteSequence) -> bool:
@@ -78,7 +74,7 @@ def noteseq_to_midi_pretty_midi(
         current_beat += duration_beats
 
     if _ends_silent(ns):
-        pm.text_events.append(pretty_midi.Text(_END_MARK, current_beat * beat_duration))
+        pm.text_events.append(pretty_midi.Text(END_MARK, current_beat * beat_duration))
     pm.instruments.append(inst)
     return MidiData(
         pretty_midi_obj=pm,
@@ -117,7 +113,7 @@ def noteseq_to_midi_midiutil(ns: NoteSequence) -> MidiData:
             midi.addNote(track, channel, pitch, current_beat, duration_beats, 90)
         current_beat += duration_beats
     if _ends_silent(ns):
-        midi.addText(track, current_beat, _END_MARK)
+        midi.addText(track, current_beat, END_MARK)
 
     buf = io.BytesIO()
     midi.writeFile(buf)
@@ -174,7 +170,7 @@ def noteseq_to_midi_mido(ns: NoteSequence) -> MidiData:
         prev_tick = tick
     if _ends_silent(ns):
         delta = int(beat_pos * ticks_per_beat) - prev_tick
-        track.append(mido.MetaMessage("text", text=_END_MARK, time=delta))
+        track.append(mido.MetaMessage("text", text=END_MARK, time=delta))
 
     buf = io.BytesIO()
     mid.save(file=buf)

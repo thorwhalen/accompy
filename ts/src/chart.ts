@@ -100,7 +100,8 @@ function splitSymbols(text: string): string[] {
  * Measures of normalised chord symbols from a chart string.
  *
  * With bar lines (`| C Am | F G |`), each bar is a measure and `%` or `x` repeats the
- * previous chord; without, each whitespace-separated symbol is a bar.
+ * previous chord; without, each whitespace-separated symbol is a bar. An empty bar
+ * (`| C | | F |`) is ignored, as it is in `||` and at a line break: write `N.C.` for silence.
  */
 export function parseChordString(chordString: string): string[][] {
   const s = pyStrip(chordString);

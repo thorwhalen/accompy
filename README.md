@@ -221,6 +221,9 @@ accompy supports flexible chord notation:
 
 # Repeat symbols
 "| C | G | % | F |"   # % repeats G
+
+# Silent bars (N.C.: no instrument plays); an empty bar, "| C | | F |", is ignored
+"| C | N.C. | F |"
 ```
 
 **Chord symbol reference:**

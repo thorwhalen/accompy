@@ -20,7 +20,9 @@ from .patterns import get_pattern_registry
 from .chord_resolution import get_chord_resolver
 from .chord_spelling import is_no_chord
 from .renderers.midi import (
+    END_MARK,
     bar_chord_spans,
+    ends_silent,
     generate_builtin_midi,
     style_time_signature,
 )
@@ -483,6 +485,8 @@ def _suits_mma(score: Score, config: AccompanimentConfig) -> bool:
         and config.style in _get_groove_map()
         and bool(_instruments_on(config))
         and _groove_fits(score, config.style)
+        # MMA writes no file for a chart of silence alone
+        and not all(is_no_chord(chord) for bar in score.measures for chord in bar)
     )
 
 
@@ -532,7 +536,8 @@ def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
 
     groove_bar = _groove_bar(_style_with_groove(config.style))
     bars = _mma_bars(score, repeats=config.repeats, groove_bar=groove_bar)
-    return "\n".join([*lines, *bars])
+    end = [f"MidiText {END_MARK}"] if ends_silent(score) else []
+    return "\n".join([*lines, *bars, *end])
 
 
 def _mma_bars(
@@ -546,6 +551,9 @@ def _mma_bars(
     MMA's Repeat/RepeatEnd only doubles (no count argument), so all repetitions are
     written out.
 
+    Where no chord sounds, no instrument does (``z!``; MMA plays the drums on a ``z``),
+    as in the built-in engine.
+
     >>> _mma_bars(Score.from_string("| C A- | F | D-7 G7 C |"))
     ['1 C@1 Am@3', '2 F', '3 Dm7@1 G7@3 C@4']
     """
@@ -555,7 +563,7 @@ def _mma_bars(
     def bar(measure) -> str:
         chords = [_ireal_chord_to_mma(chord) for chord in measure]
         if len(chords) < 2:
-            return "".join(chords) or "z"
+            return "".join(chords) or "z!"
         spans = bar_chord_spans(beats_per_bar, len(chords))
         return " ".join(
             f"{chord}@{start + 1:g}" for chord, (start, _) in zip(chords, spans)
@@ -568,10 +576,10 @@ def _mma_bars(
 def _ireal_chord_to_mma(chord: str) -> str:
     """Convert iReal Pro chord notation to MMA chord notation.
 
-    Examples: A- -> Am, C^7 -> Cmaj7, Dh7 -> Dm7b5, Go -> Gdim, N.C. -> z
+    Examples: A- -> Am, C^7 -> Cmaj7, Dh7 -> Dm7b5, Go -> Gdim, N.C. -> z!
     """
     if is_no_chord(chord) or chord == "z":
-        return "z"
+        return "z!"
 
     # Extract root (letter + optional sharp/flat)
     i = 1
