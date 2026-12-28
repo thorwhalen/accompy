@@ -206,8 +206,7 @@ def test_only_a_chart_that_every_version_plays_alike_keeps_its_cache_key(monkeyp
             )
 
 
-@pytest.mark.parametrize("library", LIBRARIES)
-def test_a_settled_symbol_is_what_the_library_reads_and_no_more(library):
+def test_a_settled_symbol_is_what_pychord_reads_and_no_more():
     """It plays the plain chord with no respelling, so any earlier render of it is right."""
     from accompy.rendering import _SETTLED_SYMBOL
 
@@ -223,9 +222,9 @@ def test_a_settled_symbol_is_what_the_library_reads_and_no_more(library):
         for quality, intervals in qualities.items():
             symbol = root + quality
             assert _SETTLED_SYMBOL.fullmatch(symbol)
-            notes = _try_resolver(CHORD_RESOLVERS[library], symbol)
-            assert notes == resolve_chord(symbol, library)
-            assert [(n - pitch) % 12 for n in notes] == list(intervals)
+            notes = _try_resolver(CHORD_RESOLVERS["pychord"], symbol)
+            assert notes == resolve_chord(symbol, "pychord")
+            assert notes == [48 + pitch + interval for interval in intervals]
     for symbol in ("Do", "Do7", "Bb7", "C#", "Cb5", "C6", "CM7", "Cmaj7/G", "", "c"):
         assert not _SETTLED_SYMBOL.fullmatch(symbol)
 
@@ -245,13 +244,66 @@ def test_a_key_does_not_depend_on_what_tonal_reads_by_itself(monkeypatch, symbol
     assert len(keys) == 1 and not keys & _earlier_keys(symbol, resolver="tonal")
 
 
-def test_a_chord_a_library_reads_otherwise_gets_another_key(monkeypatch):
+def _silence(cs, *, bpm):
+    import numpy as np
+
+    from accompy.converters import AudioData
+
+    return AudioData(waveform=np.zeros(8), sr=44100)
+
+
+@pytest.mark.parametrize("step", [None, _silence])
+@pytest.mark.parametrize(
+    "library, resolver", [("pychord", None), *((name, name) for name in LIBRARIES)]
+)
+def test_a_chord_a_library_reads_otherwise_gets_another_key(
+    monkeypatch, library, resolver, step
+):
     def key():
-        return _render_key(monkeypatch, "| C | Csus4#5 |", resolver="pychord")
+        return _render_key(
+            monkeypatch, "| C | C^7 |", resolver=resolver, chords_to_midi_audio=step
+        )
 
     before = key()
-    monkeypatch.setitem(CHORD_RESOLVERS, "pychord", lambda symbol: [48, 53, 56])
+    monkeypatch.setitem(CHORD_RESOLVERS, library, lambda symbol: [48, 53, 56])
     assert key() != before
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+def test_a_plain_chart_gets_another_key_where_a_library_plays_it_otherwise(
+    monkeypatch, library
+):
+    def key():
+        return _render_key(monkeypatch, "| G7 |", resolver=library)
+
+    before = key()  # with a library that was missing, say
+    monkeypatch.setitem(CHORD_RESOLVERS, library, lambda symbol: [55, 59, 62])
+    assert key() != before
+
+
+def test_another_default_resolver_gets_another_key(monkeypatch):
+    before = _render_key(monkeypatch, "| Am |")
+    default = converter.default_name(ChordSequence, NoteSequence)
+    converter.set_default(ChordSequence, NoteSequence, "mingus")
+    try:
+        assert _render_key(monkeypatch, "| Am |") != before
+    finally:
+        converter.set_default(ChordSequence, NoteSequence, default)
+
+
+def test_the_beats_and_notes_of_a_resolver_of_the_callers_are_in_the_key(monkeypatch):
+    keys = set()
+    for notes in (
+        [([60], 2.0), ([64], 2.0)],
+        [([60], 1.0), ([64], 3.0)],
+        [([(60, 90)], 4.0)],
+        [(["C4"], 4.0)],
+    ):
+        monkeypatch.setattr(
+            converter, "get", lambda *_, notes=notes: lambda cs: NoteSequence(notes)
+        )
+        keys.add(_render_key(monkeypatch, [("C", 4.0)], resolver="mine"))
+    assert len(keys) == 4
 
 
 def test_a_library_that_is_not_installed_is_an_error_not_a_triad(monkeypatch):
