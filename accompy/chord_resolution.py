@@ -104,7 +104,8 @@ def music21_resolver(
         transpose: Semitone offset to apply (default: -12)
 
     Returns:
-        List of MIDI note numbers, the bass first
+        List of MIDI note numbers, the bass first (it can be very low once transposed:
+        the built-in engine moves it to its own range)
 
     Note:
         Requires: pip install music21

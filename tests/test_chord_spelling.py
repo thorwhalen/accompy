@@ -589,6 +589,8 @@ def test_the_builtin_engine_plays_the_written_bass_with_music21(symbol, bass):
     from accompy.chord_resolution import music21_resolver
     from accompy.renderers.midi import chord_events
 
+    assert music21_resolver("Cmaj7") == [36, 40, 43, 47]
+    assert music21_resolver("Cmaj7", transpose=0) == [48, 52, 55, 59]
     notes = music21_resolver(symbol)
     assert notes[0] % 12 == bass and notes[0] == min(notes)
     events = chord_events(notes, style="rock")
