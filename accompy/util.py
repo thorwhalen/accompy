@@ -265,7 +265,7 @@ _BAR_TOLERANCE = 0.02
 
 def _bar_symbols(bar: list[tuple[str, float]], beats_per_bar: int) -> list[str]:
     """The symbols of a bar laid out as ``(symbol, beats)``, without the silences that are
-    shorter than the share they would get of it: a beat, or less in a crowded bar.
+    shorter than a beat (in a bar with more symbols than beats, than an even share of it).
 
     >>> _bar_symbols([("C", 3.5), ("N.C.", 0.5)], 4), _bar_symbols([("C", 3), ("n", 1)], 4)
     (['C'], ['C', 'n'])
@@ -289,7 +289,8 @@ def score_from_chord_specs(
     A chord that is still sounding at the end of a bar goes on in the next one. A bar has
     no beats of its own, only chords in their order, so a bar of ``C`` for one beat and
     ``G`` for three reads as ``C G``. A no-chord symbol (``N.C.``) takes its beats like a
-    chord, but a silence too short for its share of the bar is left out.
+    chord, but one shorter than a beat is not written. Its time still counts: a chart
+    whose bars start after a short lead-in is to be passed without it.
 
     Example:
         >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures

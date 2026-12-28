@@ -143,7 +143,7 @@ const BAR_TOLERANCE = 0.02;
 
 /**
  * The symbols of a bar laid out as `[symbol, beats]`, without the silences that are shorter
- * than the share they would get of it: a beat, or less in a crowded bar.
+ * than a beat (in a bar with more symbols than beats, than an even share of it).
  */
 function barSymbols(bar: ChordSpec[], beatsPerBar: number): string[] {
   const share = Math.min(1, beatsPerBar / bar.length) - BAR_TOLERANCE;
@@ -153,8 +153,9 @@ function barSymbols(bar: ChordSpec[], beatsPerBar: number): string[] {
 /**
  * A Score from `[chord, beats]` pairs. A chord that is still sounding at the end of a bar
  * goes on in the next one; a bar has no beats of its own, only chords in their order.
- * No-chord symbols take their beats like chords, but a silence too short for its share of
- * the bar is left out; non-positive durations are dropped.
+ * No-chord symbols take their beats like chords, but one shorter than a beat is not
+ * written. Its time still counts: a chart whose bars start after a short lead-in is to be
+ * passed without it. Non-positive durations are dropped.
  */
 export function scoreFromChordSpecs(chords: Iterable<ChordSpec>, opts: ChartOptions = {}): Score {
   const beatsPerBar = (opts.timeSignature ?? [4, 4])[0];
