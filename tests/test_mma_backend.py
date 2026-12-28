@@ -373,9 +373,19 @@ def test_a_chart_that_ends_in_silence_has_its_end_marked():
     assert not ends_marked([["C"], [], ["F"]]) and not ends_marked([])
 
 
-def test_a_chart_of_silence_alone_is_for_the_builtin_engine(engine_of):
-    assert engine_of(Score([[], ["N.C."]])) == "builtin"
-    assert engine_of(Score([[], ["C"]])) == "mma"
+def test_a_chart_of_silence_alone_needs_no_mma():
+    """MMA writes no file for one."""
+    import mido
+
+    chart = Score([[], ["N.C."]], time_signature=(3, 4))
+    path = main._generate_via_mma(chart, AccompanimentConfig(tempo=90, repeats=2))
+    midi = mido.MidiFile(str(path))
+    path.unlink()
+    assert midi.length == pytest.approx(12 * 60 / 90, abs=0.01)
+
+
+def test_mmas_own_rest_is_passed_on_as_it_is():
+    assert list(bars(mma_lines("| C | z |", repeats=1)).values()) == ["C", "z"]
 
 
 @pytest.mark.skipif(not main._mma_available(), reason="MMA is not installed")

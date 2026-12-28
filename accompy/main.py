@@ -22,8 +22,9 @@ from .chord_spelling import is_no_chord
 from .renderers.midi import (
     END_MARK,
     bar_chord_spans,
-    ends_silent,
+    events_to_midi_file,
     generate_builtin_midi,
+    silent_end,
     style_time_signature,
 )
 from .synthesis import get_default_backend
@@ -377,13 +378,19 @@ def _ensure_mma_grooves():
 
 def _generate_via_mma(score: Score, config: AccompanimentConfig) -> Path:
     """Generate MIDI using MMA (Musical MIDI Accompaniment)."""
+    mma_path = Path(tempfile.mktemp(suffix=".mma"))
+    midi_path = mma_path.with_suffix(".mid")
+
+    if score.measures and all(is_no_chord(c) for bar in score.measures for c in bar):
+        end = silent_end(score, repeats=max(1, config.repeats))
+        return events_to_midi_file(  # MMA writes no file when there is nothing to play
+            [], midi_path, config.tempo, score.time_signature, end_beat=end
+        )
+
     _ensure_mma_grooves()
 
     # Create MMA file content
     mma_content = _score_to_mma(score, config)
-
-    mma_path = Path(tempfile.mktemp(suffix=".mma"))
-    midi_path = mma_path.with_suffix(".mid")
 
     done = False
     try:
@@ -485,8 +492,6 @@ def _suits_mma(score: Score, config: AccompanimentConfig) -> bool:
         and config.style in _get_groove_map()
         and bool(_instruments_on(config))
         and _groove_fits(score, config.style)
-        # MMA writes no file for a chart of silence alone
-        and not all(is_no_chord(chord) for bar in score.measures for chord in bar)
     )
 
 
@@ -536,8 +541,7 @@ def _score_to_mma(score: Score, config: AccompanimentConfig) -> str:
 
     groove_bar = _groove_bar(_style_with_groove(config.style))
     bars = _mma_bars(score, repeats=config.repeats, groove_bar=groove_bar)
-    end = [f"MidiText {END_MARK}"] if ends_silent(score) else []
-    return "\n".join([*lines, *bars, *end])
+    return "\n".join([*lines, *bars])
 
 
 def _mma_bars(
@@ -552,7 +556,7 @@ def _mma_bars(
     written out.
 
     Where no chord sounds, no instrument does (``z!``; MMA plays the drums on a ``z``),
-    as in the built-in engine.
+    as in the built-in engine. A silent end is marked, or MMA's file would stop before it.
 
     >>> _mma_bars(Score.from_string("| C A- | F | D-7 G7 C |"))
     ['1 C@1 Am@3', '2 F', '3 Dm7@1 G7@3 C@4']
@@ -570,7 +574,8 @@ def _mma_bars(
         )
 
     bars = [bar(measure) for measure in score.measures] * max(1, repeats)
-    return [f"{number} {chords}" for number, chords in enumerate(bars, 1)]
+    end = [] if silent_end(score) is None else [f"MidiText {END_MARK}"]
+    return [*(f"{number} {chords}" for number, chords in enumerate(bars, 1)), *end]
 
 
 def _ireal_chord_to_mma(chord: str) -> str:
@@ -578,7 +583,7 @@ def _ireal_chord_to_mma(chord: str) -> str:
 
     Examples: A- -> Am, C^7 -> Cmaj7, Dh7 -> Dm7b5, Go -> Gdim, N.C. -> z!
     """
-    if is_no_chord(chord) or chord == "z":
+    if is_no_chord(chord):
         return "z!"
 
     # Extract root (letter + optional sharp/flat)

@@ -316,9 +316,6 @@ def chordseq_to_midi_mma(
     >>> md = chordseq_to_midi_mma(cs, style="swing")  # doctest: +SKIP
     """
     import shutil
-    import subprocess
-    import tempfile
-    from pathlib import Path
 
     if not shutil.which("mma"):
         raise RuntimeError(
@@ -327,30 +324,17 @@ def chordseq_to_midi_mma(
         )
 
     from .base import AccompanimentConfig
-    from .main import _score_to_mma
+    from .main import _generate_via_mma
 
-    score = cs.to_score()
     config = AccompanimentConfig(style=style, tempo=cs.tempo, repeats=repeats)
-    mma_content = _score_to_mma(score, config)
-
-    mma_path = Path(tempfile.mktemp(suffix=".mma"))
-    midi_path = mma_path.with_suffix(".mid")
+    midi_path = _generate_via_mma(cs.to_score(), config)
     try:
-        mma_path.write_text(mma_content)
-        subprocess.run(
-            ["mma", str(mma_path), "-f", str(midi_path)],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        midi_bytes = midi_path.read_bytes()
         return MidiData(
-            bytes_=midi_bytes, tempo=cs.tempo, time_signature=cs.time_signature
+            bytes_=midi_path.read_bytes(),
+            tempo=cs.tempo,
+            time_signature=cs.time_signature,
         )
-    except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"MMA failed: {e.stderr}")
     finally:
-        mma_path.unlink(missing_ok=True)
         midi_path.unlink(missing_ok=True)
 
 
