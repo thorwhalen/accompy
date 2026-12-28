@@ -872,6 +872,8 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""The notes ``resolver`` reads in ``symbol``; ``[]`` when it cannot read it."""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">resolver</span><span class="p">(</span><span class="n">symbol</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># a library that is not installed is no unknown chord</span>
+        <span class="k">raise</span>
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># each library has its own errors for an unknown chord</span>
         <span class="k">return</span> <span class="p">[]</span>
 
@@ -901,27 +903,6 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">notes</span> <span class="o">:=</span> <span class="n">_try_resolver</span><span class="p">(</span><span class="n">resolver</span><span class="p">,</span> <span class="n">spelling</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">notes</span>
     <span class="k">return</span> <span class="n">_fallback_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span></div>
-
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_tonal_unaided</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""What tonal reads by itself: ``Do7`` as solfege do (C) + 7, not as D diminished."""</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">tonal.chords</span><span class="w"> </span><span class="kn">import</span> <span class="n">chord_to_notes</span>
-
-    <span class="k">return</span> <span class="p">[</span><span class="n">n</span> <span class="o">-</span> <span class="mi">12</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">chord_to_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">)]</span>
-
-
-<div class="viewcode-block" id="reads_as_written">
-<a class="viewcode-back" href="../../_autosummary/accompy.chord_resolvers.html#accompy.chord_resolvers.reads_as_written">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">reads_as_written</span><span class="p">(</span><span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_RESOLVER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Whether the library plays ``symbol`` the same with no respelling.</span>
-
-<span class="sd">    &gt;&gt;&gt; reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")</span>
-<span class="sd">    (True, False, False)</span>
-<span class="sd">    """</span>
-    <span class="n">reader</span> <span class="o">=</span> <span class="n">_tonal_unaided</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"tonal"</span> <span class="k">else</span> <span class="n">CHORD_RESOLVERS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-    <span class="n">as_written</span> <span class="o">=</span> <span class="n">_try_resolver</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">symbol</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">as_written</span> <span class="ow">or</span> <span class="n">_fallback_notes</span><span class="p">(</span><span class="n">symbol</span><span class="p">))</span> <span class="o">==</span> <span class="n">resolve_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
 
 
 

@@ -1,4 +1,4 @@
-> built 2026-12-28 06:18 UTC from 472d99a (main) · accompy 0.3.43. Details: build_info.json
+> built 2026-12-28 06:40 UTC from 4d2bdb7 (main) · accompy 0.3.43. Details: build_info.json
 
 # index.html.md
 
@@ -3830,7 +3830,6 @@ the beats of a no-chord symbol (`N.C.`) silent.
 | [`chordseq_to_noteseq_music21`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_music21)(cs)                 | Convert ChordSequence to NoteSequence using music21.                      |
 | [`chordseq_to_noteseq_pychord`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_pychord)(cs)                 | Convert ChordSequence to NoteSequence using pychord.                      |
 | [`chordseq_to_noteseq_tonal`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.chordseq_to_noteseq_tonal)(cs)                   | Convert ChordSequence to NoteSequence using tonal.                        |
-| [`reads_as_written`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.reads_as_written)(symbol[, name])                | Whether the library plays `symbol` the same with no respelling.           |
 | [`resolve_chord`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_chord)(symbol[, name])                   | The MIDI notes of a chart's `symbol`, read by the resolver called `name`. |
 | [`resolve_with_mingus`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_mingus)(symbol, \*[, root_octave])  | Resolve a chord symbol to MIDI notes using mingus.                        |
 | [`resolve_with_music21`](_autosummary/accompy.chord_resolvers.html.md#accompy.chord_resolvers.resolve_with_music21)(symbol, \*[, root_octave]) | Resolve a chord symbol to MIDI notes using music21.                       |
@@ -3868,18 +3867,6 @@ Convert ChordSequence to NoteSequence using tonal.
 
 * **Return type:**
   [`NoteSequence`](_autosummary/accompy.converters.html.md#accompy.converters.NoteSequence)
-
-### accompy.chord_resolvers.reads_as_written(symbol, name='pychord')
-
-Whether the library plays `symbol` the same with no respelling.
-
-```pycon
->>> reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")
-(True, False, False)
-```
-
-* **Return type:**
-  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### accompy.chord_resolvers.resolve_chord(symbol, name='pychord')
 
@@ -7276,18 +7263,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 06:18 UTC** from commit 472d99a on branch main, for **accompy 0.3.43** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:40 UTC** from commit 4d2bdb7 on branch main, for **accompy 0.3.43** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.3.43) is behind the latest release on PyPI (0.3.44): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 472d99ad347be2bb3a9a098229f38c5d7ce32901 |
+| Commit              | 4d2bdb7d8d376c8c26c204e837f29538376eb750 |
 | Branch              | main                                     |
-| Tags at this commit | 0.3.43                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/accompy    |
 
@@ -7296,9 +7285,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52238025630                                                                   |
+| Run          | 52241063668                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | f4c8ec85a646027fcb0efa04ff56568b735a7187 (in the history of the built commit) |
+| Event commit | 4d2bdb7d8d376c8c26c204e837f29538376eb750 (in the history of the built commit) |
 
 ## Tools
 
@@ -7323,13 +7312,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.3.43, the same as the documented version.
+Latest release: 0.3.44, newer than the documented version (0.3.43).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 472d99ad347be2bb3a9a098229f38c5d7ce32901
+git checkout 4d2bdb7d8d376c8c26c204e837f29538376eb750
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -18,7 +18,6 @@ accompy.chord\_resolvers
       chordseq_to_noteseq_music21
       chordseq_to_noteseq_pychord
       chordseq_to_noteseq_tonal
-      reads_as_written
       resolve_chord
       resolve_with_mingus
       resolve_with_music21

@@ -466,22 +466,19 @@ the beats of a no-chord symbol (<code class="docutils literal notranslate"><span
 <tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_resolvers.chordseq_to_noteseq_tonal" title="accompy.chord_resolvers.chordseq_to_noteseq_tonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chordseq_to_noteseq_tonal</span></code></a>(cs)</p></td>
 <td><p>Convert ChordSequence to NoteSequence using tonal.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_resolvers.reads_as_written" title="accompy.chord_resolvers.reads_as_written"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reads_as_written</span></code></a>(symbol[, name])</p></td>
-<td><p>Whether the library plays <code class="docutils literal notranslate"><span class="pre">symbol</span></code> the same with no respelling.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_chord" title="accompy.chord_resolvers.resolve_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_chord</span></code></a>(symbol[, name])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_chord" title="accompy.chord_resolvers.resolve_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_chord</span></code></a>(symbol[, name])</p></td>
 <td><p>The MIDI notes of a chart's <code class="docutils literal notranslate"><span class="pre">symbol</span></code>, read by the resolver called <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_mingus" title="accompy.chord_resolvers.resolve_with_mingus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_mingus</span></code></a>(symbol, *[, root_octave])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_mingus" title="accompy.chord_resolvers.resolve_with_mingus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_mingus</span></code></a>(symbol, *[, root_octave])</p></td>
 <td><p>Resolve a chord symbol to MIDI notes using mingus.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_music21" title="accompy.chord_resolvers.resolve_with_music21"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_music21</span></code></a>(symbol, *[, root_octave])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_music21" title="accompy.chord_resolvers.resolve_with_music21"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_music21</span></code></a>(symbol, *[, root_octave])</p></td>
 <td><p>Resolve a chord symbol to MIDI notes using music21.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_pychord" title="accompy.chord_resolvers.resolve_with_pychord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_pychord</span></code></a>(symbol, *[, root_octave])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_pychord" title="accompy.chord_resolvers.resolve_with_pychord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_pychord</span></code></a>(symbol, *[, root_octave])</p></td>
 <td><p>Resolve a chord symbol to MIDI notes using pychord.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_tonal" title="accompy.chord_resolvers.resolve_with_tonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_tonal</span></code></a>(symbol, *[, transpose])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.chord_resolvers.resolve_with_tonal" title="accompy.chord_resolvers.resolve_with_tonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_with_tonal</span></code></a>(symbol, *[, transpose])</p></td>
 <td><p>Resolve a chord symbol to MIDI notes using the tonal package.</p></td>
 </tr>
 </tbody>
@@ -533,21 +530,6 @@ the beats of a no-chord symbol (<code class="docutils literal notranslate"><span
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="accompy.converters.html#accompy.converters.NoteSequence" title="accompy.converters.NoteSequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">NoteSequence</span></code></a></span></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="accompy.chord_resolvers.reads_as_written">
-<span class="sig-prename descclassname"><span class="pre">accompy.chord_resolvers.</span></span><span class="sig-name descname"><span class="pre">reads_as_written</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pychord'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/chord_resolvers.html#reads_as_written"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.chord_resolvers.reads_as_written" title="Link to this definition">#</a></dt>
-<dd><p>Whether the library plays <code class="docutils literal notranslate"><span class="pre">symbol</span></code> the same with no respelling.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reads_as_written</span><span class="p">(</span><span class="s2">"Cmaj7"</span><span class="p">),</span> <span class="n">reads_as_written</span><span class="p">(</span><span class="s2">"C^7"</span><span class="p">),</span> <span class="n">reads_as_written</span><span class="p">(</span><span class="s2">"N.C."</span><span class="p">)</span>
-<span class="go">(True, False, False)</span>
-</pre></div>
-</div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -687,7 +669,6 @@ symbol the library cannot read gives a simpler chord, or a triad on its root.</p
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_resolvers.chordseq_to_noteseq_music21"><code class="docutils literal notranslate"><span class="pre">chordseq_to_noteseq_music21()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_resolvers.chordseq_to_noteseq_pychord"><code class="docutils literal notranslate"><span class="pre">chordseq_to_noteseq_pychord()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_resolvers.chordseq_to_noteseq_tonal"><code class="docutils literal notranslate"><span class="pre">chordseq_to_noteseq_tonal()</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_resolvers.reads_as_written"><code class="docutils literal notranslate"><span class="pre">reads_as_written()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_resolvers.resolve_chord"><code class="docutils literal notranslate"><span class="pre">resolve_chord()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_resolvers.resolve_with_mingus"><code class="docutils literal notranslate"><span class="pre">resolve_with_mingus()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.chord_resolvers.resolve_with_music21"><code class="docutils literal notranslate"><span class="pre">resolve_with_music21()</span></code></a></li>

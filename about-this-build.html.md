@@ -1,17 +1,19 @@
 # About this build
 
-This documentation was built on **2026-12-28 06:18 UTC** from commit 472d99a on branch main, for **accompy 0.3.43** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:40 UTC** from commit 4d2bdb7 on branch main, for **accompy 0.3.43** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.3.43) is behind the latest release on PyPI (0.3.44): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 472d99ad347be2bb3a9a098229f38c5d7ce32901 |
+| Commit              | 4d2bdb7d8d376c8c26c204e837f29538376eb750 |
 | Branch              | main                                     |
-| Tags at this commit | 0.3.43                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/accompy    |
 
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52238025630                                                                   |
+| Run          | 52241063668                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | f4c8ec85a646027fcb0efa04ff56568b735a7187 (in the history of the built commit) |
+| Event commit | 4d2bdb7d8d376c8c26c204e837f29538376eb750 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.3.43, the same as the documented version.
+Latest release: 0.3.44, newer than the documented version (0.3.43).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 472d99ad347be2bb3a9a098229f38c5d7ce32901
+git checkout 4d2bdb7d8d376c8c26c204e837f29538376eb750
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

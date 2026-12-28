@@ -28,7 +28,6 @@ the beats of a no-chord symbol (`N.C.`) silent.
 | [`chordseq_to_noteseq_music21`](#accompy.chord_resolvers.chordseq_to_noteseq_music21)(cs)                 | Convert ChordSequence to NoteSequence using music21.                      |
 | [`chordseq_to_noteseq_pychord`](#accompy.chord_resolvers.chordseq_to_noteseq_pychord)(cs)                 | Convert ChordSequence to NoteSequence using pychord.                      |
 | [`chordseq_to_noteseq_tonal`](#accompy.chord_resolvers.chordseq_to_noteseq_tonal)(cs)                   | Convert ChordSequence to NoteSequence using tonal.                        |
-| [`reads_as_written`](#accompy.chord_resolvers.reads_as_written)(symbol[, name])                | Whether the library plays `symbol` the same with no respelling.           |
 | [`resolve_chord`](#accompy.chord_resolvers.resolve_chord)(symbol[, name])                   | The MIDI notes of a chart's `symbol`, read by the resolver called `name`. |
 | [`resolve_with_mingus`](#accompy.chord_resolvers.resolve_with_mingus)(symbol, \*[, root_octave])  | Resolve a chord symbol to MIDI notes using mingus.                        |
 | [`resolve_with_music21`](#accompy.chord_resolvers.resolve_with_music21)(symbol, \*[, root_octave]) | Resolve a chord symbol to MIDI notes using music21.                       |
@@ -66,18 +65,6 @@ Convert ChordSequence to NoteSequence using tonal.
 
 * **Return type:**
   [`NoteSequence`](accompy.converters.html.md#accompy.converters.NoteSequence)
-
-### accompy.chord_resolvers.reads_as_written(symbol, name='pychord')
-
-Whether the library plays `symbol` the same with no respelling.
-
-```pycon
->>> reads_as_written("Cmaj7"), reads_as_written("C^7"), reads_as_written("N.C.")
-(True, False, False)
-```
-
-* **Return type:**
-  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### accompy.chord_resolvers.resolve_chord(symbol, name='pychord')
 

@@ -748,6 +748,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MutableMapping</span>
@@ -980,27 +981,32 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="s2">"_"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="n">suffix</span>
 
 
-<span class="c1">#: Raised when :mod:`accompy.chord_spelling` changes what a respelled chord plays.</span>
-<span class="n">_SPELLING_VERSION</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="c1">#: The symbols that every version of pychord, the default resolver, has played alike. (On</span>
+<span class="c1">#: a sharp or flat root 1.4 and 1.5 put some notes an octave lower than the others.)</span>
+<span class="n">_SETTLED_SYMBOL</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-G](m|7|m7|maj7)?"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_spelling_version</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""What a render's key says of chord spelling: ``None`` when it makes no difference.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_notes_played</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a render's key says of the notes and beats ``resolver`` gives for a chart.</span>
 
-<span class="sd">    A chart whose every symbol the resolver's library reads as written keeps the key it</span>
-<span class="sd">    always had; one with a respelled or silent symbol gets a key of its own, so that a</span>
-<span class="sd">    render made before the respelling is not reused.</span>
+<span class="sd">    How a chord symbol is read depends on accompy's spellings and on the version of the</span>
+<span class="sd">    chord library. With the notes in the key, a render of other notes is not reused.</span>
+<span class="sd">    A chart of settled symbols that the default resolver reads gives ``None``: it keeps</span>
+<span class="sd">    the key it always had. A resolver of the caller's is asked about one pass of the</span>
+<span class="sd">    chart, so what it changes in later loops only is not seen.</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_resolvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CHORD_RESOLVERS</span><span class="p">,</span> <span class="n">reads_as_written</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.chord_resolvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">chordseq_to_noteseq_pychord</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">,</span> <span class="n">converter</span>
 
-    <span class="n">name</span> <span class="o">=</span> <span class="n">resolver</span> <span class="ow">or</span> <span class="n">converter</span><span class="o">.</span><span class="n">default_name</span><span class="p">(</span><span class="n">ChordSequence</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">CHORD_RESOLVERS</span><span class="p">:</span>  <span class="c1"># a converter registered by the caller</span>
+    <span class="n">to_notes</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ChordSequence</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">,</span> <span class="n">resolver</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">resolver</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">to_notes</span> <span class="ow">is</span> <span class="n">chordseq_to_noteseq_pychord</span>
+        <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">_SETTLED_SYMBOL</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span> <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span><span class="p">)</span>
+    <span class="p">):</span>
         <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">symbols</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">symbol</span> <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">cs</span><span class="o">.</span><span class="n">chords</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">reads_as_written</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">):</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="n">_SPELLING_VERSION</span>
+    <span class="n">read</span> <span class="o">=</span> <span class="n">to_notes</span><span class="p">(</span><span class="n">cs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">repr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="s2">"notes"</span><span class="p">,</span> <span class="n">read</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_chord_sequence</span><span class="p">(</span>
@@ -1391,9 +1397,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">sr</span> <span class="o">==</span> <span class="mi">44100</span>
         <span class="k">else</span> <span class="n">sr</span><span class="p">,</span>  <span class="c1"># 44100 is the default: its keys stay as they were</span>
         <span class="n">chords_to_midi_audio</span><span class="o">=</span><span class="n">_callable_id</span><span class="p">(</span><span class="n">chords_to_midi_audio</span><span class="p">),</span>
-        <span class="n">spelling</span><span class="o">=</span><span class="kc">None</span>
-        <span class="k">if</span> <span class="n">chords_to_midi_audio</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="k">else</span> <span class="n">_spelling_version</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">resolver</span><span class="p">),</span>
+        <span class="n">notes</span><span class="o">=</span><span class="n">_notes_played</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">resolver</span><span class="p">),</span>
     <span class="p">)</span>
     <span class="n">midi_audio_key</span> <span class="o">=</span> <span class="n">_make_artifact_key</span><span class="p">(</span>
         <span class="n">chords_repr</span><span class="p">,</span>
