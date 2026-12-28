@@ -1,4 +1,4 @@
-> built 2026-12-28 06:48 UTC from a910171 (main) · accompy 0.3.44. Details: build_info.json
+> built 2026-12-28 06:57 UTC from 7db9aa3 (main) · accompy 0.3.45. Details: build_info.json
 
 # index.html.md
 
@@ -2810,6 +2810,10 @@ The tonal package is lightweight and designed for music theory operations.
 It anchors chord roots around C4=60. We apply a default -12 semitone transpose
 to voice chords closer to C3=48 for better bass/piano range.
 
+A symbol may be in any chart’s spelling (see [`accompy.chord_spelling`](_autosummary/accompy.chord_spelling.html.md#module-accompy.chord_spelling)): what
+tonal does not know plays as a simpler chord of the same family. A symbol with no
+readable root is a ValueError.
+
 * **Parameters:**
   * **symbol** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Chord symbol (e.g., “Dm7”, “G7”, “Cmaj7”)
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitone offset to apply (default: -12)
@@ -2823,6 +2827,8 @@ to voice chords closer to C3=48 for better bass/piano range.
 ```pycon
 >>> notes = tonal_resolver("Cmaj7")
 >>> len(notes) > 0
+True
+>>> tonal_resolver("CMI7") == tonal_resolver("C-7")
 True
 ```
 
@@ -3777,6 +3783,10 @@ The tonal package is lightweight and designed for music theory operations.
 It anchors chord roots around C4=60. We apply a default -12 semitone transpose
 to voice chords closer to C3=48 for better bass/piano range.
 
+A symbol may be in any chart’s spelling (see [`accompy.chord_spelling`](_autosummary/accompy.chord_spelling.html.md#module-accompy.chord_spelling)): what
+tonal does not know plays as a simpler chord of the same family. A symbol with no
+readable root is a ValueError.
+
 * **Parameters:**
   * **symbol** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Chord symbol (e.g., “Dm7”, “G7”, “Cmaj7”)
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitone offset to apply (default: -12)
@@ -3790,6 +3800,8 @@ to voice chords closer to C3=48 for better bass/piano range.
 ```pycon
 >>> notes = tonal_resolver("Cmaj7")
 >>> len(notes) > 0
+True
+>>> tonal_resolver("CMI7") == tonal_resolver("C-7")
 True
 ```
 
@@ -3975,6 +3987,8 @@ the whole one. A symbol that does not start with a note name comes back as it is
 (['C-11', 'Cm11', 'Cm9', 'Cm7', 'Cm'], ['?'])
 >>> chord_spellings("D6/9"), chord_spellings("D6/9/A", library="tonal")
 (['D6/9', 'D69', 'D6', 'D'], ['D6add9/A', 'D6/A', 'D/A'])
+>>> chord_spellings("Cb7", library="tonal"), chord_spellings("Fa#m/Mi")
+(['B7', 'B'], ['F#m/E'])
 ```
 
 * **Return type:**
@@ -5825,9 +5839,8 @@ Key functions:
 
 ### Module Attributes
 
-| [`NO_CHORD_SYMBOLS`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.NO_CHORD_SYMBOLS)     | the renderer leaves their beats silent.                                                                                                                   |
-|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`FALLBACK_CHORD_NOTES`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.FALLBACK_CHORD_NOTES) | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.fallback_chord_notes)). |
+| [`FALLBACK_CHORD_NOTES`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.FALLBACK_CHORD_NOTES)   | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.fallback_chord_notes)).   |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 
 ### Functions
 
@@ -5853,13 +5866,6 @@ moved to the symbol’s root when it has a readable one (see [`fallback_chord_no
 
 * **Type:**
   The notes used when the chord resolver cannot read a symbol
-
-### accompy.renderers.midi.NO_CHORD_SYMBOLS *= ('', 'n', 'N.C.', 'NC')*
-
-the renderer leaves their beats silent.
-
-* **Type:**
-  Chord symbols that mean “no chord here”
 
 ### accompy.renderers.midi.bar_chord_spans(beats_per_bar, n_chords)
 
@@ -7263,16 +7269,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 06:48 UTC** from commit a910171 on branch main, for **accompy 0.3.44** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:57 UTC** from commit 7db9aa3 on branch main, for **accompy 0.3.45** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.3.45) is behind the latest release on PyPI (0.3.46): `pip install accompy` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a9101712a879d6728e0d40af1122e2a359f44312 |
+| Commit              | 7db9aa3bc64be2440110c353b1523452b452e7a6 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7283,9 +7291,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52242154497                                                                   |
+| Run          | 52243367368                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | a9101712a879d6728e0d40af1122e2a359f44312 (in the history of the built commit) |
+| Event commit | 7db9aa3bc64be2440110c353b1523452b452e7a6 (in the history of the built commit) |
 
 ## Tools
 
@@ -7310,13 +7318,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.3.44, the same as the documented version.
+Latest release: 0.3.46, newer than the documented version (0.3.45).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout a9101712a879d6728e0d40af1122e2a359f44312
+git checkout 7db9aa3bc64be2440110c353b1523452b452e7a6
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

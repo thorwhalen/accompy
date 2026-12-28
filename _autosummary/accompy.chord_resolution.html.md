@@ -105,6 +105,10 @@ The tonal package is lightweight and designed for music theory operations.
 It anchors chord roots around C4=60. We apply a default -12 semitone transpose
 to voice chords closer to C3=48 for better bass/piano range.
 
+A symbol may be in any chart’s spelling (see [`accompy.chord_spelling`](accompy.chord_spelling.html.md#module-accompy.chord_spelling)): what
+tonal does not know plays as a simpler chord of the same family. A symbol with no
+readable root is a ValueError.
+
 * **Parameters:**
   * **symbol** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Chord symbol (e.g., “Dm7”, “G7”, “Cmaj7”)
   * **transpose** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Semitone offset to apply (default: -12)
@@ -118,6 +122,8 @@ to voice chords closer to C3=48 for better bass/piano range.
 ```pycon
 >>> notes = tonal_resolver("Cmaj7")
 >>> len(notes) > 0
+True
+>>> tonal_resolver("CMI7") == tonal_resolver("C-7")
 True
 ```
 

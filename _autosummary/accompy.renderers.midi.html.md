@@ -12,9 +12,8 @@ Key functions:
 
 ### Module Attributes
 
-| [`NO_CHORD_SYMBOLS`](#accompy.renderers.midi.NO_CHORD_SYMBOLS)     | the renderer leaves their beats silent.                                                                                                                   |
-|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`FALLBACK_CHORD_NOTES`](#accompy.renderers.midi.FALLBACK_CHORD_NOTES) | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](#accompy.renderers.midi.fallback_chord_notes)). |
+| [`FALLBACK_CHORD_NOTES`](#accompy.renderers.midi.FALLBACK_CHORD_NOTES)   | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](#accompy.renderers.midi.fallback_chord_notes)).   |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 
 ### Functions
 
@@ -40,13 +39,6 @@ moved to the symbol’s root when it has a readable one (see [`fallback_chord_no
 
 * **Type:**
   The notes used when the chord resolver cannot read a symbol
-
-### accompy.renderers.midi.NO_CHORD_SYMBOLS *= ('', 'n', 'N.C.', 'NC')*
-
-the renderer leaves their beats silent.
-
-* **Type:**
-  Chord symbols that mean “no chord here”
 
 ### accompy.renderers.midi.bar_chord_spans(beats_per_bar, n_chords)
 

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=4f862bb6"></script>
+    <script src="../../_static/documentation_options.js?v=ebfeafaf"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.44" />
+  <meta name="docsearch:version" content="0.3.45" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -783,6 +783,28 @@ window.runMermaid = runMermaid;</script>
 <span class="p">}</span>
 
 
+<span class="c1">#: The roots tonal has no name for: it takes the ``b`` of ``Cb7`` for a part of the quality.</span>
+<span class="n">_LIBRARY_ROOTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tonal"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"Cb"</span><span class="p">:</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"B#"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">,</span> <span class="s2">"E#"</span><span class="p">:</span> <span class="s2">"F"</span><span class="p">,</span> <span class="s2">"Fb"</span><span class="p">:</span> <span class="s2">"E"</span><span class="p">}}</span>
+
+<span class="c1">#: The solfege roots. ``Faug`` is a chord on F, though, and ``Do7`` one on D (``o7``), where</span>
+<span class="c1">#: ``Dom7`` and ``Do9`` are chords on C.</span>
+<span class="n">_SOLFEGE_ROOT</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"DO|FA(?!UG|DD|LT)|Fa(?!ug|dd|lt)|R[eE]|M[iI]|Sol|SOL|L[aA]|S[iI]|Do(?!mit)"</span>
+    <span class="sa">r</span><span class="s2">"(?= [0-9]| ?[A-Za-z\u00f8^+-]|#(?!(?:9|11)(?!sus))|7M|7sus|7alt|(?:5|69?|9|1[13])(?![0-9]))"</span>
+<span class="p">)</span>
+<span class="n">_SOLFEGE</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Do"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">,</span>
+    <span class="s2">"Re"</span><span class="p">:</span> <span class="s2">"D"</span><span class="p">,</span>
+    <span class="s2">"Mi"</span><span class="p">:</span> <span class="s2">"E"</span><span class="p">,</span>
+    <span class="s2">"Fa"</span><span class="p">:</span> <span class="s2">"F"</span><span class="p">,</span>
+    <span class="s2">"Sol"</span><span class="p">:</span> <span class="s2">"G"</span><span class="p">,</span>
+    <span class="s2">"La"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span>
+    <span class="s2">"Si"</span><span class="p">:</span> <span class="s2">"B"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">_LETTER_OF</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">_SOLFEGE</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">():</span> <span class="n">note</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">_SOLFEGE</span><span class="o">.</span><span class="n">items</span><span class="p">()}}</span>
+<span class="n">_SOLFEGE_BASS</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"/(</span><span class="si">{</span><span class="s1">'|'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_LETTER_OF</span><span class="p">)</span><span class="si">}</span><span class="s2">)(?=[#b]?$)"</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_misread</span><span class="p">(</span><span class="n">quality</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">library</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Whether ``library`` reads ``quality`` as another chord than the one written.</span>
 
@@ -975,14 +997,21 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    (['C-11', 'Cm11', 'Cm9', 'Cm7', 'Cm'], ['?'])</span>
 <span class="sd">    &gt;&gt;&gt; chord_spellings("D6/9"), chord_spellings("D6/9/A", library="tonal")</span>
 <span class="sd">    (['D6/9', 'D69', 'D6', 'D'], ['D6add9/A', 'D6/A', 'D/A'])</span>
+<span class="sd">    &gt;&gt;&gt; chord_spellings("Cb7", library="tonal"), chord_spellings("Fa#m/Mi")</span>
+<span class="sd">    (['B7', 'B'], ['F#m/E'])</span>
 <span class="sd">    """</span>
     <span class="n">symbol</span> <span class="o">=</span> <span class="n">symbol</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\u266f</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"#"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\u266d</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">solfege</span> <span class="o">:=</span> <span class="n">_SOLFEGE_ROOT</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">symbol</span><span class="p">):</span>
+        <span class="n">symbol</span> <span class="o">=</span> <span class="n">_LETTER_OF</span><span class="p">[</span><span class="n">solfege</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="n">symbol</span><span class="p">[</span><span class="n">solfege</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span>
+    <span class="n">symbol</span> <span class="o">=</span> <span class="n">_SOLFEGE_BASS</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="k">lambda</span> <span class="n">bass</span><span class="p">:</span> <span class="s2">"/"</span> <span class="o">+</span> <span class="n">_LETTER_OF</span><span class="p">[</span><span class="n">bass</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">symbol</span><span class="p">)</span>
     <span class="n">match</span> <span class="o">=</span> <span class="n">_CHORD</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">symbol</span><span class="p">]</span>
     <span class="n">root</span><span class="p">,</span> <span class="n">written</span><span class="p">,</span> <span class="n">bass</span> <span class="o">=</span> <span class="n">match</span><span class="p">[</span><span class="s2">"root"</span><span class="p">],</span> <span class="n">match</span><span class="p">[</span><span class="s2">"quality"</span><span class="p">],</span> <span class="n">match</span><span class="p">[</span><span class="s2">"bass"</span><span class="p">]</span> <span class="ow">or</span> <span class="s2">""</span>
     <span class="k">if</span> <span class="n">library</span> <span class="o">==</span> <span class="s2">"music21"</span><span class="p">:</span>  <span class="c1"># a "b" after the note is read as part of the quality</span>
         <span class="n">root</span><span class="p">,</span> <span class="n">bass</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span> <span class="n">bass</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)</span>
+    <span class="n">roots</span> <span class="o">=</span> <span class="n">_LIBRARY_ROOTS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">library</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">root</span><span class="p">,</span> <span class="n">bass</span> <span class="o">=</span> <span class="n">roots</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">root</span><span class="p">),</span> <span class="n">roots</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">bass</span><span class="p">,</span> <span class="n">bass</span><span class="p">)</span>
     <span class="n">own</span> <span class="o">=</span> <span class="n">_LIBRARY_QUALITIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">library</span><span class="p">,</span> <span class="p">{})</span>
     <span class="n">qualities</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">_is_misread</span><span class="p">(</span><span class="n">written</span><span class="p">,</span> <span class="n">library</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">written</span><span class="p">]</span>
     <span class="n">read</span> <span class="o">=</span> <span class="n">_read_quality</span><span class="p">(</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFKC"</span><span class="p">,</span> <span class="n">written</span><span class="p">))</span>  <span class="c1"># C\u2077 is C7</span>

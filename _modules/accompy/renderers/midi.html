@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=4f862bb6"></script>
+    <script src="../../../_static/documentation_options.js?v=ebfeafaf"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.44" />
+  <meta name="docsearch:version" content="0.3.45" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -732,6 +732,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Collection</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Score</span><span class="p">,</span> <span class="n">AccompanimentConfig</span><span class="p">,</span> <span class="n">MidiEvent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..chord_spelling</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_no_chord</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..patterns.dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">DrumPattern</span><span class="p">,</span> <span class="n">BassPattern</span><span class="p">,</span> <span class="n">CompingPattern</span>
 
 
@@ -785,7 +786,7 @@ window.runMermaid = runMermaid;</script>
             <span class="k">for</span> <span class="n">chord_symbol</span><span class="p">,</span> <span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="n">beats_per_chord</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">measure</span><span class="p">,</span> <span class="n">spans</span><span class="p">):</span>
                 <span class="n">chord_start</span> <span class="o">=</span> <span class="n">current_beat</span> <span class="o">+</span> <span class="n">offset</span>
 
-                <span class="k">if</span> <span class="n">chord_symbol</span> <span class="ow">in</span> <span class="n">NO_CHORD_SYMBOLS</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">is_no_chord</span><span class="p">(</span><span class="n">chord_symbol</span><span class="p">):</span>
                     <span class="k">continue</span>
 
                 <span class="c1"># Get chord notes</span>
@@ -841,9 +842,6 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">spans</span></div>
 
 
-
-<span class="c1">#: Chord symbols that mean "no chord here": the renderer leaves their beats silent.</span>
-<span class="n">NO_CHORD_SYMBOLS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"N.C."</span><span class="p">,</span> <span class="s2">"NC"</span><span class="p">)</span>
 
 <span class="c1">#: The notes used when the chord resolver cannot read a symbol: a major triad on C3,</span>
 <span class="c1">#: moved to the symbol's root when it has a readable one (see :func:`fallback_chord_notes`).</span>

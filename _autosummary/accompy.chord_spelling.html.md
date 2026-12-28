@@ -33,6 +33,8 @@ the whole one. A symbol that does not start with a note name comes back as it is
 (['C-11', 'Cm11', 'Cm9', 'Cm7', 'Cm'], ['?'])
 >>> chord_spellings("D6/9"), chord_spellings("D6/9/A", library="tonal")
 (['D6/9', 'D69', 'D6', 'D'], ['D6add9/A', 'D6/A', 'D/A'])
+>>> chord_spellings("Cb7", library="tonal"), chord_spellings("Fa#m/Mi")
+(['B7', 'B'], ['F#m/E'])
 ```
 
 * **Return type:**

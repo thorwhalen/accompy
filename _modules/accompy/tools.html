@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=4f862bb6"></script>
+    <script src="../../_static/documentation_options.js?v=ebfeafaf"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.44" />
+  <meta name="docsearch:version" content="0.3.45" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -738,6 +738,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Union</span>
 
@@ -887,7 +888,6 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        &gt;&gt;&gt; generate_wav(score, "/tmp/out.wav", score_to_wav=engine, tempo=120)  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">chords_to_audio</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_converter_score_to_wav</span><span class="p">(</span>
         <span class="n">score</span><span class="p">:</span> <span class="n">Score</span><span class="p">,</span>
@@ -899,26 +899,10 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
         <span class="n">output_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_path</span><span class="p">)</span>
 
-        <span class="c1"># Convert Score measures to a ChordSequence</span>
-        <span class="n">all_chords</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">repeats</span><span class="p">)):</span>
-            <span class="k">for</span> <span class="n">measure</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">measures</span><span class="p">:</span>
-                <span class="c1"># Each measure may have multiple chords; give equal beats</span>
-                <span class="n">beats_per_chord</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span> <span class="k">if</span> <span class="n">measure</span> <span class="k">else</span> <span class="mf">4.0</span>
-                <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">measure</span><span class="p">:</span>
-                    <span class="n">all_chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">chord</span><span class="p">,</span> <span class="n">beats_per_chord</span><span class="p">))</span>
+        <span class="n">cs</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">to_chord_sequence</span><span class="p">(</span><span class="n">tempo</span><span class="o">=</span><span class="n">tempo</span><span class="p">)</span>
+        <span class="n">cs</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">chords</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">chords</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">repeats</span><span class="p">))</span>
 
-        <span class="n">cs</span> <span class="o">=</span> <span class="n">ChordSequence</span><span class="p">(</span>
-            <span class="n">chords</span><span class="o">=</span><span class="n">all_chords</span><span class="p">,</span>
-            <span class="n">title</span><span class="o">=</span><span class="n">score</span><span class="o">.</span><span class="n">title</span><span class="p">,</span>
-            <span class="n">key</span><span class="o">=</span><span class="n">score</span><span class="o">.</span><span class="n">key</span> <span class="ow">or</span> <span class="s2">"C"</span><span class="p">,</span>
-            <span class="n">tempo</span><span class="o">=</span><span class="n">tempo</span><span class="p">,</span>
-            <span class="n">time_signature</span><span class="o">=</span><span class="n">score</span><span class="o">.</span><span class="n">time_signature</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="s2">"time_signature"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signature</span>
-            <span class="k">else</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
-        <span class="p">)</span>
-
-        <span class="n">audio</span> <span class="o">=</span> <span class="n">chords_to_audio</span><span class="p">(</span>
+        <span class="n">chords_to_audio</span><span class="p">(</span>
             <span class="n">cs</span><span class="p">,</span>
             <span class="n">resolver</span><span class="o">=</span><span class="n">resolver</span><span class="p">,</span>
             <span class="n">midi_gen</span><span class="o">=</span><span class="n">midi_gen</span><span class="p">,</span>

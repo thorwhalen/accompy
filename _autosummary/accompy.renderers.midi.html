@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=4f862bb6"></script>
+    <script src="../_static/documentation_options.js?v=ebfeafaf"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.44" />
+  <meta name="docsearch:version" content="0.3.45" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -443,10 +443,7 @@ from file writing, enabling both batch file creation and future real-time stream
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.renderers.midi.NO_CHORD_SYMBOLS" title="accompy.renderers.midi.NO_CHORD_SYMBOLS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NO_CHORD_SYMBOLS</span></code></a></p></td>
-<td><p>the renderer leaves their beats silent.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#accompy.renderers.midi.FALLBACK_CHORD_NOTES" title="accompy.renderers.midi.FALLBACK_CHORD_NOTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FALLBACK_CHORD_NOTES</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.renderers.midi.FALLBACK_CHORD_NOTES" title="accompy.renderers.midi.FALLBACK_CHORD_NOTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FALLBACK_CHORD_NOTES</span></code></a></p></td>
 <td><p>a major triad on C3, moved to the symbol's root when it has a readable one (see <a class="reference internal" href="#accompy.renderers.midi.fallback_chord_notes" title="accompy.renderers.midi.fallback_chord_notes"><code class="xref py py-func docutils literal notranslate"><span class="pre">fallback_chord_notes()</span></code></a>).</p></td>
 </tr>
 </tbody>
@@ -505,17 +502,6 @@ moved to the symbol’s root when it has a readable one (see <a class="reference
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The notes used when the chord resolver cannot read a symbol</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="accompy.renderers.midi.NO_CHORD_SYMBOLS">
-<span class="sig-prename descclassname"><span class="pre">accompy.renderers.midi.</span></span><span class="sig-name descname"><span class="pre">NO_CHORD_SYMBOLS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('',</span> <span class="pre">'n',</span> <span class="pre">'N.C.',</span> <span class="pre">'NC')</span></span><a class="headerlink" href="#accompy.renderers.midi.NO_CHORD_SYMBOLS" title="Link to this definition">#</a></dt>
-<dd><p>the renderer leaves their beats silent.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Chord symbols that mean “no chord here”</p>
 </dd>
 </dl>
 </dd></dl>
@@ -841,7 +827,6 @@ bass and comping take the first of their list. A missing one is <code class="doc
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.FALLBACK_CHORD_NOTES"><code class="docutils literal notranslate"><span class="pre">FALLBACK_CHORD_NOTES</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.NO_CHORD_SYMBOLS"><code class="docutils literal notranslate"><span class="pre">NO_CHORD_SYMBOLS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.bar_chord_spans"><code class="docutils literal notranslate"><span class="pre">bar_chord_spans()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.bass_pitch"><code class="docutils literal notranslate"><span class="pre">bass_pitch()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.chord_events"><code class="docutils literal notranslate"><span class="pre">chord_events()</span></code></a></li>

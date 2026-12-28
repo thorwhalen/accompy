@@ -8,7 +8,6 @@ accompy.renderers.midi
 
    .. autosummary::
    
-      NO_CHORD_SYMBOLS
       FALLBACK_CHORD_NOTES
    
    .. rubric:: Functions
