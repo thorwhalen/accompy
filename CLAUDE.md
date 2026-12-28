@@ -41,6 +41,7 @@ chord input → Score → pattern application → MIDI events → audio synthesi
 | `synthesis/fluidsynth.py` | FluidSynth backend: MIDI → WAV/MP3/FLAC |
 | `protocols.py` | ChordResolver, PatternSource, AudioRenderer, SynthesizerBackend |
 | `chord_resolution.py` | Pluggable chord-to-notes (tonal, music21, mingus, pychord) |
+| `chord_spelling.py` | The spellings to try for a symbol, per chord library (its `tonal` part has a TS twin, `ts/src/spelling.ts`) |
 | `converters.py` | Pipeline types: ChordSequence, NoteSequence, MidiData, AudioData |
 | `rhythmic_skeletons.py` | Duration-only measure patterns: resolve, apply, register skeletons |
 | `pipeline.py` | High-level: chords_to_sequence/notes/midi/audio, rhythm_to_midi/audio |

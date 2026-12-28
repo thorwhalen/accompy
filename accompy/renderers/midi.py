@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Collection, Iterator, Sequence, Optional, Iterable, Mapping
 
 from ..base import Score, AccompanimentConfig, MidiEvent
+from ..chord_spelling import is_no_chord
 from ..patterns.dataclasses import DrumPattern, BassPattern, CompingPattern
 
 
@@ -69,7 +70,7 @@ def generate_midi_events(
             for chord_symbol, (offset, beats_per_chord) in zip(measure, spans):
                 chord_start = current_beat + offset
 
-                if chord_symbol in NO_CHORD_SYMBOLS:
+                if is_no_chord(chord_symbol):
                     continue
 
                 # Get chord notes
@@ -121,9 +122,6 @@ def bar_chord_spans(beats_per_bar: int, n_chords: int) -> list[tuple[float, floa
         offset += duration
     return spans
 
-
-#: Chord symbols that mean "no chord here": the renderer leaves their beats silent.
-NO_CHORD_SYMBOLS = ("", "n", "N.C.", "NC")
 
 #: The notes used when the chord resolver cannot read a symbol: a major triad on C3,
 #: moved to the symbol's root when it has a readable one (see :func:`fallback_chord_notes`).

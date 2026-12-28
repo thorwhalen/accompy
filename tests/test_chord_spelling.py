@@ -407,3 +407,77 @@ def test_a_wav_is_read_at_any_sample_width(tmp_path, width):
             b"".join(n.to_bytes(width, "little", signed=width > 1) for n in samples)
         )
     assert np.array_equal(_read_wav(str(path)), np.array(levels) * 2)
+
+
+@pytest.mark.parametrize("library", LIBRARIES)
+@pytest.mark.parametrize(
+    "written, as_",
+    [
+        ("Cb7", "B7"),
+        ("E#m7", "Fm7"),
+        ("B#7", "C7"),
+        ("Fbmaj7", "Emaj7"),
+        ("Fa7", "F7"),
+        ("Fa#m7", "F#m7"),
+        ("Dom7", "Cm7"),
+        ("Do#", "C#"),
+        ("Do7", "Ddim7"),
+        ("Do7M", "Cmaj7"),
+        ("Do9", "C9"),
+        ("Do7sus4", "C7sus4"),
+        ("Do#7", "C#7"),
+        ("Do#9sus4", "C#9sus4"),
+        ("Do69", "C69"),
+        ("Do m7", "Cm7"),
+        ("Do 7", "C7"),
+        ("Rem7", "Dm7"),
+        ("Sol7(b9)", "G7b9"),
+        ("LaMI7", "Am7"),
+        ("Sib7", "Bb7"),
+        ("DO7", "C7"),
+        ("FAm7", "Fm7"),
+        ("Fa7/Mib", "F7/Eb"),
+        ("C/Mi", "C/E"),
+        ("G7/SI", "G7/B"),
+    ],
+)
+def test_a_root_is_never_taken_for_another(library, written, as_):
+    def pitches(symbol):
+        return {n % 12 for n in resolve_chord(symbol, library)}
+
+    assert pitches(written) == pitches(as_)
+
+
+@pytest.mark.parametrize(
+    "symbol, pitches",
+    [
+        ("CMI7", {0, 3, 7, 10}),
+        ("C7b9#5", {0, 4, 8, 10}),
+        ("C7(b9)", {0, 1, 4, 7, 10}),
+        ("CmMaj7", {0, 3, 7, 11}),
+        ("Cb7", {11, 3, 6, 9}),
+        ("N", set()),
+        ("n.c.", set()),
+    ],
+)
+def test_the_built_in_engine_plays_the_chord_that_is_written(symbol, pitches):
+    from accompy import generate_events
+
+    piano = [e for e in generate_events(f"| {symbol} |") if e.channel == 1]
+    # the piano plays four notes at most: a ninth's top note is left out
+    played = {e.note % 12 for e in piano}
+    assert played <= pitches and len(played) == min(4, len(pitches))
+
+
+def test_the_converter_engine_keeps_the_length_of_a_waltz(monkeypatch, tmp_path):
+    from accompy import Score
+    from accompy.tools import make_converter_engine
+
+    rendered = []
+    monkeypatch.setattr(
+        "accompy.pipeline.chords_to_audio", lambda cs, **_: rendered.append(cs)
+    )
+    score = Score([["C"], ["F", "G"]], time_signature=(3, 4))
+    make_converter_engine()(score, tmp_path / "a.wav", repeats=2)
+    assert rendered[0].chords == [("C", 3.0), ("F", 1.5), ("G", 1.5)] * 2
+    assert rendered[0].time_signature == (3, 4)

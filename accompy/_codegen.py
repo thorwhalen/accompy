@@ -58,7 +58,7 @@ def shared_tables() -> dict:
     """The tables the twin shares, by their TypeScript name, in JSON form."""
     from tonal.notes import chord_quality, root_notes
 
-    from accompy import util
+    from accompy import chord_spelling, util
     from accompy.base import AccompanimentConfig
     from accompy.chord_resolution import DFLT_CHORD_TRANSPOSE_SEMITONES
     from accompy.patterns import builtin, dataclasses as pattern_dataclasses
@@ -91,12 +91,16 @@ def shared_tables() -> dict:
         "FLAT_NOTES": util._FLAT_NOTES,
         "NOTE_TO_SEMITONE": list(util._NOTE_TO_SEMITONE.items()),
         "FLAT_KEYS": sorted(util._FLAT_KEYS),
-        "NO_CHORD_SYMBOLS": midi.NO_CHORD_SYMBOLS,
         "FALLBACK_CHORD_NOTES": midi.FALLBACK_CHORD_NOTES,
         "DEFAULT_INSTRUMENTS": defaults.instruments,
         "DEFAULT_VOLUMES": defaults.volumes,
         "DEFAULT_TRANSPOSE": DFLT_CHORD_TRANSPOSE_SEMITONES,
         "TONAL_ROOT_NOTES": list(root_notes.items()),
+        "SOLFEGE_ROOT": chord_spelling._SOLFEGE_ROOT.pattern,
+        "SOLFEGE_BASS": chord_spelling._SOLFEGE_BASS.pattern,
+        "LETTER_OF_SOLFEGE": chord_spelling._LETTER_OF,
+        "TONAL_ROOT_SPELLINGS": chord_spelling._LIBRARY_ROOTS["tonal"],
+        "TONAL_QUALITY_SPELLINGS": chord_spelling._LIBRARY_QUALITIES["tonal"],
         "TONAL_CHORD_QUALITY": [[k, list(v)] for k, v in chord_quality.items()],
         "PY_WHITESPACE": whitespace_code_points(),
     }

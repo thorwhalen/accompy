@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import Callable
 
+from .chord_spelling import chord_spellings
+
 # Type alias for chord resolvers
 # A ChordResolver takes a chord symbol and returns a list of MIDI note numbers
 ChordResolver = Callable[[str], list[int]]
@@ -28,6 +30,10 @@ def tonal_resolver(
     It anchors chord roots around C4=60. We apply a default -12 semitone transpose
     to voice chords closer to C3=48 for better bass/piano range.
 
+    A symbol may be in any chart's spelling (see :mod:`accompy.chord_spelling`): what
+    tonal does not know plays as a simpler chord of the same family. A symbol with no
+    readable root is a ValueError.
+
     Args:
         symbol: Chord symbol (e.g., "Dm7", "G7", "Cmaj7")
         transpose: Semitone offset to apply (default: -12)
@@ -39,6 +45,8 @@ def tonal_resolver(
         >>> notes = tonal_resolver("Cmaj7")
         >>> len(notes) > 0
         True
+        >>> tonal_resolver("CMI7") == tonal_resolver("C-7")
+        True
 
     Note:
         Requires: pip install tonal
@@ -46,8 +54,10 @@ def tonal_resolver(
     """
     from tonal.chords import chord_to_notes
 
-    notes = _letter_root_notes(symbol)
-    if notes is None:
+    for spelling in chord_spellings(symbol, library="tonal"):
+        if notes := _letter_root_notes(spelling):
+            break
+    else:  # a solfege or a lower-case root
         notes = list(chord_to_notes(symbol))
     if transpose:
         notes = [n + transpose for n in notes]
