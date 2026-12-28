@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 from typing import Iterable, Optional
 
+from .chord_spelling import is_no_chord
+
 
 #: The suffix rewrites :func:`normalize_chord_symbol` applies: each ``old`` becomes
 #: ``new`` at the end of the symbol or of a part before a slash (longest ``old`` wins).
@@ -261,6 +263,19 @@ def parse_ireal_html(html_path: str) -> "Score":
 _BAR_TOLERANCE = 0.02
 
 
+def _bar_symbols(bar: list[tuple[str, float]], beats_per_bar: int) -> list[str]:
+    """The symbols of a bar laid out as ``(symbol, beats)``, without the silences that are
+    shorter than a beat (in a bar with more symbols than beats, than an even share of it).
+
+    >>> _bar_symbols([("C", 3.5), ("N.C.", 0.5)], 4), _bar_symbols([("C", 3), ("n", 1)], 4)
+    (['C'], ['C', 'n'])
+    """
+    share = min(1, beats_per_bar / len(bar)) - _BAR_TOLERANCE
+    return [
+        symbol for symbol, beats in bar if beats >= share or not is_no_chord(symbol)
+    ]
+
+
 def score_from_chord_specs(
     chords: Iterable,  # ChordSpec
     *,
@@ -273,36 +288,42 @@ def score_from_chord_specs(
 
     A chord that is still sounding at the end of a bar goes on in the next one. A bar has
     no beats of its own, only chords in their order, so a bar of ``C`` for one beat and
-    ``G`` for three reads as ``C G``.
+    ``G`` for three reads as ``C G``. A no-chord symbol (``N.C.``) takes its beats like a
+    chord, but one shorter than a beat is not written. Its time still counts: a chart
+    whose bars start after a short lead-in is to be passed without it.
 
     Example:
         >>> score_from_chord_specs([("C", 2), ("G", 4), ("Am", 2), ("F", 8)]).measures
         [['C', 'G'], ['G', 'A-'], ['F'], ['F']]
+        >>> score_from_chord_specs([("C", 4), ("N.C.", 4), ("F", 4)]).measures
+        [['C'], ['N.C.'], ['F']]
     """
     from .base import Score
 
     beats_per_bar = time_signature[0]
 
     measures: list[list[str]] = []
-    current_bar: list[str] = []
+    current_bar: list[tuple[str, float]] = []
     current_beats: float = 0.0
 
     for chord, beats in chords:
         chord = normalize_chord_symbol(chord)
-        if chord in ("", "n", "N.C.", "NC"):
-            continue
-
         if beats <= 0:
             continue
 
         left = float(beats)
         if current_bar:
             room = beats_per_bar - current_beats
-            current_bar.append(chord)
-            current_beats += min(left, room)
+            part = min(left, room)
+            before, before_beats = current_bar[-1]
+            if is_no_chord(chord) and is_no_chord(before):
+                current_bar[-1] = (before, before_beats + part)
+            else:
+                current_bar.append((chord, part))
+            current_beats += part
             left -= room
             if current_beats >= beats_per_bar - _BAR_TOLERANCE:
-                measures.append(current_bar)
+                measures.append(_bar_symbols(current_bar, beats_per_bar))
                 current_bar = []
             if left <= _BAR_TOLERANCE:
                 continue
@@ -311,11 +332,11 @@ def score_from_chord_specs(
         measures += [[chord] for _ in range(full_bars)]
         left -= full_bars * beats_per_bar
         if left > _BAR_TOLERANCE or not full_bars and left > 0:
-            current_bar = [chord]
+            current_bar = [(chord, left)]
             current_beats = left
 
-    if current_bar:
-        measures.append(current_bar)
+    if current_bar and (last := _bar_symbols(current_bar, beats_per_bar)):
+        measures.append(last)
 
     return Score(measures=measures, title=title, key=key, time_signature=time_signature)
 

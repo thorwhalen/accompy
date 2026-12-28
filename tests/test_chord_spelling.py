@@ -4,6 +4,7 @@ import sys
 
 import pytest
 
+from accompy.base import Score
 from accompy.chord_resolvers import (
     CHORD_RESOLVERS,
     _try_resolver,
@@ -551,3 +552,49 @@ def test_a_suspended_ninth_keeps_its_ninth_beside_what_is_altered():
 @pytest.mark.parametrize("library", ["pychord", "music21"])
 def test_a_suspended_seventh_on_a_flat_root_keeps_its_flat_ninth(library):
     assert {n % 12 for n in resolve_chord("Bb7b9sus4", library)} == {10, 3, 5, 8, 11}
+
+
+@pytest.mark.parametrize("meter", [(4, 4), (3, 4)])
+def test_an_empty_bar_of_a_score_is_a_no_chord_bar(meter):
+    score = Score([["C"], [], ["F", "G"], []], time_signature=meter)
+    bar = float(meter[0])
+    assert score.to_chord_sequence().chords == [
+        ("C", bar),
+        ("N.C.", bar),
+        ("F", bar / 2),
+        ("G", bar / 2),
+        ("N.C.", bar),
+    ]
+
+
+@pytest.mark.parametrize(
+    "engine",
+    [
+        "pychord+pretty_midi",
+        "tonal+midiutil",
+        "music21+pretty_midi",
+        "builtin_accompaniment",
+    ],
+)
+def test_a_chart_with_an_empty_bar_keeps_its_bars_in_each_engine(engine):
+    chart = Score([["C"], [], ["F"]]).to_chord_sequence(tempo=120)
+    midi = converter.get(ChordSequence, MidiData, engine)(chart)
+    midi = MidiData(bytes_=midi.to_bytes(), tempo=120).to_pretty_midi()
+    starts = [
+        note.start
+        for track in midi.instruments
+        if not track.is_drum
+        for note in track.notes
+    ]
+    bars = {int((start + 0.01) // 2.0) for start in starts}  # two seconds a bar
+    assert bars == {0, 2}
+
+
+def test_mma_is_given_the_empty_bar_of_a_chart():
+    from accompy.base import AccompanimentConfig
+    from accompy.main import _score_to_mma
+
+    score = Score([["C"], [], ["F"]])
+    config = AccompanimentConfig(repeats=1)
+    by_way_of_a_sequence = score.to_chord_sequence().to_score()
+    assert _score_to_mma(by_way_of_a_sequence, config) == _score_to_mma(score, config)

@@ -19,6 +19,9 @@ import unicodedata
 from dataclasses import dataclass, replace
 from typing import Iterator
 
+#: The symbol accompy writes where no chord sounds (:func:`is_no_chord` reads the others).
+NO_CHORD = "N.C."
+
 _NO_CHORD = re.compile(r"(?:n|n\.?\s?c\.?|no\s?chord)?", re.IGNORECASE)
 _CHORD = re.compile(
     r"(?P<root>[A-G][#b]?)(?P<quality>.*?)(?:/(?P<bass>[A-G][#b]?))?", re.DOTALL

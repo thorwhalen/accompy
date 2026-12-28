@@ -131,23 +131,26 @@ class Score:
     def to_chord_sequence(self, *, tempo: int = 120):
         """Convert Score to a ChordSequence (from the converter pipeline).
 
-        Each chord gets a duration proportional to its share of the bar.
+        Each chord gets a duration proportional to its share of the bar; a bar without a
+        chord is a no-chord (``N.C.``) bar.
 
         Example:
             >>> score = Score.from_string("| Dm7 | G7 | C^7 |")
             >>> cs = score.to_chord_sequence(tempo=160)
             >>> len(cs)
             3
+            >>> Score([["C"], [], ["F"]]).to_chord_sequence().chords
+            [('C', 4.0), ('N.C.', 4.0), ('F', 4.0)]
         """
+        from .chord_spelling import NO_CHORD
         from .converters import ChordSequence
 
         beats_per_bar = self.time_signature[0]
         chords: list[tuple[str, float]] = []
         for measure in self.measures:
-            if not measure:
-                continue
-            beats_each = beats_per_bar / len(measure)
-            for sym in measure:
+            symbols = measure or [NO_CHORD]
+            beats_each = beats_per_bar / len(symbols)
+            for sym in symbols:
                 chords.append((sym, float(beats_each)))
         return ChordSequence(
             chords=chords,
