@@ -48,7 +48,7 @@ generateEvents("irealb://...");                       // an iReal Pro URL (first
 generateEvents("| C | G |", { style: "waltz", timeSignature: [3, 4] });
 ```
 
-`%` and `x` repeat the previous chord; `N.C.` is silent. Symbols are rewritten to iReal spellings (`Cm7` becomes `C-7`, `Cmaj7` becomes `C^7`), and resolved to notes with the tables of the Python `tonal` package.
+`%` and `x` repeat the previous chord; `N.C.` is silent. Symbols are rewritten to iReal spellings (`Cm7` becomes `C-7`, `Cmaj7` becomes `C^7`), and resolved to notes with the tables of the Python `tonal` package: each symbol is looked up as written, then in a standard spelling (`CMI7`, `C7(b9)` and `CΔ` are read), then as a simpler chord of the same family.
 
 ## How long is a chart
 
@@ -86,8 +86,8 @@ A chart box, a style menu and a Play button, with a tiny Web Audio synth (oscill
 ## Parity with Python
 
 - The tables (patterns, skeletons, chord spellings, tonal's chord qualities) are generated from Python into `src/data.generated.ts` by `python -m accompy._codegen`; a Python test fails when that file is stale.
-- The golden cases in `../fixtures/cases.json` (about 740 calls over every function above, errors and odd meters included) are recorded from Python by `python -m accompy._fixtures` and run by both `pytest` and `vitest`, compared as JSON text.
-- Python quirks are kept on purpose, so both sides agree; fixes go to the Python side first, then both twins. A symbol the resolver cannot read plays a major triad on its root (`fallbackChordNotes`).
+- The golden cases in `../fixtures/cases.json` (about 1,200 calls over every function above, errors and odd meters included) are recorded from Python by `python -m accompy._fixtures` and run by both `pytest` and `vitest`, compared as JSON text.
+- Python quirks are kept on purpose, so both sides agree; fixes go to the Python side first, then both twins. A symbol whose root the resolver cannot read plays a triad (`fallbackChordNotes`).
 - Out of scope: the MMA backend, audio rendering, and the Python converter pipeline's ChordPro, Roman-numeral and Nashville parsers and its pychord/music21/mingus resolvers.
 
 Names are camelCase; Python's keyword arguments are a trailing options object. Errors carry Python's exception name: `ValueError`, `KeyError` and `ZeroDivisionError` (exported; all subclasses of `RangeError`) and `TypeError`.

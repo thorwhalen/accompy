@@ -10,7 +10,6 @@ import {
   DEFAULT_INSTRUMENTS,
   DEFAULT_VOLUMES,
   FALLBACK_CHORD_NOTES,
-  NO_CHORD_SYMBOLS,
   NOTE_TO_SEMITONE,
 } from "./data.generated.js";
 import { ensureScore, type Score } from "./chart.js";
@@ -24,6 +23,7 @@ import {
 } from "./patterns.js";
 import { pyTrunc } from "./py.js";
 import { tonalResolver, type ChordResolver } from "./resolve.js";
+import { isNoChord } from "./spelling.js";
 
 /** One note: Python's `MidiEvent`. Channel 9 is drums, 0 bass, 1 piano. */
 export interface NoteEvent {
@@ -51,7 +51,6 @@ export function beatsToSeconds(beats: number, tempo: number): number {
   return (beats * 60) / tempo;
 }
 
-const NO_CHORD = new Set<string>(NO_CHORD_SYMBOLS);
 const SEMITONES = new Map<string, number>(NOTE_TO_SEMITONE as readonly (readonly [string, number])[]);
 
 /** The minor triad's third, in semitones above the root (the Python `_MINOR_THIRD`). */
@@ -299,7 +298,7 @@ export function generateEvents(chords: string | Score | unknown, opts: GenerateO
       const spans = barChordSpans(beatsPerBar, measure.length);
       measure.forEach((symbol, i) => {
         const [offset, perChord] = spans[i]!;
-        if (NO_CHORD.has(symbol)) return;
+        if (isNoChord(symbol)) return;
         let notes: readonly number[];
         try {
           notes = resolve(symbol);

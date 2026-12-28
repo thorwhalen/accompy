@@ -24,6 +24,7 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 from typing import Callable, Optional, Protocol, Sequence, Union
 
@@ -165,7 +166,6 @@ def make_converter_engine(
         >>> generate_wav(score, "/tmp/out.wav", score_to_wav=engine, tempo=120)  # doctest: +SKIP
     """
     from .pipeline import chords_to_audio
-    from .converters import ChordSequence
 
     def _converter_score_to_wav(
         score: Score,
@@ -177,26 +177,10 @@ def make_converter_engine(
     ) -> Path:
         output_path = Path(output_path)
 
-        # Convert Score measures to a ChordSequence
-        all_chords = []
-        for _ in range(max(1, repeats)):
-            for measure in score.measures:
-                # Each measure may have multiple chords; give equal beats
-                beats_per_chord = 4.0 / len(measure) if measure else 4.0
-                for chord in measure:
-                    all_chords.append((chord, beats_per_chord))
+        cs = score.to_chord_sequence(tempo=tempo)
+        cs = replace(cs, chords=cs.chords * max(1, repeats))
 
-        cs = ChordSequence(
-            chords=all_chords,
-            title=score.title,
-            key=score.key or "C",
-            tempo=tempo,
-            time_signature=score.time_signature
-            if hasattr(score, "time_signature") and score.time_signature
-            else (4, 4),
-        )
-
-        audio = chords_to_audio(
+        chords_to_audio(
             cs,
             resolver=resolver,
             midi_gen=midi_gen,

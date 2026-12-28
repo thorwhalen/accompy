@@ -1,14 +1,16 @@
 /**
  * Chord symbol -> MIDI notes, root first: the twin of `accompy.chord_resolution.tonal_resolver`.
  *
- * It reads the root and quality tables of Python's `tonal` package (generated into
- * `data.generated.ts`), with tonal's rules: the longest root name wins, case-insensitively
- * (Latin names such as `sol` and `sib` included); a slash bass is ignored; alterations
- * (`b9`, `#11`) and `addN` are dropped when the full quality is unknown. Notes are tonal's
+ * It looks up the spellings of a symbol (`spelling.ts`) in the root and quality tables of
+ * Python's `tonal` package (generated into `data.generated.ts`). A symbol that does not start
+ * with an upper-case letter name follows tonal's own rules: the longest root name wins,
+ * case-insensitively (Latin names such as `sol` and `sib` included); alterations (`b9`, `#11`)
+ * and `addN` are dropped when the full quality is unknown. A slash bass is ignored. Notes are tonal's
  * (root near C4 = 60) moved by `transpose` (default -12, around C3 = 48).
  */
 import { DEFAULT_TRANSPOSE, TONAL_CHORD_QUALITY, TONAL_ROOT_NOTES } from "./data.generated.js";
 import { pyStrip, ValueError } from "./py.js";
+import { chordSpellings } from "./spelling.js";
 
 /** Chord symbol -> MIDI notes, root first. The renderer's chord-resolution seam. */
 export type ChordResolver = (symbol: string) => number[];
@@ -62,7 +64,8 @@ function letterRootNotes(symbol: string): number[] | null {
 /** The MIDI notes of `symbol`, root first; throws ValueError (a RangeError) for an unknown root or quality. */
 export function tonalResolver(symbol: string, opts: { transpose?: number } = {}): number[] {
   const transpose = opts.transpose ?? DEFAULT_TRANSPOSE;
-  let notes = letterRootNotes(symbol);
+  let notes: number[] | null = null;
+  for (const spelling of chordSpellings(symbol)) if ((notes = letterRootNotes(spelling))) break;
   if (notes === null) {
     const [root, rootLength] = parseRoot(symbol);
     const quality = simplifyQuality(pyStrip(symbol).slice(rootLength));
