@@ -46,12 +46,7 @@ _SIGNS = {"+": "#", "-": "b", "dim": "b"}
 
 #: A library's own spelling of a standard quality it does not read, or misreads.
 _LIBRARY_QUALITIES = {
-    "pychord": {
-        "maj7#5": "maj7+5",
-        "7alt": "7#9#5",
-        "7b9sus4": "7sus4b9",
-        "7b13sus4": "7sus4b13",
-    },
+    "pychord": {"maj7#5": "maj7+5", "7alt": "7#9#5"},
     "music21": {
         "maj9": "M9",
         "maj11": "M11",
@@ -61,12 +56,14 @@ _LIBRARY_QUALITIES = {
         "69": "6add9",
         "m69": "m6add9",
         "7alt": "7#9#5",
-        "7b9sus4": "7sus4b9",
-        "7b13sus4": "7sus4b13",
     },
     "mingus": {"mmaj7": "mM7", "maj7#5": "7+", "7sus4": "sus47"},
     "tonal": {"69": "6add9", "m69": "m6add9"},
 }
+
+#: The libraries that read what is altered in a suspended chord after the ``sus`` only
+#: (``7sus4b9``, where the standard spelling is ``7b9sus4``).
+_ALTERED_AFTER_SUS = {"pychord", "music21"}
 
 #: The qualities a library reads as another chord than the one written.
 _MISREAD_QUALITIES = {
@@ -110,6 +107,21 @@ def _is_misread(quality: str, library: str | None) -> bool:
         return quality not in chord_quality
     misread = _MISREAD_QUALITIES.get(library)
     return misread is not None and misread.fullmatch(quality) is not None
+
+
+def _spelled_for(quality: _Quality, library: str | None) -> str:
+    """``quality`` as ``library`` spells it.
+
+    >>> quality = _read_quality("7sus(b9)")
+    >>> _spelled_for(quality, "pychord"), _spelled_for(quality, None)
+    ('7sus4b9', '7b9sus4')
+    """
+    if library in _ALTERED_AFTER_SUS and quality.sus and quality.extension:
+        altered = "".join(quality.altered)
+        plain = replace(quality, altered=(), added=())
+        return f"{plain}{altered}{''.join(quality.added)}"
+    standard = str(quality)
+    return _LIBRARY_QUALITIES.get(library, {}).get(standard, standard)
 
 
 def is_no_chord(symbol: str) -> bool:
@@ -306,6 +318,6 @@ def chord_spellings(symbol: str, *, library: str | None = None) -> list[str]:
     for quality in _simpler_chords(read):
         standard = str(quality)
         if standard in own or not _is_misread(standard, library):
-            qualities.append(own.get(standard, standard))
+            qualities.append(_spelled_for(quality, library))
     end = f"/{bass}" if bass else ""
     return [root + quality + end for quality in dict.fromkeys(qualities)]
