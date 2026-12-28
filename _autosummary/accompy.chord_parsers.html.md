@@ -228,6 +228,15 @@ Supports:
   ”
 - Space-separated: “C Am F G”
 - Repeat markers: “%” repeats previous chord/bar
+- Silent bars: “| C | N.C. | F 
+
+  ```
+  |
+  ```
+
+  ”
+
+An empty bar (`| C | | F |`) is ignored, as it is in `||` and at a line break.
 
 ```pycon
 >>> cs = parse_plain_text("| Dm7 | G7 | Cmaj7 |")

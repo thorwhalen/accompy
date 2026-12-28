@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9064021e"></script>
+    <script src="../_static/documentation_options.js?v=341c8607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.48" />
+  <meta name="docsearch:version" content="0.3.49" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -651,7 +651,9 @@ numerator. Raises <code class="docutils literal notranslate"><span class="pre">V
 <li><p>Multi-chord bars: “| C Am | F G <a href="#id7"><span class="problematic" id="id8">|</span></a>”</p></li>
 <li><p>Space-separated: “C Am F G”</p></li>
 <li><p>Repeat markers: “%” repeats previous chord/bar</p></li>
+<li><p>Silent bars: “| C | N.C. | F <a href="#id9"><span class="problematic" id="id10">|</span></a>”</p></li>
 </ul>
+<p>An empty bar (<code class="docutils literal notranslate"><span class="pre">|</span> <span class="pre">C</span> <span class="pre">|</span> <span class="pre">|</span> <span class="pre">F</span> <span class="pre">|</span></code>) is ignored, as it is in <code class="docutils literal notranslate"><span class="pre">||</span></code> and at a line break.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span> <span class="o">=</span> <span class="n">parse_plain_text</span><span class="p">(</span><span class="s2">"| Dm7 | G7 | Cmaj7 |"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span><span class="o">.</span><span class="n">symbols</span>
 <span class="go">['Dm7', 'G7', 'Cmaj7']</span>
@@ -688,7 +690,7 @@ numerator. Raises <code class="docutils literal notranslate"><span class="pre">V
 <li><p>Lower case for minor: ii, vi, iii</p></li>
 <li><p>Quality suffixes: ii7, V7, Imaj7, viidim, viio, iim7b5</p></li>
 <li><p>Accidentals: bVII, #IV</p></li>
-<li><p>Bar lines: “| ii7 | V7 | Imaj7 <a href="#id9"><span class="problematic" id="id10">|</span></a>”</p></li>
+<li><p>Bar lines: “| ii7 | V7 | Imaj7 <a href="#id11"><span class="problematic" id="id12">|</span></a>”</p></li>
 <li><p>Space-separated: “I IV V I”</p></li>
 </ul>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">cs</span> <span class="o">=</span> <span class="n">parse_roman_numeral</span><span class="p">(</span><span class="s2">"| ii7 | V7 | Imaj7 |"</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>

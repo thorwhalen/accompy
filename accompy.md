@@ -1,4 +1,4 @@
-> built 2026-12-28 08:59 UTC from 214efa0 (main) · accompy 0.3.48. Details: build_info.json
+> built 2026-12-28 13:10 UTC from 323a52a (main) · accompy 0.3.49. Details: build_info.json
 
 # index.html.md
 
@@ -223,6 +223,9 @@ accompy supports flexible chord notation:
 
 # Repeat symbols
 "| C | G | % | F |"   # % repeats G
+
+# Silent bars (N.C.: no instrument plays); an empty bar, "| C | | F |", is ignored
+"| C | N.C. | F |"
 ```
 
 **Chord symbol reference:**
@@ -1620,6 +1623,19 @@ Supports formats:
   ```
 
   ” (chords split evenly)
+- Silent bars: “| C | N.C. | F 
+
+  ```
+  |" (an empty bar, "|
+  ```
+
+   C | | F 
+
+  ```
+  |
+  ```
+
+  ”, is ignored)
 - iReal-style: “C-7 F7 | Bb^7 | Eh7 A7b9 
 
   ```
@@ -3314,6 +3330,19 @@ Supports formats:
   ```
 
   ” (chords split evenly)
+- Silent bars: “| C | N.C. | F 
+
+  ```
+  |" (an empty bar, "|
+  ```
+
+   C | | F 
+
+  ```
+  |
+  ```
+
+  ”, is ignored)
 - iReal-style: “C-7 F7 | Bb^7 | Eh7 A7b9 
 
   ```
@@ -3613,6 +3642,15 @@ Supports:
   ”
 - Space-separated: “C Am F G”
 - Repeat markers: “%” repeats previous chord/bar
+- Silent bars: “| C | N.C. | F 
+
+  ```
+  |
+  ```
+
+  ”
+
+An empty bar (`| C | | F |`) is ignored, as it is in `||` and at a line break.
 
 ```pycon
 >>> cs = parse_plain_text("| Dm7 | G7 | Cmaj7 |")
@@ -5728,7 +5766,7 @@ A chord with no notes is voiced as a C major triad.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.renderers.events_to_midi_file(events, path, tempo, time_signature=(4, 4))
+### accompy.renderers.events_to_midi_file(events, path, tempo, time_signature=(4, 4), `*`, end_beat=None)
 
 Write MIDI events to a MIDI file.
 
@@ -5737,6 +5775,8 @@ Write MIDI events to a MIDI file.
   * **path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output file path
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM
   * **time_signature** ([`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Time signature (numerator, denominator)
+  * **end_beat** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Where the music ends, for one that ends in silence (default: with
+    its last note)
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 * **Returns:**
@@ -5859,8 +5899,9 @@ Key functions:
 
 ### Module Attributes
 
-| [`FALLBACK_CHORD_NOTES`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.FALLBACK_CHORD_NOTES)   | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.fallback_chord_notes)).   |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`END_MARK`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.END_MARK)             | The text event that marks the end of a chart whose last beats are silent, since a MIDI file otherwise ends with its last note.                            |
+|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`FALLBACK_CHORD_NOTES`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.FALLBACK_CHORD_NOTES) | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.fallback_chord_notes)). |
 
 ### Functions
 
@@ -5877,7 +5918,13 @@ Key functions:
 | [`pitch_classes`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.pitch_classes)(notes)                               | Return unique pitch classes (0-11) as a tuple.                                      |
 | [`resolve_pitch_offset`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.resolve_pitch_offset)(\*, root_pc, chord_pcs, ...)  | Resolve a pitch offset against a chord.                                             |
 | [`select_patterns`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.select_patterns)(patterns, beats_per_bar)           | The `(drum, bass, comp)` patterns the renderer plays from a style's pattern lists.  |
+| [`silent_end`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.silent_end)(score, \*[, repeats])                   | The beat where `score` ends when no chord sounds there; None when one does.         |
 | [`style_time_signature`](_autosummary/accompy.renderers.midi.html.md#accompy.renderers.midi.style_time_signature)(pattern_source, style)        | The meter a style implies: its first drum pattern's beats per bar over 4, else 4/4. |
+
+### accompy.renderers.midi.END_MARK *= 'end'*
+
+The text event that marks the end of a chart whose last beats are silent, since a MIDI
+file otherwise ends with its last note.
 
 ### accompy.renderers.midi.FALLBACK_CHORD_NOTES *= (48, 52, 55)*
 
@@ -5957,7 +6004,7 @@ A chord with no notes is voiced as a C major triad.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.renderers.midi.events_to_midi_file(events, path, tempo, time_signature=(4, 4))
+### accompy.renderers.midi.events_to_midi_file(events, path, tempo, time_signature=(4, 4), `*`, end_beat=None)
 
 Write MIDI events to a MIDI file.
 
@@ -5966,6 +6013,8 @@ Write MIDI events to a MIDI file.
   * **path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output file path
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM
   * **time_signature** ([`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Time signature (numerator, denominator)
+  * **end_beat** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Where the music ends, for one that ends in silence (default: with
+    its last note)
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 * **Returns:**
@@ -6099,6 +6148,20 @@ bass and comping take the first of their list. A missing one is `None`.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
+
+### accompy.renderers.midi.silent_end(score, `*`, repeats=1)
+
+The beat where `score` ends when no chord sounds there; None when one does.
+
+```pycon
+>>> silent_end(Score([["C"], []]), repeats=2), silent_end(Score([["C", "N.C."]]))
+(16, 4)
+>>> silent_end(Score([[], ["C"]])), silent_end(Score([]))
+(None, None)
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
 ### accompy.renderers.midi.style_time_signature(pattern_source, style)
 
@@ -6996,6 +7059,9 @@ word ending in `m`).
 
 Parse a chord string into measures, each containing chord symbols.
 
+An empty bar (`| C | | F |`) is ignored, as it is in `||` and at a line break: write
+`N.C.` for a silent bar and `%` to repeat the previous chord.
+
 ### Example
 
 ```pycon
@@ -7003,6 +7069,8 @@ Parse a chord string into measures, each containing chord symbols.
 [['C'], ['A-'], ['F'], ['G']]
 >>> parse_chord_string("| C Am | F G |")
 [['C', 'A-'], ['F', 'G']]
+>>> parse_chord_string("| C | N.C. | F || G | | A |")
+[['C'], ['N.C.'], ['F'], ['G'], ['A']]
 ```
 
 * **Return type:**
@@ -7293,18 +7361,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 08:59 UTC** from commit 214efa0 on branch main, for **accompy 0.3.48** (from pyproject.toml).
+This documentation was built on **2026-12-28 13:10 UTC** from commit 323a52a on branch main, for **accompy 0.3.49** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.3.48) is behind the latest release on PyPI (0.3.49): `pip install accompy` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 214efa0cfdfacd29c779df63410fbf5bc3aaa24e |
+| Commit              | 323a52a3506c6f65a21dbde2776c28437c9692ba |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7315,9 +7381,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/accompy                                                            |
-| Run          | 52261235818                                                                   |
+| Run          | 52301524546                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 214efa0cfdfacd29c779df63410fbf5bc3aaa24e (in the history of the built commit) |
+| Event commit | 323a52a3506c6f65a21dbde2776c28437c9692ba (in the history of the built commit) |
 
 ## Tools
 
@@ -7342,13 +7408,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.3.49, newer than the documented version (0.3.48).
+Latest release: 0.3.49, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/accompy && cd accompy
-git checkout 214efa0cfdfacd29c779df63410fbf5bc3aaa24e
+git checkout 323a52a3506c6f65a21dbde2776c28437c9692ba
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

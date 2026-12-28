@@ -8,6 +8,7 @@ accompy.renderers.midi
 
    .. autosummary::
    
+      END_MARK
       FALLBACK_CHORD_NOTES
    
    .. rubric:: Functions
@@ -26,5 +27,6 @@ accompy.renderers.midi
       pitch_classes
       resolve_pitch_offset
       select_patterns
+      silent_end
       style_time_signature
    

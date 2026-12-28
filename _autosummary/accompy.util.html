@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9064021e"></script>
+    <script src="../_static/documentation_options.js?v=341c8607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.48" />
+  <meta name="docsearch:version" content="0.3.49" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -533,11 +533,15 @@ word ending in <code class="docutils literal notranslate"><span class="pre">m</s
 <dt class="sig sig-object py" id="accompy.util.parse_chord_string">
 <span class="sig-prename descclassname"><span class="pre">accompy.util.</span></span><span class="sig-name descname"><span class="pre">parse_chord_string</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chord_string</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/util.html#parse_chord_string"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.util.parse_chord_string" title="Link to this definition">#</a></dt>
 <dd><p>Parse a chord string into measures, each containing chord symbols.</p>
+<p>An empty bar (<code class="docutils literal notranslate"><span class="pre">|</span> <span class="pre">C</span> <span class="pre">|</span> <span class="pre">|</span> <span class="pre">F</span> <span class="pre">|</span></code>) is ignored, as it is in <code class="docutils literal notranslate"><span class="pre">||</span></code> and at a line break: write
+<code class="docutils literal notranslate"><span class="pre">N.C.</span></code> for a silent bar and <code class="docutils literal notranslate"><span class="pre">%</span></code> to repeat the previous chord.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parse_chord_string</span><span class="p">(</span><span class="s2">"| C | Am | F | G |"</span><span class="p">)</span>
 <span class="go">[['C'], ['A-'], ['F'], ['G']]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">parse_chord_string</span><span class="p">(</span><span class="s2">"| C Am | F G |"</span><span class="p">)</span>
 <span class="go">[['C', 'A-'], ['F', 'G']]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parse_chord_string</span><span class="p">(</span><span class="s2">"| C | N.C. | F || G | | A |"</span><span class="p">)</span>
+<span class="go">[['C'], ['N.C.'], ['F'], ['G'], ['A']]</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

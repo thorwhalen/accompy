@@ -68,7 +68,7 @@ A chord with no notes is voiced as a C major triad.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.renderers.events_to_midi_file(events, path, tempo, time_signature=(4, 4))
+### accompy.renderers.events_to_midi_file(events, path, tempo, time_signature=(4, 4), `*`, end_beat=None)
 
 Write MIDI events to a MIDI file.
 
@@ -77,6 +77,8 @@ Write MIDI events to a MIDI file.
   * **path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output file path
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM
   * **time_signature** ([`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Time signature (numerator, denominator)
+  * **end_beat** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Where the music ends, for one that ends in silence (default: with
+    its last note)
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 * **Returns:**

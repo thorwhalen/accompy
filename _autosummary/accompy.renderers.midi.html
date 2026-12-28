@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9064021e"></script>
+    <script src="../_static/documentation_options.js?v=341c8607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.48" />
+  <meta name="docsearch:version" content="0.3.49" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -443,7 +443,10 @@ from file writing, enabling both batch file creation and future real-time stream
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.renderers.midi.FALLBACK_CHORD_NOTES" title="accompy.renderers.midi.FALLBACK_CHORD_NOTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FALLBACK_CHORD_NOTES</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.renderers.midi.END_MARK" title="accompy.renderers.midi.END_MARK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">END_MARK</span></code></a></p></td>
+<td><p>The text event that marks the end of a chart whose last beats are silent, since a MIDI file otherwise ends with its last note.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.renderers.midi.FALLBACK_CHORD_NOTES" title="accompy.renderers.midi.FALLBACK_CHORD_NOTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FALLBACK_CHORD_NOTES</span></code></a></p></td>
 <td><p>a major triad on C3, moved to the symbol's root when it has a readable one (see <a class="reference internal" href="#accompy.renderers.midi.fallback_chord_notes" title="accompy.renderers.midi.fallback_chord_notes"><code class="xref py py-func docutils literal notranslate"><span class="pre">fallback_chord_notes()</span></code></a>).</p></td>
 </tr>
 </tbody>
@@ -488,12 +491,22 @@ from file writing, enabling both batch file creation and future real-time stream
 <tr class="row-even"><td><p><a class="reference internal" href="#accompy.renderers.midi.select_patterns" title="accompy.renderers.midi.select_patterns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_patterns</span></code></a>(patterns, beats_per_bar)</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">(drum,</span> <span class="pre">bass,</span> <span class="pre">comp)</span></code> patterns the renderer plays from a style's pattern lists.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.renderers.midi.style_time_signature" title="accompy.renderers.midi.style_time_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">style_time_signature</span></code></a>(pattern_source, style)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#accompy.renderers.midi.silent_end" title="accompy.renderers.midi.silent_end"><code class="xref py py-obj docutils literal notranslate"><span class="pre">silent_end</span></code></a>(score, *[, repeats])</p></td>
+<td><p>The beat where <code class="docutils literal notranslate"><span class="pre">score</span></code> ends when no chord sounds there; None when one does.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#accompy.renderers.midi.style_time_signature" title="accompy.renderers.midi.style_time_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">style_time_signature</span></code></a>(pattern_source, style)</p></td>
 <td><p>The meter a style implies: its first drum pattern's beats per bar over 4, else 4/4.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<dl class="py data">
+<dt class="sig sig-object py" id="accompy.renderers.midi.END_MARK">
+<span class="sig-prename descclassname"><span class="pre">accompy.renderers.midi.</span></span><span class="sig-name descname"><span class="pre">END_MARK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'end'</span></span><a class="headerlink" href="#accompy.renderers.midi.END_MARK" title="Link to this definition">#</a></dt>
+<dd><p>The text event that marks the end of a chart whose last beats are silent, since a MIDI
+file otherwise ends with its last note.</p>
+</dd></dl>
+
 <dl class="py data">
 <dt class="sig sig-object py" id="accompy.renderers.midi.FALLBACK_CHORD_NOTES">
 <span class="sig-prename descclassname"><span class="pre">accompy.renderers.midi.</span></span><span class="sig-name descname"><span class="pre">FALLBACK_CHORD_NOTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(48,</span> <span class="pre">52,</span> <span class="pre">55)</span></span><a class="headerlink" href="#accompy.renderers.midi.FALLBACK_CHORD_NOTES" title="Link to this definition">#</a></dt>
@@ -586,7 +599,7 @@ beats it lasts. It reads no tempo and keeps no state between chords.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="accompy.renderers.midi.events_to_midi_file">
-<span class="sig-prename descclassname"><span class="pre">accompy.renderers.midi.</span></span><span class="sig-name descname"><span class="pre">events_to_midi_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">events</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(4,</span> <span class="pre">4)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/renderers/midi.html#events_to_midi_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.renderers.midi.events_to_midi_file" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">accompy.renderers.midi.</span></span><span class="sig-name descname"><span class="pre">events_to_midi_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">events</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tempo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(4,</span> <span class="pre">4)</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_beat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/renderers/midi.html#events_to_midi_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.renderers.midi.events_to_midi_file" title="Link to this definition">#</a></dt>
 <dd><p>Write MIDI events to a MIDI file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -595,6 +608,8 @@ beats it lasts. It reads no tempo and keeps no state between chords.</p>
 <li><p><strong>path</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></span>) – Output file path</p></li>
 <li><p><strong>tempo</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Tempo in BPM</p></li>
 <li><p><strong>time_signature</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span>) – Time signature (numerator, denominator)</p></li>
+<li><p><strong>end_beat</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – Where the music ends, for one that ends in silence (default: with
+its last note)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -760,6 +775,23 @@ bass and comping take the first of their list. A missing one is <code class="doc
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="accompy.renderers.midi.silent_end">
+<span class="sig-prename descclassname"><span class="pre">accompy.renderers.midi.</span></span><span class="sig-name descname"><span class="pre">silent_end</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">score</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeats</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/renderers/midi.html#silent_end"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.renderers.midi.silent_end" title="Link to this definition">#</a></dt>
+<dd><p>The beat where <code class="docutils literal notranslate"><span class="pre">score</span></code> ends when no chord sounds there; None when one does.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">silent_end</span><span class="p">(</span><span class="n">Score</span><span class="p">([[</span><span class="s2">"C"</span><span class="p">],</span> <span class="p">[]]),</span> <span class="n">repeats</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">silent_end</span><span class="p">(</span><span class="n">Score</span><span class="p">([[</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"N.C."</span><span class="p">]]))</span>
+<span class="go">(16, 4)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">silent_end</span><span class="p">(</span><span class="n">Score</span><span class="p">([[],</span> <span class="p">[</span><span class="s2">"C"</span><span class="p">]])),</span> <span class="n">silent_end</span><span class="p">(</span><span class="n">Score</span><span class="p">([]))</span>
+<span class="go">(None, None)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="accompy.renderers.midi.style_time_signature">
 <span class="sig-prename descclassname"><span class="pre">accompy.renderers.midi.</span></span><span class="sig-name descname"><span class="pre">style_time_signature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pattern_source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/accompy/renderers/midi.html#style_time_signature"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#accompy.renderers.midi.style_time_signature" title="Link to this definition">#</a></dt>
 <dd><p>The meter a style implies: its first drum pattern’s beats per bar over 4, else 4/4.</p>
@@ -826,6 +858,7 @@ bass and comping take the first of their list. A missing one is <code class="doc
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.END_MARK"><code class="docutils literal notranslate"><span class="pre">END_MARK</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.FALLBACK_CHORD_NOTES"><code class="docutils literal notranslate"><span class="pre">FALLBACK_CHORD_NOTES</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.bar_chord_spans"><code class="docutils literal notranslate"><span class="pre">bar_chord_spans()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.bass_pitch"><code class="docutils literal notranslate"><span class="pre">bass_pitch()</span></code></a></li>
@@ -839,6 +872,7 @@ bass and comping take the first of their list. A missing one is <code class="doc
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.pitch_classes"><code class="docutils literal notranslate"><span class="pre">pitch_classes()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.resolve_pitch_offset"><code class="docutils literal notranslate"><span class="pre">resolve_pitch_offset()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.select_patterns"><code class="docutils literal notranslate"><span class="pre">select_patterns()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.silent_end"><code class="docutils literal notranslate"><span class="pre">silent_end()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accompy.renderers.midi.style_time_signature"><code class="docutils literal notranslate"><span class="pre">style_time_signature()</span></code></a></li>
 </ul>
   </nav></div>

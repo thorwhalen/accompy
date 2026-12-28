@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9064021e"></script>
+    <script src="../../_static/documentation_options.js?v=341c8607"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.48" />
+  <meta name="docsearch:version" content="0.3.49" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -733,11 +733,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordSequence</span><span class="p">,</span> <span class="n">MidiData</span><span class="p">,</span> <span class="n">NoteSequence</span><span class="p">,</span> <span class="n">converter</span>
-
-
-<span class="c1">#: The text event that marks the end of a sequence whose last beats are silent, since a</span>
-<span class="c1">#: MIDI file otherwise ends with its last note.</span>
-<span class="n">_END_MARK</span> <span class="o">=</span> <span class="s2">"end"</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.renderers.midi</span><span class="w"> </span><span class="kn">import</span> <span class="n">END_MARK</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">:</span> <span class="n">NoteSequence</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -794,7 +790,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">current_beat</span> <span class="o">+=</span> <span class="n">duration_beats</span>
 
     <span class="k">if</span> <span class="n">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">):</span>
-        <span class="n">pm</span><span class="o">.</span><span class="n">text_events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pretty_midi</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="n">_END_MARK</span><span class="p">,</span> <span class="n">current_beat</span> <span class="o">*</span> <span class="n">beat_duration</span><span class="p">))</span>
+        <span class="n">pm</span><span class="o">.</span><span class="n">text_events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pretty_midi</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="n">END_MARK</span><span class="p">,</span> <span class="n">current_beat</span> <span class="o">*</span> <span class="n">beat_duration</span><span class="p">))</span>
     <span class="n">pm</span><span class="o">.</span><span class="n">instruments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inst</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">MidiData</span><span class="p">(</span>
         <span class="n">pretty_midi_obj</span><span class="o">=</span><span class="n">pm</span><span class="p">,</span>
@@ -836,7 +832,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">midi</span><span class="o">.</span><span class="n">addNote</span><span class="p">(</span><span class="n">track</span><span class="p">,</span> <span class="n">channel</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">current_beat</span><span class="p">,</span> <span class="n">duration_beats</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
         <span class="n">current_beat</span> <span class="o">+=</span> <span class="n">duration_beats</span>
     <span class="k">if</span> <span class="n">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">):</span>
-        <span class="n">midi</span><span class="o">.</span><span class="n">addText</span><span class="p">(</span><span class="n">track</span><span class="p">,</span> <span class="n">current_beat</span><span class="p">,</span> <span class="n">_END_MARK</span><span class="p">)</span>
+        <span class="n">midi</span><span class="o">.</span><span class="n">addText</span><span class="p">(</span><span class="n">track</span><span class="p">,</span> <span class="n">current_beat</span><span class="p">,</span> <span class="n">END_MARK</span><span class="p">)</span>
 
     <span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
     <span class="n">midi</span><span class="o">.</span><span class="n">writeFile</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span>
@@ -896,7 +892,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">prev_tick</span> <span class="o">=</span> <span class="n">tick</span>
     <span class="k">if</span> <span class="n">_ends_silent</span><span class="p">(</span><span class="n">ns</span><span class="p">):</span>
         <span class="n">delta</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">beat_pos</span> <span class="o">*</span> <span class="n">ticks_per_beat</span><span class="p">)</span> <span class="o">-</span> <span class="n">prev_tick</span>
-        <span class="n">track</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mido</span><span class="o">.</span><span class="n">MetaMessage</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="n">_END_MARK</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="n">delta</span><span class="p">))</span>
+        <span class="n">track</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mido</span><span class="o">.</span><span class="n">MetaMessage</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="n">END_MARK</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="n">delta</span><span class="p">))</span>
 
     <span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
     <span class="n">mid</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">buf</span><span class="p">)</span>
@@ -1048,9 +1044,6 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; md = chordseq_to_midi_mma(cs, style="swing")  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"mma"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
@@ -1059,30 +1052,17 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccompanimentConfig</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">_score_to_mma</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">_generate_via_mma</span>
 
-    <span class="n">score</span> <span class="o">=</span> <span class="n">cs</span><span class="o">.</span><span class="n">to_score</span><span class="p">()</span>
     <span class="n">config</span> <span class="o">=</span> <span class="n">AccompanimentConfig</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">,</span> <span class="n">tempo</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">tempo</span><span class="p">,</span> <span class="n">repeats</span><span class="o">=</span><span class="n">repeats</span><span class="p">)</span>
-    <span class="n">mma_content</span> <span class="o">=</span> <span class="n">_score_to_mma</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
-
-    <span class="n">mma_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mktemp</span><span class="p">(</span><span class="n">suffix</span><span class="o">=</span><span class="s2">".mma"</span><span class="p">))</span>
-    <span class="n">midi_path</span> <span class="o">=</span> <span class="n">mma_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".mid"</span><span class="p">)</span>
+    <span class="n">midi_path</span> <span class="o">=</span> <span class="n">_generate_via_mma</span><span class="p">(</span><span class="n">cs</span><span class="o">.</span><span class="n">to_score</span><span class="p">(),</span> <span class="n">config</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">mma_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">mma_content</span><span class="p">)</span>
-        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-            <span class="p">[</span><span class="s2">"mma"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">mma_path</span><span class="p">),</span> <span class="s2">"-f"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">midi_path</span><span class="p">)],</span>
-            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">midi_bytes</span> <span class="o">=</span> <span class="n">midi_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">MidiData</span><span class="p">(</span>
-            <span class="n">bytes_</span><span class="o">=</span><span class="n">midi_bytes</span><span class="p">,</span> <span class="n">tempo</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">tempo</span><span class="p">,</span> <span class="n">time_signature</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span>
+            <span class="n">bytes_</span><span class="o">=</span><span class="n">midi_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">(),</span>
+            <span class="n">tempo</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">tempo</span><span class="p">,</span>
+            <span class="n">time_signature</span><span class="o">=</span><span class="n">cs</span><span class="o">.</span><span class="n">time_signature</span><span class="p">,</span>
         <span class="p">)</span>
-    <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MMA failed: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">finally</span><span class="p">:</span>
-        <span class="n">mma_path</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">midi_path</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
 

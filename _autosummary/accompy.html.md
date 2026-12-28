@@ -798,6 +798,19 @@ Supports formats:
   ```
 
   ” (chords split evenly)
+- Silent bars: “| C | N.C. | F 
+
+  ```
+  |" (an empty bar, "|
+  ```
+
+   C | | F 
+
+  ```
+  |
+  ```
+
+  ”, is ignored)
 - iReal-style: “C-7 F7 | Bb^7 | Eh7 A7b9 
 
   ```

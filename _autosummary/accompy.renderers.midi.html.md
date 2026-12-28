@@ -12,8 +12,9 @@ Key functions:
 
 ### Module Attributes
 
-| [`FALLBACK_CHORD_NOTES`](#accompy.renderers.midi.FALLBACK_CHORD_NOTES)   | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](#accompy.renderers.midi.fallback_chord_notes)).   |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`END_MARK`](#accompy.renderers.midi.END_MARK)             | The text event that marks the end of a chart whose last beats are silent, since a MIDI file otherwise ends with its last note.                            |
+|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`FALLBACK_CHORD_NOTES`](#accompy.renderers.midi.FALLBACK_CHORD_NOTES) | a major triad on C3, moved to the symbol's root when it has a readable one (see [`fallback_chord_notes()`](#accompy.renderers.midi.fallback_chord_notes)). |
 
 ### Functions
 
@@ -30,7 +31,13 @@ Key functions:
 | [`pitch_classes`](#accompy.renderers.midi.pitch_classes)(notes)                               | Return unique pitch classes (0-11) as a tuple.                                      |
 | [`resolve_pitch_offset`](#accompy.renderers.midi.resolve_pitch_offset)(\*, root_pc, chord_pcs, ...)  | Resolve a pitch offset against a chord.                                             |
 | [`select_patterns`](#accompy.renderers.midi.select_patterns)(patterns, beats_per_bar)           | The `(drum, bass, comp)` patterns the renderer plays from a style's pattern lists.  |
+| [`silent_end`](#accompy.renderers.midi.silent_end)(score, \*[, repeats])                   | The beat where `score` ends when no chord sounds there; None when one does.         |
 | [`style_time_signature`](#accompy.renderers.midi.style_time_signature)(pattern_source, style)        | The meter a style implies: its first drum pattern's beats per bar over 4, else 4/4. |
+
+### accompy.renderers.midi.END_MARK *= 'end'*
+
+The text event that marks the end of a chart whose last beats are silent, since a MIDI
+file otherwise ends with its last note.
 
 ### accompy.renderers.midi.FALLBACK_CHORD_NOTES *= (48, 52, 55)*
 
@@ -110,7 +117,7 @@ A chord with no notes is voiced as a C major triad.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### accompy.renderers.midi.events_to_midi_file(events, path, tempo, time_signature=(4, 4))
+### accompy.renderers.midi.events_to_midi_file(events, path, tempo, time_signature=(4, 4), `*`, end_beat=None)
 
 Write MIDI events to a MIDI file.
 
@@ -119,6 +126,8 @@ Write MIDI events to a MIDI file.
   * **path** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Output file path
   * **tempo** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Tempo in BPM
   * **time_signature** ([`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]) – Time signature (numerator, denominator)
+  * **end_beat** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Where the music ends, for one that ends in silence (default: with
+    its last note)
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 * **Returns:**
@@ -252,6 +261,20 @@ bass and comping take the first of their list. A missing one is `None`.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
+
+### accompy.renderers.midi.silent_end(score, `*`, repeats=1)
+
+The beat where `score` ends when no chord sounds there; None when one does.
+
+```pycon
+>>> silent_end(Score([["C"], []]), repeats=2), silent_end(Score([["C", "N.C."]]))
+(16, 4)
+>>> silent_end(Score([[], ["C"]])), silent_end(Score([]))
+(None, None)
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
 ### accompy.renderers.midi.style_time_signature(pattern_source, style)
 

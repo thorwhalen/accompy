@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9064021e"></script>
+    <script src="../_static/documentation_options.js?v=341c8607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.48" />
+  <meta name="docsearch:version" content="0.3.49" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1570,7 +1570,8 @@ score = Score.from_ireal_url(url)</p>
 <li><p>Simple: “C Am F G” (space-separated, one chord per bar)</p></li>
 <li><p>Bar lines: “| C | Am | F | G <a href="#id1"><span class="problematic" id="id2">|</span></a>”</p></li>
 <li><p>Multi-chord bars: “| C Am | F G <a href="#id3"><span class="problematic" id="id4">|</span></a>” (chords split evenly)</p></li>
-<li><p>iReal-style: “C-7 F7 | Bb^7 | Eh7 A7b9 <a href="#id5"><span class="problematic" id="id6">|</span></a>”</p></li>
+<li><p>Silent bars: “| C | N.C. | F <a href="#id9"><span class="problematic" id="id10">|&quot; (an empty bar, &quot;|</span></a> C | | F <a href="#id5"><span class="problematic" id="id6">|</span></a>”, is ignored)</p></li>
+<li><p>iReal-style: “C-7 F7 | Bb^7 | Eh7 A7b9 <a href="#id7"><span class="problematic" id="id8">|</span></a>”</p></li>
 </ul>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Score</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="s2">"| Dm7 | G7 | C^7 | % |"</span><span class="p">)</span><span class="o">.</span><span class="n">measures</span>  <span class="c1"># % means repeat</span>
