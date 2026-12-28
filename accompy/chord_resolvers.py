@@ -26,6 +26,9 @@ from .converters import ChordSequence, NoteSequence, converter
 # Type alias: a single-chord resolver
 ChordResolver = Callable[[str], list[int]]
 
+#: The lowest note a bass is moved down to: the low E of a bass guitar.
+_LOWEST_BASS = 28
+
 
 # ---------------------------------------------------------------------------
 # Individual chord resolvers (str -> list[int])
@@ -60,15 +63,28 @@ def resolve_with_pychord(symbol: str, *, root_octave: int = 3) -> list[int]:
 def resolve_with_music21(symbol: str, *, root_octave: int = 3) -> list[int]:
     """Resolve a chord symbol to MIDI notes using music21.
 
-    Handles the widest range of chord types including altered chords.
+    Handles the widest range of chord types including altered chords. The bass is the
+    first note and the lowest: music21 can leave the one after a slash above the chord.
 
     >>> resolve_with_music21("Cmaj7")
     [48, 52, 55, 59]
+    >>> resolve_with_music21("D7b9/F")
+    [41, 42, 45, 48, 50, 51]
     """
     from music21 import harmony
 
     cs = harmony.ChordSymbol(symbol)
-    return [p.midi for p in cs.pitches]
+    notes = [p.midi for p in cs.pitches]
+    if not notes:
+        return []
+    bass = cs.bass().midi
+    notes.remove(bass)
+    while notes and bass >= min(notes):
+        bass -= 12
+    notes = [bass, *notes]
+    while min(notes) < _LOWEST_BASS:
+        notes = [n + 12 for n in notes]
+    return notes
 
 
 def resolve_with_mingus(symbol: str, *, root_octave: int = 3) -> list[int]:
