@@ -351,3 +351,11 @@ def test_mma_plays_every_mapped_style(monkeypatch, style):
         assert all(notes(part) for part in parts)
         with pytest.raises(RuntimeError, match="No data created"):
             notes()
+
+
+@pytest.mark.parametrize("symbol", ["N.C.", "NC", "n", "(N.C.)", ""])
+def test_a_no_chord_symbol_is_a_rest_to_mma(symbol):
+    """MMA has no ``N.C.``: it refuses the whole file for one."""
+    score = Score(measures=[["C"], [symbol], [symbol, "F"]])
+    lines = main._score_to_mma(score, AccompanimentConfig(repeats=1)).splitlines()
+    assert list(bars(lines).values()) == ["C", "z", "z@1 F@3"]

@@ -4,6 +4,7 @@ import sys
 
 import pytest
 
+from accompy.base import Score
 from accompy.chord_resolvers import (
     CHORD_RESOLVERS,
     _try_resolver,
@@ -524,3 +525,49 @@ def test_the_converter_engine_keeps_the_length_of_a_waltz(monkeypatch, tmp_path)
     make_converter_engine()(score, tmp_path / "a.wav", repeats=2)
     assert rendered[0].chords == [("C", 3.0), ("F", 1.5), ("G", 1.5)] * 2
     assert rendered[0].time_signature == (3, 4)
+
+
+@pytest.mark.parametrize("meter", [(4, 4), (3, 4)])
+def test_an_empty_bar_of_a_score_is_a_no_chord_bar(meter):
+    score = Score([["C"], [], ["F", "G"], []], time_signature=meter)
+    bar = float(meter[0])
+    assert score.to_chord_sequence().chords == [
+        ("C", bar),
+        ("N.C.", bar),
+        ("F", bar / 2),
+        ("G", bar / 2),
+        ("N.C.", bar),
+    ]
+
+
+@pytest.mark.parametrize(
+    "engine",
+    [
+        "pychord+pretty_midi",
+        "tonal+midiutil",
+        "music21+pretty_midi",
+        "builtin_accompaniment",
+    ],
+)
+def test_a_chart_with_an_empty_bar_keeps_its_bars_in_each_engine(engine):
+    chart = Score([["C"], [], ["F"]]).to_chord_sequence(tempo=120)
+    midi = converter.get(ChordSequence, MidiData, engine)(chart)
+    midi = MidiData(bytes_=midi.to_bytes(), tempo=120).to_pretty_midi()
+    starts = [
+        note.start
+        for track in midi.instruments
+        if not track.is_drum
+        for note in track.notes
+    ]
+    bars = {int((start + 0.01) // 2.0) for start in starts}  # two seconds a bar
+    assert bars == {0, 2}
+
+
+def test_mma_is_given_the_empty_bar_of_a_chart():
+    from accompy.base import AccompanimentConfig
+    from accompy.main import _score_to_mma
+
+    score = Score([["C"], [], ["F"]])
+    config = AccompanimentConfig(repeats=1)
+    by_way_of_a_sequence = score.to_chord_sequence().to_score()
+    assert _score_to_mma(by_way_of_a_sequence, config) == _score_to_mma(score, config)
